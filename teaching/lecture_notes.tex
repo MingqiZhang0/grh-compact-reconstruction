@@ -1,0 +1,90 @@
+\documentclass[11pt]{amsart}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Qbar}{\overline{\mathbb{Q}}}
+\newcommand{\Qellbar}{\overline{\mathbb{Q}}_\ell}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\BB}{\mathcal{B}}
+\newcommand{\RR}{\mathcal{R}}
+\newcommand{\UU}{\mathsf{U}}
+\newcommand{\GG}{\mathsf{G}}
+\DeclareMathOperator{\RePart}{Re}
+\DeclareMathOperator{\ImPart}{Im}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\HeightLe}{HeightLe}
+\DeclareMathOperator{\Ugp}{U}
+\DeclareMathOperator{\Norm}{N}
+\DeclareMathOperator{\Sha}{Sha}
+
+\title[Seminar Lecture Notes on \texttt{grh-compact}]{Research Seminar Lecture Notes:\\
+The Mathematical Architecture of the \texttt{grh-compact} Proof of GRH}
+\author[]{GRH-Compact Mathematical Reconstruction Project (Gemini and Codex) --- Not Peer Reviewed}
+\date{November 2026}
+
+\begin{document}
+\begin{center}
+{\bfseries Research Seminar Notes --- Working Conventional Reconstruction --- Not Peer Reviewed}
+\end{center}
+\vspace{0.5em}
+
+\begin{abstract}
+These five-lecture seminar notes present the core mathematical ideas of the \texttt{grh-compact} Lean~4 proof of the Generalized Riemann Hypothesis for Dirichlet $L$-functions in a form accessible to working number theorists. They accompany the main reconstruction manuscript \texttt{paper/main.pdf} and carry the same verification boundaries (Outcome~C): the upstream Lean proof is reported as machine-checked, whereas this human-readable reconstruction has not undergone local Lean build reproduction or independent human peer review, and mathematical completeness remains undetermined at several quantitative and arithmetic interfaces.
+\end{abstract}
+
+\maketitle
+\tableofcontents
+
+\section{Lecture 1: The Endgame and the One-Sided Analytic Reduction}
+To prove $L(\rho, \chi) \neq 0$ for $\RePart(\rho) > 1/2$ ($\chi \pmod q$), lift $\chi$ to $N_0 = 18480 q$ and fix $\varepsilon = (\min(\RePart\rho, 1) - 1/2)/51$, $\beta = 1/2 + 8\varepsilon < \RePart\rho$. For every prime $d \equiv N_0/2 - 1 \pmod{N_0}$, define the non-negative non-split prime weight $\lambda_{d, M}(n) = \mathbf{1}_{n \equiv 1 (M)}\Lambda(n)(1 - (\frac{n}{d}))$ and normalized remainder $R_{d, M}(x) = \sum_{n \le x} \lambda_{d, M}(n)(1/n - 1/x) - \frac{\log x}{\varphi(M)} - \RePart\mathcal{M}_{d, M}(1)$.
+
+\textbf{Key analytic insight:} The Laplace transform $\Phi(s) = \int_0^\infty R_{d, N_0}(e^v) e^{(1 - s)v}\,dv$ has residue at $\rho$ proportional to $\sum_{\xi \pmod{N_0}}(\mathrm{ord}_\rho \widetilde{L}(\xi) - \mathrm{ord}_\rho \widetilde{L}(\xi \otimes \chi_d)) / (\rho(1-\rho))$. If we prove $R_{d, N_0}(x) \le x^{\beta - 1}$ (eventually, threshold depending on $d$) for \emph{every} prime $d \equiv N_0/2 - 1 \pmod{N_0}$, then for a fixed $\rho$ we choose a single prime $d = d(\rho)$ whose twists $\widetilde{L}(s, \xi \otimes \chi_d)$ have no zeros in $\{\RePart s \ge \beta,\ |\ImPart s| \le |\ImPart\rho|\}$ (proved via Gaussian theta series, Hadamard's three-lines theorem, and a Jacobi-symbol second moment). Then every real-axis residue on $(\beta, 1)$ is $\ge 0$ (even if $L(s, \xi)$ had a Siegel zero!), so Landau's positive-measure lemma forces $r(\rho) = 0$ and hence $L(\rho, \chi) \neq 0$.
+
+\section{Lecture 2: Supersingular CM Theta Jets and Two-Scale Cancellation}
+Over $K = \Q(\sqrt{-d})$ ($d \equiv N_0/2 - 1 \pmod{N_0}$), every prime $p \le 11$ and every $p \mid N_0$ splits in $K$, so non-split primes satisfy $p \ge 13$. On a CM elliptic curve $\mathcal{E}$ with CM by $\OO_K$, at non-split $p$ the formal group $\widehat{\mathcal{E}}$ has height $2$ and convergence-radius excess
+\[
+\frac{1}{p - 1} - \rho_p = \frac{1 - \chi_d(p)}{2}\sum_{e \in \mathrm{Live}(p)} p^{-e} > 0,
+\]
+whereas at split primes the excess is $0$. Lifting through an abelian cyclotomic CM field $E = K(\zeta_{N_1})$ ($\Phi \cong (\Z/N_1\Z)^\times$), Frobenius couples $\sigma$ to $(-p^e)\sigma$. Equal weights cancel $100\%$ of the excess, whereas placing long weight $a \approx xb$ on $\mathrm{tops} = \{\equiv 1 \pmod{N_0}\}$ against background weights $w(\sigma) = a/x$ on a Behrend 3-term-free set $\mathrm{thick} \subseteq \{\equiv -1 \pmod{N_0}\}$ and $a/x_1$ off $\mathrm{thick}$ exposes
+\[
+\RR = a\Bigl(\#\mathrm{thick}\bigl(R_{d, N_0}(x) - R_{d, N_0}(x_1)\bigr) + \#\mathrm{tops}\, R_{d, 1}(x_1)\Bigr).
+\]
+Crucially, the unknown progression constant $\RePart\mathcal{M}_{d, N_0}(1)$ cancels identically between $x$ and $x_1$, while $\RePart\mathcal{M}_{d, 1}(1) = -1 - \ell_d$ matches the Chowla--Selberg period $\ell_d$!
+
+\section{Lecture 3: Theorem A (Short Forms) and Theorem B (Enough Forms)}
+On an $m$-step chain ($m \in [\sqrt{x}, 2\sqrt{x}]$) of unitary theta lifts $\Theta_\vartheta$ from indefinite $\Ugp(r)$ ($\mathrm{rows}$, dim $d_T$) to definite $\Ugp(r + mt)$, seeded by Poincar\'e series $P_s$ of algebraic forms $C = \mathrm{Column}$ on definite $\Ugp(k)$ ($k = r + 1 - m$):
+\begin{itemize}
+\item \textbf{Theorem A:} Choosing a split level prime $N$ with $\log N \approx m(\bar{w} + G)$ pays the Stirling/period excess; repairing top-to-top inert collisions ($p^e \equiv -1 \pmod{N_0}$) via Frobenius-twisted scaled Hecke operators and multiplying by $q = \prod p^{\lfloor \mathrm{err}(p) - \mathrm{gain}(p)\rfloor}$ gives short lifted forms $\|\Theta_1(B_s\varphi)\|_\sigma^2 \le \exp(h_{\mathrm{main}} - m\RR + L)$ with $\ell$-adic index $\le |T|\dim_\C(C)\BB$ uniformly across twists $\vartheta$ coprime to $\ell$.
+\item \textbf{Theorem B:} A sharp second-moment Poincar\'e filling bound (via cut-off Bessel kernels and Tate's one-sided adelic Poisson sieve) yields $b^{-2}$-spreadness, and a logarithmic-potential covering lemma gives $T \subseteq \GG$ with $|T|\dim_\C(C) \le 5 d_T \log(1 + b^2)$ and $\dim_\C(\sum_{s \in T} \im P_s) \ge (1 - 4/b^2)d_T$.
+\end{itemize}
+
+\section{Lecture 4: Theorem C --- Global Family Heights, Katz Sharpness, and Congruences}
+To prove the matching lower bound $d_T(h_{\mathrm{main}} - 3L) \le V + 2\delta$ without needing a single global twist $\theta$ that works at every prime $\ell$, \texttt{grh-compact} introduces $\HeightLe(c, (y_\iota))$ mediated by a single global witness $H \in \C^\times$ independent of $\iota : \C \simeq \Qellbar$; applying the rational product formula to $\Norm_{\Q(H)/\Q}(H)$ proves $\HeightLe(c, 1) \implies c \ge 0$.
+Applying this to $1 = (\mathfrak{z}(\theta_\iota)^2/\mathfrak{z}(1)^2)(\mathfrak{z}(1)^2/\mathfrak{z}(\theta_\iota)^2)$:
+\begin{itemize}
+\item Upper ratio: Hermitian Gram determinant clearing at $\iota$ and $\iota \circ \mathrm{conj}$ yields $V + 2\delta + d_T b$.
+\item Lower ratio: Seesaw triangles and cubic-Green-twist inner-form trace comparison factor $\mathfrak{z}(\vartheta)$ into $m$ single-step definite lift volumes $\lambda_j(\vartheta^j)$. Compressed Gram operators cancel transcendental Petersson norms, sharp Katz divisibility (via Behrend Frobenius packing) repays $-d_T k\UU$ per lift, and congruence denominators are bounded by $\iota$-fit anticyclotomic twists via tied-prime Ribet congruences, Stickelberger--Kolyvagin odd cyclotomic $\Sha$ (avoiding Vandiver), and Breuil--Kisin crystalline bounds (using Behrend short-arc sparsity).
+\end{itemize}
+
+\section{Lecture 5: Exact Cancellation of $h_{\mathrm{main}}$ and the Spine Inequality $(\star)$}
+Substituting $V = n(h_{\mathrm{main}} - m\RR + L)$ and $\delta \le 5 d_T \log(1 + b^2)\BB$ into Theorem~C, controlling the missing-dimension defect $(d_T - n)(-h) \le \frac{4}{b^2}d_T \cdot b^2 x^{99} = 4 x^{99} d_T$, and cancelling $d_T h_{\mathrm{main}} \asymp d_T x^{4.5} fa\log b$ identically leaves
+\[
+m\RR \le 4L + 4 x^{99} + 10\log(1 + b^2)\BB \le f a (\log b)^5.
+\]
+Selecting $\log x_1 \in [10^6\log x, (10^6\log x)^2]$ via the polar moment window lemma so that $R_{d, N_0}(x_1) - \frac{\#\mathrm{tops}}{\#\mathrm{thick}} R_{d, 1}(x_1) \le x^{-10^6}$ and dividing by $m \cdot a \cdot \#\mathrm{thick}$ gives $R_{d, N_0}(x) \le \varphi(N_0) x^{6\varepsilon - 1/2} + x^{-10^6} \le x^{8\varepsilon - 1/2}$, completing the reduction to GRH.
+\end{document}

@@ -1,0 +1,894 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,amsfonts,mathtools}
+\usepackage{bm}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[margin=1.1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+% Theorem environments
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{hypothesis}[theorem]{Hypothesis}
+\newtheorem{construction}[theorem]{Construction}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Standard mathematical macros
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\A}{\mathbb{A}}
+
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\PP}{\mathcal{P}}
+\newcommand{\DD}{\mathcal{D}}
+\newcommand{\GG}{\mathsf{G}}
+\newcommand{\UU}{\mathcal{U}}
+\newcommand{\NN}{\mathcal{N}}
+\newcommand{\lean}[1]{\texttt{#1}}
+
+\DeclareMathOperator{\RePart}{Re}
+\DeclareMathOperator{\ImPart}{Im}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\Ugp}{U}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Norm}{N}
+\DeclareMathOperator{\vol}{vol}
+\DeclareMathOperator{\rk}{rk}
+\DeclareMathOperator{\codim}{codim}
+\DeclareMathOperator{\id}{id}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rd}{rd}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\adj}{adj}
+\DeclareMathOperator{\md}{md}
+\DeclareMathOperator{\fl}{fl}
+\DeclareMathOperator{\HS}{HS}
+\DeclareMathOperator{\op}{op}
+
+\title[Theorem B: Enough Forms in \texttt{grh-compact}]{Theorem~B (Enough Forms): A Conventional Mathematical Reconstruction from \texttt{grh-compact}}
+
+\author[]{GRH-Compact Mathematical Reconstruction Project (\texttt{MingqiZhang0/grh-compact-reconstruction})}
+
+\date{November 2026 --- Standalone Exposition of Theorem~B (\texttt{Data.enough\_forms})}
+
+\subjclass[2020]{Primary 11F70, 11F72; Secondary 11E39, 11F27, 11M26, 22E55}
+\keywords{Enough forms, Poincar\'e series, second moment, Bessel functions, Laplace method, Siegel comparison, one-sided Poisson summation, Green characters, submodular covering, Generalized Riemann Hypothesis}
+
+\begin{document}
+
+\begin{center}
+{\large\bfseries AI-Assisted Mathematical Reconstruction --- Standalone Exposition of Theorem~B}
+\end{center}
+\vspace{0.5em}
+
+\begin{abstract}
+This standalone exposition presents a conventional mathematical reconstruction of \emph{Theorem~B} (\emph{Enough Forms}, formalized as \lean{Data.enough\_forms} in \lean{src/New/Endgame/ShortAndEnough.lean} of \texttt{grh-compact}, frozen at commit \texttt{72fead102f663d5c7a407964a13dc0cf9d977207}). For every admissible datum $D : \lean{Data P}$, Theorem~B states that the column space $C = \mathrm{Column}$ and the target row space $\mathrm{rows}$ are both nonzero, and produces a finite subset $T \subseteq \GG$ of translates of the projected Poincar\'e maps $P_s : \mathrm{ramifiedColumns} \to \mathrm{rows}$ satisfying
+\[
+|T|\,\dim_\C(C) \le 5\,\dim_\C(\mathrm{rows})\,\log(1 + b^2)
+\qquad\text{and}\qquad
+\dim_\C\!\left(\sum_{s \in T} \im P_s\right) \ge \left(1 - \frac{4}{b^2}\right)\dim_\C(\mathrm{rows}).
+\]
+
+The exposition develops the \texttt{GAP-3} dependency tree from the frozen Lean source: Poincar\'e unfolding and unipotent root-coordinate covolume normalization, a unified local gauge calculus (matrix-size reconstruction by back-substitution, descending sliced-Parseval self-norm bounds, and weighted positions integrals), the two-factor Laplace method for discrete-series Bessel existence and global cut tails, arithmetic lattice estimates and degenerate-cell energy bounds via primitive link lifts, Jacobi bordered determinants, and Hermite congruence-index coloring, kernel-frame Hua majorants and averaged open-cell contraction, real geometric-shell and finite reciprocal-content-shell estimates, quadric Siegel comparison and one-sided Poisson summation for the sharp second moment with constant $1 + 9b^{-4}$, Green-label regular-representation bad-share suppression, variance-to-spread with ramification loss, and Wolsey's logarithmic potential covering lemma. Under the governing source-fidelity assessment (\texttt{verification/SOURCE\_FIDELITY\_COMPLETION\_REPORT.md}), the mathematical completeness of the full enough-forms second-moment estimates remains undetermined; this exposition has not undergone local Lean build reproduction or independent human peer review.
+\end{abstract}
+
+\maketitle
+
+\tableofcontents
+
+\section{Statement of Theorem~B and Arithmetic Setup}\label{sec:setup}
+
+Throughout this exposition, all upstream formal declarations refer to \texttt{grh-compact} at frozen commit \texttt{72fead102f663d5c7a407964a13dc0cf9d977207} (Lean~\texttt{v4.35.0}, Mathlib~\texttt{56a00585}). We collect the exact arithmetic parameters, unitary group conventions, admissible filling record, and theorem statement.
+
+\subsection{Admissible Data, Unitary Groups, and Standing Size Inequalities}
+
+Fix a base parameter pair $P = (N_0, d)$ and an admissible datum $D : \lean{Data P}$ over the cyclotomic CM field $E = \Q(\zeta_{N_1})$ with maximal totally real subfield $E^+$, degree $[E:\Q] = 2f$ ($f = \#\{\text{infinite places of } E\}$), root discriminant $\rd_E = |D_E|^{1/(2f)}$, and different generator $\varpi \in \OO_E$ satisfying $\bar\varpi = -\varpi$. The shape parameters of $D$ are:
+\begin{itemize}[leftmargin=2em]
+  \item $\varrho \ge 10^5$ hyperbolic pairs $(e_0, e_0^*), \dots, (e_{\varrho-1}, e_{\varrho-1}^*)$, with $n := \varrho + 1$;
+  \item a positive-definite middle block $X_0$ of rank $k = |\kappa|$ with distinguished basis index $k_0 \in \kappa$;
+  \item a distinguished negative middle basis vector $z$, giving total rank $r = k + 2\varrho + 1 = k + 2n - 1$;
+  \item a large real scale parameter $b \ge 1000$, auxiliary parameter $\tau := b^{kf/4}$, level prime $N$, and two distinct auxiliary residue primes $q_0, q_1 \ne N$ with $g := q_0 q_1$.
+\end{itemize}
+In the rational coordinates of \lean{Setup.lean}, the middle Hermitian form on $X_0 \oplus E z$ is diagonal with $+1$ on the $\kappa$-coordinates and $-N$ on $z$. The full Hermitian form $J$ on $E^r$ is the orthogonal sum of this middle form and $\varrho$ standard hyperbolic planes. On the finite adeles, the integral lattice basis replaces the distinguished middle vector $e_{k_0}$ by $e_{k_0}/\bar\pi + z/N$, where $\bar\pi \in \A_{E,f}^\times$ is a split idele with $\bar\pi\bar\pi^* = N$. The unitary group $G = \Ugp(J)$ is the isometry group of $J$.
+
+For each $i \in \{0,1\}$, $D$ fixes a set of $f$ pairwise nonconjugate finite places above $q_i$; together with their complex conjugates they account for divisibility by $g = q_0 q_1$. Let
+\[
+\GG := \prod_{i \in \{0,1\}} \prod_{w \mid q_i\text{ chosen}} \GL_r(k_w)
+\]
+be the finite residue translate group (denoted $S.\mathrm{GRes}$ in the abstract filling record). At each infinite place $v$ of $E$, $D$ fixes a complex rescaling parameter $\kappa_v \in \C^\times$ and a local Bessel system $B_v$ of formal degree $\deg B_v > 0$, with $\mathrm{besselDegree} := \prod_v \deg B_v$, coordinate set $\mathrm{BesselCoord}$ of size $B := |\mathrm{BesselCoord}|$, and frame scales
+\[
+\begin{aligned}
+s_{v,a} &:= \frac{\kappa_v^{\varrho - a}}{\sqrt{N}} \quad (0 \le a < \varrho), \\
+\mathrm{frameScaleSq}(v,a) &:= |s_{v,a}|^2 \quad (a < \varrho), \qquad
+\mathrm{frameScaleSq}(v,\varrho) := N^{-1}.
+\end{aligned}
+\]
+Write $\mathrm{frameScaleProd} := \prod_v \prod_{a < \varrho} |s_{v,a}|^{2(k + 2(\varrho - a))}$ and $a_0 := \varrho(\varrho + k)$. With the additive Haar convention $\vol(\widehat{\OO}_E) = (\rd_E / 2)^{-f}$, the unipotent covolume is
+\begin{equation}\label{eq:unip-covolume}
+\nu := \left(\frac{g^{2a_0 + \varrho}}{N^k}\right)^f \frac{|D_E|^{\varrho/4}}{\vol(\widehat{\OO}_E)^{a_0}\,\mathrm{frameScaleProd}}.
+\end{equation}
+
+\begin{hypothesis}[Standing Admissibility Bounds; \lean{IsAdmissible}]\label{hyp:admissible}
+The abstract filling record $S$ attached to $D$ satisfies the following inequalities:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{Shape and scale bounds:} $10^5 \le \varrho$, $2^{-\varrho} \le b^{-6}$, $2f(\varrho+1) \le 2^{2\varrho}$, $1000(2\varrho+2)^9 \le k \le f \le b/1000$, $(200fk\,\rd_E)^{1000} \le b$, $1000 \le b$, $10^{10}n^4 \le n^6$, and $3n^6 + 12 \le n^7 \le k$.
+  \item \emph{Prime and scale bounds:} $b^{10} \le q_i \le b^{11}$ ($i=0,1$), $b^{19} \le g \le b^{23}$, $5 \le N \le b^{60n}$, $|\Phi_v(\varpi)| \le b$, $1 \le |\kappa_v| \le b^{23}$, and $B \le b^{2kf}$.
+  \item \emph{Product band bound:}
+  \[
+  \prod_v \mathrm{bandConst}_v \cdot b^{7k} \left(\frac{|\kappa_v|^{2\varrho+1}}{g N}\right)^{k - n^7} \le \mathrm{besselDegree}^{-1}.
+  \]
+  \item \emph{Relative lattice index and codimension factor:} $(N^k/b)^f \le [(K_f)_{\mathrm{col}} : \mathrm{latStabilizer} \cap (K_f)_{\mathrm{col}}]$ (pulled back under the finite Bessel inclusion) and $\mathrm{codimFactor} := 2\tau^2 (b/g)^{kf} \le 1$.
+  \item \emph{Two-sided energy comparison:} Letting $d := |\mathrm{Classes}|\,|\mathrm{BesselCoord}|$, $\DD := d^2 / (\mathrm{mass}(E,r)\,\mathrm{besselDegree})$, and $\DD_1 := |\overline{S(E)}|\,d$, where $\overline{S(E)}$ is the reduced Bessel subgroup,
+  \[
+  \tau^{44}\DD_1 \le \DD \qquad\text{and}\qquad \tau^{18}\,\mathrm{codimFactor}\,\DD \le \DD_1.
+  \]
+\end{enumerate}
+\end{hypothesis}
+
+\subsection{Column and Row Spaces and Statement of Theorem~B}
+
+Let $C := D.\mathrm{Column}$ be the finite-dimensional complex column space at the trivial-stabilizer column level $(K_f)_{\mathrm{col}}$ on the definite unitary group $\Ugp(X_0)$, and let $d_C := \dim_\C(C)$. By triviality of column-level class stabilizers, the coordinate isomorphism \lean{columnCoords} identifies $C$ with $\ell^2(\mathrm{Classes} \times \mathrm{BesselCoord})$ over nonempty index sets, so $d_C = d > 0$ (\lean{columnCoords.nontrivial}). Let $E_{\mathrm{ram}} : C \to \mathrm{ramifiedColumns}$ be the ramifying operator formed as the product of $1 - z_w$ over the $f$ chosen places above $\pi$, let $\PP$ be the Poincar\'e map, let $c \in \C^\times$ be the common nonzero seesaw scalar from \lean{Data.seesaw}, and let $e_0 = R_0 R_1$ be the central orthogonal projection onto the good representations in the regular representation of $\GG$ (constructed in Section~\ref{sec:covering}). For each $s \in \GG$, the projected Poincar\'e translate is
+\[
+P_s := D.\mathrm{projectedPoincare}(s) : \mathrm{ramifiedColumns} \longrightarrow \mathrm{rows} := \im(\rho(e_0)),
+\]
+whose restriction along $E_{\mathrm{ram}}$ is $B_s := |\GG|\,e_0 \circ \rho(s) \circ \PP \circ (c \cdot E_{\mathrm{ram}})$. Write $d_R := \dim_\C(\mathrm{rows})$.
+
+\begin{theorem}[Theorem~B --- Enough Forms; \lean{Data.enough\_forms}]\label{thm:B-main}
+For every admissible datum $D : \lean{Data P}$, one has $d_C > 0$ and $d_R > 0$, and there exists a finite subset $T \subseteq \GG$ such that
+\begin{equation}\label{eq:thmB-statement}
+|T|\,d_C \le 5\,d_R\,\log(1 + b^2)
+\qquad\text{and}\qquad
+\dim_\C\!\left(\sum_{s \in T} \im P_s\right) \ge \left(1 - \frac{4}{b^2}\right) d_R.
+\end{equation}
+\end{theorem}
+
+\section{Poincar\'e Amplitudes, Measure Normalization, and Unfolding}\label{sec:unfolding}
+
+We establish the unipotent root-coordinate covolume formula~\eqref{eq:unip-covolume}, the unfolding of the Poincar\'e inner product into amplitude blocks, the exact identity Bessel block $\nu\delta_{cc'}\delta_{ij}$, and the row-dimension upper bound $d_R \le |\GG|\,\mathrm{besselDegree}\,\mathrm{mass}(E,r)$.
+
+\subsection{Unipotent Root-Coordinate Covolume}\label{subsec:unip-covolume}
+
+Let $\UU = \mathrm{besselU} \subset G$ be the rational Bessel unipotent radical, and for each column class $c \in \mathrm{Classes}$ with finite Bessel inclusion $h_c$, let $U_c \subset \UU(E)$ be the arithmetic subgroup of rational unipotents whose conjugates by $h_c^{-1}$ lie in the standard principal level $K_{\mathrm{std}}$.
+
+\begin{proposition}[Unipotent Covolume; \lean{lintegral\_classCutoff\_eq\_unipCovolume}]\label{prop:unip-covolume}
+For every column class $c \in \mathrm{Classes}$ and any $U_c$-cutoff $\beta_c$ on $\UU(\A_\infty)$,
+\[
+\int_{\UU(\A_\infty)} \beta_c(u)\,du = \nu,
+\]
+where $\nu$ is given by~\eqref{eq:unip-covolume}.
+\end{proposition}
+
+\begin{proof}
+Index the unipotent rows by $0 \le a < \varrho$ and set $u_a := \varrho - 1 - a$. Row $a$ has $m_a := k + 1 + 2u_a$ free complex entries (the $k+1$ middle-block entries and the two entries at $e_j, e_j^*$ for each $j > a$) and one real skew entry (the imaginary part of the diagonal entry at $e_a^*$). In the rescaled real coordinates at an infinite place $v$, the complex entry in column $j$ is multiplied by $g\,\mathrm{basisScale}(v,j)/s_{v,a}$. Each hyperbolic pair $(e_j, e_j^*)$ has product of basis scales $1$, while the middle block has product $N^{-1/2}$; hence the product of the real Jacobians of the $m_a$ complex coordinates at $v$ is $g^{2m_a} N^{-1} |s_{v,a}|^{-2m_a}$.
+
+On the finite side, the integrality condition for the free row is $M_a x \in \widehat{\OO}_E^{m_a}$, where $M_a$ is the transpose of the free-entry principal block of the class basis. Since the complementary diagonal block is a unit, $\det M_a$ equals the determinant of the class basis. The class representative is unitary (generalized determinant index $1$), whereas the middle lattice change $e_{k_0} \mapsto e_{k_0}/\bar\pi + z/N$ has determinant of generalized index $N^{-f}$ (since $\bar\pi\bar\pi^* = N$). The inverse generalized index contributes $N^f$, cancelling the product of the archimedean factors $N^{-1}$ across the $f$ infinite places. Comparing against the covolume-$1$ rational lattice in $\A_E^{m_a}$ gives the complex row volume
+\[
+g^{2f m_a}\,\vol(\widehat{\OO}_E)^{-m_a} \prod_v |s_{v,a}|^{-2m_a}.
+\]
+For the skew coordinate, the integral lattice is $i\OO_{E^+}$ (using the integral square root of $-1$ and unramifiedness). Its imaginary-part embedding has covolume $\sqrt{|D_{E^+}|} = |D_E|^{1/4}$, and the coordinate multiplier at $v$ is $g/|s_{v,a}|^2$, giving skew row volume $g^f |D_E|^{1/4} \prod_v |s_{v,a}|^{-2}$.
+
+Assign graded degrees $2(\varrho - 1 - a)$ to the complex row $a$ and $2(\varrho - 1 - a) + 1$ to its skew coordinate. Integral Eichler maps realize every allowed graded translation. When multiplying a lattice element with earlier graded degrees zero, unitriangularity forces the cross term $(x - I)(u - I)$ to vanish in the current complex row; for the skew coordinate, the unitary relation $u^{-1} = J^{-1}u^* J$ forces every intermediate index that could contribute to have an earlier row coordinate zero. Hence multiplication acts by pure addition on the active graded coordinate while preserving earlier ones. Reducing in degree order shows that the product box in graded coordinates is a fundamental domain for $U_c \backslash \UU(\A_\infty)$ (existence by reduction, uniqueness by comparing at the first nonzero degree; inversion moves the box to the required side while preserving Haar measure). Because the free-entry map pushes Haar measure on $\UU(\A_\infty)$ to the product of the row Lebesgue measures, the total covolume is the product over $a < \varrho$ of the complex and skew row volumes. Using $\sum_{a<\varrho} m_a = \varrho(\varrho + k) = a_0$, $m_a + 1 = k + 2(\varrho - a)$, and the omitted top factor $\mathrm{frameScaleSq}(v,\varrho)^k = N^{-k}$ yields precisely $\nu$. Integrating $\sum_{\gamma \in U_c} \beta_c(\gamma u) = 1$ over this fundamental domain yields $\int \beta_c = \nu$.
+\end{proof}
+
+\subsection{Poincar\'e Unfolding, Identity Block, and Row-Dimension Bound}
+
+For $(c, s, c') \in \mathrm{Classes} \times \GG \times \mathrm{Classes}$, let $\mathrm{termsOver}(c, s, c')$ be the set of $\gamma \in G(E)$ such that $h_c^{-1} \gamma_f h_{c'}$ lies in the finite lattice stabilizer and reduces to $s \in \GG$. For any subset $T \subseteq G(E)$, the amplitude block $A_T(c, s, c')$ is the matrix indexed by $\mathrm{BesselCoord} \times \mathrm{BesselCoord}$ whose $(i,j)$-entry is the sum over $\gamma \in T \cap \mathrm{termsOver}(c,s,c')$ of the archimedean Haar integral of the rank-one Bessel kernel at $(y, \gamma_\infty^{-1} y)$ weighted by the class cutoffs $\beta_c(y)\beta_{c'}(\gamma_\infty^{-1}y)$ and the finite unipotent character $\psi_f(-g_{\mathrm{idele}}^{-1}\mathrm{simpleRootSum}(u)/\varpi)$. Write $A_{\mathrm{all}}$ for $T = G(E)$ and define the normalized energy of a subset $\Omega \subseteq \GG$ by
+\[
+\mathrm{energy}(A_T, \Omega) := \nu^{-2} \sum_{c, c' \in \mathrm{Classes}} \sum_{s \in \Omega} \|A_T(c, s, c')\|_{\HS}^2.
+\]
+
+\begin{proposition}[Poincar\'e Unfolding and Identity Bessel Block]\label{prop:unfolding}
+Let $Q$ denote the Poincar\'e map in orthonormal $\mathrm{Classes} \times \mathrm{BesselCoord}$ coordinates, and let $c_K := \vol(K_{\mathrm{std}}) > 0$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item For every $s \in \GG$ and all basis pairs $(c,i), (c',j)$,
+  \[
+  \langle \rho(s) Q e_{(c',j)},\, Q e_{(c,i)} \rangle = c_K\, A_{\mathrm{all}}(c, s, c')_{ij}.
+  \]
+  \item Setting $P := (c_K \nu)^{-1/2} Q$ and $P_s := \rho(s) P$, the Hilbert--Schmidt quantity $\Theta(s) := \|P^* \rho(s) P\|_{\HS}^2$ equals $\mathrm{energy}(A_{\mathrm{all}}, \{s\})$.
+  \item The contribution of the Bessel subgroup $S(E)$ to $A_{\mathrm{all}}(c, 1, c')_{ij}$ equals $\nu\,\delta_{c,c'}\delta_{i,j}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (i), the seed function for $e_{(c,i)}$ is the product of the archimedean cut Bessel function, the class cutoff $\beta_c$, and the indicator of the translated principal level. At each infinite place $v$, the Bessel function admits a $\UU$-invariant majorant $A_v$ and an auxiliary finite measure of right translates giving a lower bound on the mass landing in the cut region (\lean{amplitudeAbs\_lt\_top\_and\_cut\_le}). Multiplying the box translate count by this auxiliary measure and integrating bounds the row sum of $\beta_{c'}(\gamma_\infty^{-1}y)\prod_v A_v((\gamma_\infty^{-1}y)_v)$ uniformly in $y$; multiplying by $\beta_c(y)\prod_v A_v(y_v)$ and integrating separates off $\nu$ times finite $A_v$-integrals. Tonelli and Fubini therefore justify unfolding the first periodization, expanding the second under the integral, and inverting the rational variable. Passing to finite lattice coordinates and rescaled real coordinates preserves Haar measures; the first finite indicator restricts to a coset of $K_{\mathrm{std}}$ on which the second indicator is constant and equals the membership condition $\gamma \in \mathrm{termsOver}(c,s,c')$, producing the factor $c_K = \vol(K_{\mathrm{std}})$. Part (ii) follows immediately from (i) and $P^* \rho(s) P = \nu^{-1} A_{\mathrm{all}}(\cdot, s, \cdot)$.
+
+For (iii), over reduction $s = 1$, \lean{eq\_and\_mem\_classUnip\_of\_besselS} forces every contributing Bessel-subgroup term to have $c = c'$ and $\gamma \in U_c$. At equal classes, the cutoff change-of-weight lemma collapses the sum over $\gamma \in U_c$ to $\gamma = 1$, leaving the integral of $\beta_c(y)$ times the identity Bessel kernel. Disintegrating the archimedean Haar measure along $\UU(\A_\infty) \backslash G(\A_\infty)$ yields $\int \beta_c = \nu$ by Proposition~\ref{prop:unip-covolume}, multiplied by $\prod_v \delta_{i_v, j_v} = \delta_{i,j}$ by local Bessel orthonormality.
+\end{proof}
+
+\subsection{Inner-Form Trace Transfer via Two Split Supercuspidal Places and Row-Dimension Bound}\label{subsec:trace-transfer}
+
+To establish the upper bound $d_R \le |\GG|\,\mathrm{besselDegree}\,\mathrm{mass}(E,r)$ (\lean{Data.finrank\_rows\_le\_mass} in \lean{New/Filling/RowDimension.lean}), one must relate the dimension of $\mathrm{rows} = D.\mathrm{goodForms}(Y_0)$ on the indefinite unitary group $U(Y_0)$ to that of $D.\mathrm{goodForms}(W_m)$ on the positive-definite standard unitary group $U(W_m)$. In the frozen Lean source, \lean{New/Trace/GoodFormTransfer.lean} executes this transfer via a bare-hands simple trace formula combined with cubic Green twists (\lean{exists\_labelIdem\_eq\_off\_irreducible}) and label rigidity (\lean{New/Trace/LabelRigidity.lean}). Following the shorter classical route of Brox~\cite{Brox2026} (independently verified and adapted directly to the compact \texttt{grh-compact} datum below) and the two-split-place trace comparison of Harris--Labesse~\cite{HarrisLabesse2004}, we establish the full inner-form trace, determinant, and dimension equality directly without invoking label rigidity.
+
+\begin{lemma}[Finite Cuspidal Types Force Depth-Zero Supercuspidality]\label{lem:depth-zero-sc}
+Let $L$ be a nonarchimedean local field with ring of integers $\OO$, uniformizer $\varpi$, and residue field $k$. Put $G_L = \GL_r(L)$, $K_L = \GL_r(\OO)$, $K_L^+ = 1 + \varpi M_r(\OO)$, and $Z_L = L^\times I_r$. Let $\tau$ be an irreducible cuspidal representation of $\GL_r(k)$, inflated to $K_L$. If an irreducible admissible representation $\pi$ of $G_L$ contains $\tau$ upon restriction to $K_L$, then $\pi \cong \operatorname{c-Ind}_{Z_L K_L}^{G_L} \widetilde{\tau}$ is supercuspidal, where $\widetilde{\tau}$ is the unique extension of $\tau$ to $Z_L K_L$ agreeing with the central character of $\pi$.
+\end{lemma}
+
+\begin{proof}
+Since the central character $\omega_\pi$ of $\pi$ agrees on $\OO^\times$ with the central character of $\tau$, setting $\widetilde{\tau}(zk) := \omega_\pi(z)\tau(\bar{k})$ extends $\tau$ to an irreducible representation of the open, compact-modulo-center subgroup $Z_L K_L$. By the Cartan decomposition $G_L = \bigsqcup_{m_1 \ge \dots \ge m_r} K_L a K_L$ with $a = \diag(\varpi^{m_1}, \dots, \varpi^{m_r})$, any $g \notin Z_L K_L$ lies in a double coset having a strict gap $m_s > m_{s+1}$ for some $1 \le s < r$. Let $N_s^- \subset K_L$ be the lower block-unipotent subgroup of matrices $\bigl(\begin{smallmatrix} I_s & 0 \\ X & I_{r-s} \end{smallmatrix}\bigr)$ with $X \in M_{(r-s)\times s}(\OO)$. For every $u \in N_s^-$ and $j > s \ge i$, we have $(a^{-1} u a)_{ji} = \varpi^{m_i - m_j} X_{ji} \in \varpi\OO$ because $m_i \ge m_s > m_{s+1} \ge m_j$; thus $a^{-1} N_s^- a \subseteq K_L^+ \subseteq \ker\widetilde{\tau}$ and $N_s^- \subseteq K_L \cap a K_L a^{-1}$. Any intertwiner $\Phi \in \operatorname{Hom}_{Z_L K_L \cap a Z_L K_L a^{-1}}(\widetilde{\tau}^a, \widetilde{\tau})$ satisfies $\widetilde{\tau}(u)\Phi(v) = \Phi(\widetilde{\tau}(a^{-1}ua)v) = \Phi(v)$ for all $u \in N_s^-$, so $\im(\Phi) \subseteq \tau^{N_s^-(k)} = 0$ by cuspidality of $\tau$. Hence the intertwining of $\widetilde{\tau}$ in $G_L$ is precisely $Z_L K_L$. By Mackey's irreducibility criterion for compact induction, $\sigma := \operatorname{c-Ind}_{Z_L K_L}^{G_L} \widetilde{\tau}$ is irreducible and supercuspidal (its matrix coefficients have compact support modulo $Z_L$), and Frobenius reciprocity gives a nonzero map $\sigma \to \pi$, hence $\pi \cong \sigma$.
+\end{proof}
+
+\begin{theorem}[Inner-Form Trace Comparison for Good Forms; \lean{Data.trace\_heckeOnGood\_eq}, \lean{Data.finrank\_rows\_eq\_finrank\_goodForms}]\label{thm:good-trace-transfer}
+Let $V, V' \in \{D.\mathrm{spaceY}\,0,\, D.\mathrm{spaceW}\,1, \dots, D.\mathrm{spaceW}\,m\}$. Then for every $p \in D.\mathrm{heckeAlgebra}$,
+\[
+\tr_\C\bigl(D.\mathrm{heckeOnGood}\,V\,p\bigr) = \tr_\C\bigl(D.\mathrm{heckeOnGood}\,V'\,p\bigr)
+\qquad\text{and}\qquad
+\det\bigl(D.\mathrm{heckeOnGood}\,V\,p\bigr) = \det\bigl(D.\mathrm{heckeOnGood}\,V'\,p\bigr).
+\]
+In particular, taking $p = 1$, $V = Y_0$, and $V' = W_j$ ($1 \le j \le m$) gives $d_R = \dim_\C(D.\mathrm{rows}) = \dim_\C(D.\mathrm{goodForms}(W_j))$.
+\end{theorem}
+
+\begin{proof}
+By the definition of \lean{Space}, $G = \Ugp(V)$ and $G' = \Ugp(V')$ are inner forms of the quasi-split unitary group $\Ugp_r^*$ over $E^+$ equipped with an explicit identification $G(\A_{E^+,f}) \cong \Ugp(I_r)(\A_{E^+,f}) \cong G'(\A_{E^+,f})$ at all finite places. Write $D.e_0 = \sum_{c \in D.\mathrm{goodTupleFamilies}} e_c$ as the sum of pairwise orthogonal central idempotents in $\C[\GG]$, and fix a good tuple $c$.
+
+\emph{Step 1: Two distinct split supercuspidal places and admissible finite test functions.}
+Because $g_0 \ne g_1$ are distinct rational primes splitting completely in $E$, each chosen place $w \in D.\mathrm{ChosenPlace}\,i$ lies over a finite place $v_w$ of $E^+$ that splits in $E/E^+$ (with $G_{v_w} \cong G'_{v_w} \cong \GL_r(E_w)$), and places above $g_0$ and $g_1$ have distinct residue characteristics. By definition of \lean{goodTupleFamilies}, $c$ has a primitive label $c(i, w_i)$ (\lean{IsPrimitiveLabel}) at some chosen place $w_i \in D.\mathrm{ChosenPlace}\,i$ for each $i \in \{0, 1\}$, yielding two distinct split places $v_0 \ne v_1$ of $E^+$. A primitive label of degree $r$ over $k_{w_i}$ has a root $\xi$ of exact order $|k_{w_i}|^r - 1$; under the faithful character $T : \overline{k}_{w_i}^\times \hookrightarrow \C^\times$, the attached character $\theta_\xi$ of $\F_{|k_{w_i}|^r}^\times$ has exact order $|k_{w_i}|^r - 1$ and is therefore regular of degree $r$. By Green~\cite{Green1955} (Theorems~2, 9, 12--14), the associated Green representation $\tau_i = \tau_{c(i,w_i)}$ of $\GL_r(k_{w_i})$ is irreducible and cuspidal.
+
+Normalize Haar measure on $G_{v_i} = \GL_r(E_{w_i})$ by $\vol(K_{v_i}) = 1$, and define the local type projector $f_{\tau_i}(g) := \dim(\tau_i)\,\chi_{\tau_i}(\bar{g}^{-1})\,\mathbf{1}_{K_{v_i}}(g)$. Choosing any unitary extension $\omega_i$ of the central character of $\tau_i$ and an orthonormal basis $\{u_1, \dots, u_d\}$ ($d = \dim\tau_i$) of $\widetilde{\tau}_i$ inside $\sigma_i = \operatorname{c-Ind}_{Z_{v_i}K_{v_i}}^{G_{v_i}}\widetilde{\tau}_i$, the contragredient $\check{\sigma}_i$ is irreducible and supercuspidal, and the diagonal matrix coefficients $c_\alpha(g) = \langle \check{\sigma}_i(g) u_\alpha^*, u_\alpha^* \rangle = \langle u_\alpha, \sigma_i(g^{-1}) u_\alpha \rangle$ are supported on $Z_{v_i}K_{v_i}$. Truncating by the positive-type compactly supported cocenter indicator $\mathbf{1}_{\OO_{E_{w_i}}^\times}(\det g)$ cuts $Z_{v_i}K_{v_i}$ down to $K_{v_i}$ (since $v_{w_i}(\det(zk)) = r v_{w_i}(z)$), giving $f_{\tau_i}(g) = d\,\mathbf{1}_{\OO_{E_{w_i}}^\times}(\det g)\sum_{\alpha=1}^d c_\alpha(g)$. Thus $f_{\tau_i}$ is a finite linear combination of normalized diagonal truncated supercuspidal coefficients in the sense of Harris--Labesse~\cite[§1.9, Prop.~1.10.6(a.1)]{HarrisLabesse2004}.
+
+For $p \in D.\mathrm{heckeAlgebra}$, represented by a finite linear combination $a = \sum_t \alpha_t [h_t]$ with each $h_t$ trivial at all chosen places above $g_0 g_1$, let $K^{\mathrm{off}\text{-}g}$ be the maximal compact subgroup away from $g_0 g_1$ with normalized idempotent $e_{K^{\mathrm{off}\text{-}g}}$, and set
+\[
+f_{p,c,f} := f_{\tau_0} \otimes f_{\tau_1} \otimes \left(\bigotimes_{w \notin \{w_0, w_1\}} f_{\tau_{c(w)}}\right) \otimes \sum_t \alpha_t \bigl(e_{K^{\mathrm{off}\text{-}g}} * \delta_{h_t} * e_{K^{\mathrm{off}\text{-}g}}\bigr) \in C_c^\infty\bigl(G(\A_{E^+,f})\bigr).
+\]
+On any smooth representation $\pi_f$ of $G(\A_{E^+,f}) = G'(\A_{E^+,f})$, $\tr\pi_f(f_{p,c,f}) = \tr(p \cdot e_c \mid \pi_f^{K_{\mathrm{chosen}}})$.
+
+\emph{Step 2: Real pseudo-coefficients and sign cancellation.}
+At each infinite place $v \mid \infty$, the compact parameter $D.\mathrm{paramW}\,v = 2\lambda_v$ has $\lambda_v \in \Z^r$ strictly decreasing. Since $r = 3^{e_r+1}$ is odd, $\rho = (\frac{r-1}{2}, \dots, -\frac{r-1}{2}) \in \Z^r$, so $\lambda_v$ is a regular integral Harish--Chandra parameter matching the irreducible algebraic representation $\tau_v$ of $\Ugp(r)$ of weight $(\kappa_v, e_v)$ (\lean{exists\_isHCParam\_of\_hasGap}). Let $\pi_v$ (resp.\ $\pi'_v$) be the corresponding cohomological discrete-series representation of $G_v = \Ugp(p_v, q_v)$ (resp.\ $G'_v = \Ugp(p'_v, q'_v)$), and let $f_v \in C_c^\infty(G_v)$ (resp.\ $f'_v \in C_c^\infty(G'_v)$) be a normalized Clozel--Delorme pseudo-coefficient~\cite{ClozelDelorme1990} for $\pi_v$ (resp.\ $\pi'_v$). Under compatible inner-form Haar measures, the stable orbital integrals of $f_v$ and $f'_v$ match up to the Kottwitz sign ratio $(-1)^{p_v q_v - p'_v q'_v}$~\cite[§1.7, Prop.~3.1.7]{HarrisLabesse2004}~\cite[Chap.~3]{Labesse1999}. Because $r = p_v + q_v$ is odd, $p_v q_v$ is even at every real place $v$ (and even for general $r$, $\sum_v (p'_v q'_v - p_v q_v) \equiv (r-1)\sum_v (q'_v - q_v) \equiv 0 \pmod 2$ by the global norm-residue product formula for $\det(V')/\det(V)$). Thus $f_\infty = \bigotimes_{v \mid \infty} f_v$ and $f'_\infty = \bigotimes_{v \mid \infty} f'_v$ have identical stable orbital integrals with scalar $+1$.
+
+\emph{Step 3: Trace comparison and passage to good forms.}
+Put $f_{p,c} := f_\infty \otimes f_{p,c,f}$ and $f'_{p,c} := f'_\infty \otimes f_{p,c,f}$. Since $f_{\tau_0}, f_{\tau_1}$ are finite linear combinations of truncated supercuspidal coefficients at two distinct split places $v_0, v_1$ (where local Jacquet--Langlands is the identity), $G_v = G'_v$ at all finite places, and $f_v, f'_v$ are cuspidal discrete-series pseudo-coefficients with matching stable orbital integrals, Harris--Labesse~\cite[Prop.~1.10.6, case~(a.1,b.1,c)]{HarrisLabesse2004} yields
+\[
+\tr R^G_{\mathrm{cusp}}(f_{p,c}) = \tr R^{G'}_{\mathrm{cusp}}(f'_{p,c}).
+\]
+If a cuspidal automorphic representation $\pi = \pi_\infty \otimes \pi_f$ of $G(\A_{E^+})$ satisfies $\tr\pi(f_{p,c}) \ne 0$, then $\pi_{v_0}, \pi_{v_1}$ contain $\tau_0, \tau_1$ and are therefore supercuspidal by Lemma~\ref{lem:depth-zero-sc}, while at every $v \mid \infty$, $\pi_v$ is unitary with the same regular integral infinitesimal character as $\pi_v(V,\lambda)$ and is hence cohomological~\cite{SalamancaRiba1998,ClozelDelorme1990}. By Harris--Labesse~\cite[Prop.~1.8.1 and Thm.~3.1.5 under Condition~(B), $|S_0| = 2$]{HarrisLabesse2004}, $\pi_v$ belongs to the discrete series at every $v \mid \infty$ (without requiring any additional regularity hypothesis). Pseudo-coefficient orthogonality therefore gives $\tr\pi_v(f_v) = \delta_{\pi_v, \pi_v(V,\lambda)}$, and similarly on $G'$.
+
+In the compact-source realization \lean{D.principalForms V}, forms are fixed by right convolution with the integrable cusp kernel $\prod_{v \mid \infty} d_{\pi_v}\psi_{\lambda_v}$ (\lean{isCuspKernel\_paramW}), which is a rank-one orthogonal projection onto the highest-weight line inside each copy of $\pi_\infty(V,\lambda)$ and annihilates all other discrete series. Thus no factor of $\dim(\text{lowest } K\text{-type})$ or $|\Pi(\tau_\infty)|$ enters, and
+\[
+\tr R^G_{\mathrm{cusp}}(f_{p,c}) = \sum_{\pi_f} m_V\bigl(\pi_\infty(V,\lambda)\otimes\pi_f\bigr)\,\tr\bigl(p \cdot e_c \mid \pi_f^{K_{\mathrm{chosen}}}\bigr) = \tr_\C\bigl(p \cdot e_c \mid D.\mathrm{principalForms}(V)\bigr),
+\]
+with the identical expression on $V'$. Summing over $c \in D.\mathrm{goodTupleFamilies}$ proves $\tr_\C(D.\mathrm{heckeOnGood}\,V\,p) = \tr_\C(D.\mathrm{heckeOnGood}\,V'\,p)$. Since $D.\mathrm{heckeAlgebra}$ is closed under powers, traces of all powers $p^k$ ($k \ge 0$) coincide, so Newton's identities over $\C$ give equality of characteristic polynomials and determinants.
+\end{proof}
+
+\begin{proposition}[Row Dimension Upper Bound; \lean{Data.finrank\_rows\_le\_mass}]\label{prop:row-dim}
+The target row space satisfies
+\[
+d_R = \dim_\C(\mathrm{rows}) \le |\GG|\,\mathrm{besselDegree}\,\mathrm{mass}(E,r).
+\]
+\end{proposition}
+
+\begin{proof}
+By Theorem~\ref{thm:good-trace-transfer} with $p = 1$ and $V' = W_m$ (the positive-definite standard unitary space \lean{IsStd}), we have $d_R = \dim_\C(D.\mathrm{goodForms}(W_m)) \le \dim_\C(D.\mathrm{principalForms}(W_m))$. By the Peter--Weyl / algebraic modular form isomorphism \lean{Space.algFormEquiv}~\cite{Gross1999}, $D.\mathrm{principalForms}(W_m)$ is isomorphic to the space of $K_{\mathrm{chosen}}$-invariant vector-valued algebraic modular forms of weight $(\kappa, e)$ on $\Ugp(W_m)$. Because $K_{\mathrm{chosen}}$ has trivial rational class stabilizers (\lean{classAut\_eq\_bot\_of\_le\_chosenLevel}), each finite double coset contributes a full copy of the archimedean coefficient space $\tau_\infty$. Counting double cosets by the class sum (\lean{classSum\_stdRatPoints\_eq\_mass}) multiplies the standard genus mass $\mathrm{mass}(E,r)$ by $[K_f : K_{\mathrm{chosen}}] = |\GG|$ (by surjectivity of residue reduction, \lean{relIndex\_levelOf}). Finally, Schur orthogonality and the formal-degree identity (\lean{IsHCParam.prod\_formalDegree}, \lean{Orbital.harish\_chandra\_degree\_and\_orbital}) identify $\dim_\C(\tau_\infty) = \prod_v d_{\pi_v} = \mathrm{besselDegree}$.
+\end{proof}
+
+\section{Shared Local Gauge Calculus}\label{sec:gauge}
+
+Both the archimedean shell estimates (Section~\ref{sec:shells}) and the non-archimedean content-shell estimates rest on a single local analytic framework over an arbitrary \lean{Place} $A$ (\lean{Size.lean}, \lean{LevelGauge.lean}, \lean{FlatCharts.lean}, \lean{WeightPlancherel.lean}, \lean{LocalTheorem.lean}).
+
+\subsection{Places, Size Filtrations, and Back-Substitution}
+
+Let $A$ be a commutative topological $*$-ring equipped with a \lean{Place} structure $(A, \md, \psi, c_A, \tau, \delta_{\mathrm{skew}})$, where $\tau + \bar\tau = 1$, $\bar\delta_{\mathrm{skew}} = -\delta_{\mathrm{skew}} \in A^\times$, $\psi : A \to \C^\times$ is a unitary additive character, $\md : A^\times \to (0,\infty)$ is the Haar modulus of $x \mapsto ux$ ($\md(\bar u) = \md(u)$), and $c_A \ge 1$ is the local Plancherel constant: for every finite index set $\iota$, $\xi \in A^\times$, and integrable $F$ on $A^\iota$,
+\begin{equation}\label{eq:local-plancherel}
+\int_{A^\iota} \left|\int_{A^\iota} \psi(\xi w^* z) F(z)\,dz\right|^2 dw \le \left(\frac{c_A}{\md(\xi)}\right)^{|\iota|} \int_{A^\iota} |F(z)|^2\,dz.
+\end{equation}
+On the shape $\mathfrak{s}$ ($n = \varrho + 1$, $k = |\kappa|$, $r = k + 2\varrho + 1$), index the hyperbolic pairs as $(e_a, e_a^*)$ ($0 \le a < \varrho$, floor $a$, levels $a$ and $2\varrho - a$), the negative middle vector $z$ at floor $\varrho$ and level $\varrho$, and the $\kappa$-basis of $X_0$ at floor $n$ and level $\varrho$. Let $f = (e_0, \dots, e_{\varrho-1}, z)$ be the standard frame of length $n$, $J$ the Hermitian unit split Gram matrix ($J^* = J$, $\det J \in A^\times$), and $G = \Ugp(J)$.
+
+A \lean{Size} $S$ consists of subsets $B_i = S.\mathrm{ofSize}(i) \subseteq A$ ($i \in \N$) containing $0, 1$, stable under negation and $*$, satisfying $B_i \cdot B_j \subseteq B_{i+j}$, closed under sums of at most $r+1$ terms at cost $+1$, and containing all entries of $J$ and $J^{-1}$ in $B_1$. Thus $B_i - B_i \subseteq B_{i+1}$, matrix multiplication adds sizes plus $1$, Laplace expansion gives $\det Z \in B_{8j}$ for any $j \times j$ matrix ($j \le \varrho$) with entries in $B_7$, and $x \in G$ of matrix size $i$ has $x^{-1} = J^{-1}x^* J$ of matrix size $i + 4$ (\lean{adjoint\_apply\_mem\_ofSize}).
+
+In the subgroup tower of $G$: $H_l = \mathrm{GT}(l)$ fixes all basis vectors of floor $< l$ ($H_n = \mathrm{besselH} \cong \Ugp(X_0)$, $H_{n+1} = \{1\}$); $Q_l = \mathrm{unitriGroup}(l)$ is upper-unitriangular along $(f_0, \dots, f_{\min(l,n)-1})$ for $l \le n$ and equals $\UU$ for $l > n$; and $\NN_{<l}$ is unitriangular with respect to the truncated level, with $\NN_{<\varrho} = \UU$, $\NN_l = H_l \cap \NN_{<l+1}$, and $Q_l = H_l \NN_{<l}$. For $s \in Q_j$ and $a < j \le \varrho$, unitarity implies that row $e_a^*$ of $s$ agrees with the identity row outside columns $e_b^*$ with $b < a$ (\lean{unitriGroup\_dual\_row}). For $p : \N \to A^\times$ and $l \le \varrho$, the Bruhat Weyl element $w_p = \mathrm{weylElem}(l, p) \in G$ acts by $e_a \mapsto p_a e_a^*$, $e_a^* \mapsto \bar p_a^{-1} e_a$ ($a < l$) and fixes floors $\ge l$, commuting with $H_l$. A tuple $p$ is an $S$-\emph{head} of length $j$ (\lean{S.IsHead j p}) if $D_l(p)^{-1} := (\prod_{a < l} p_a)^{-1} \in B_1$ for all $0 \le l \le j$.
+
+\begin{lemma}[Back-Substitution on $\NN_{<j}$; \lean{hasMatSize\_one\_sub\_inv}]\label{lem:back-sub}
+Let $u \in \NN_{<j}$ and $r_0 = \bar r_0 \in A^\times \cap B_1$. Suppose that for each $0 \le a < \min(j,\varrho)$ there exists $w^{(a)} \in B_c^r$ with $w^{(a)}_{e_b^*} = \delta_{ab}$ ($\forall b \le a$) and $r_0^{-1}(I - u)w^{(a)} \in B_c^r$. Then $r_0^{-1}(I - u^{-1})$ has $S$-matrix size $c + 4 + (2c + 8)j$.
+\end{lemma}
+
+\begin{proof}
+We first establish a general row back-substitution claim: if row $m$ of a matrix $X$ has $X_{mk} \in B_d$ for all $k \notin \{e_0^*, \dots, e_{\min(j,\varrho)-1}^*\}$ and $Xw^{(a)} \in B_d^r$ for witnesses $w^{(a)} \in B_c^r$ with $w^{(a)}_{e_b^*} = \delta_{ab}$ ($b \le a$), then by induction on $i \ge 0$, $X_{mk} \in B_{d + (c+3)i}$ whenever $j \le \mathrm{floorOf}(k) + i$ or $\mathrm{level}(k) \le \varrho$. At step $i \to i+1$, for $k = e_a^*$ with $j - i - 1 \le a < \min(j,\varrho)$,
+\[
+X_{m, e_a^*} = (X w^{(a)})_m - \sum_l X_{ml}\bigl(w^{(a)}_l - I_{l, e_a^*}\bigr).
+\]
+Every active index $l$ has either $\mathrm{level}(l) \le \varrho$ or $l = e_b^*$ with $b > a$ (so $b + i \ge j$), giving $X_{ml} \in B_{d+(c+3)i}$ and $w^{(a)}_l - I_{l,e_a^*} \in B_{c+1}$; the dot product lies in $B_{d+(c+3)i + c + 2}$, and subtracting from $(Xw^{(a)})_m \in B_d$ places $X_{m,e_a^*}$ in $B_{d+(c+3)(i+1)}$.
+
+Apply this claim at $i = j$, $d = c$ to $X_0 = r_0^{-1}(I - u)$: for every $k$ with $\mathrm{floorOf}(k) \ge j$ or $\mathrm{level}(k) \le \varrho$ and every $n$ with $J_{nk} \ne 0$, unitriangularity of $u \in \NN_{<j}$ forces $(I - u)_{nt} = 0$ for all $t \notin \{e_0^*, \dots, e_{\min(j,\varrho)-1}^*\}$, so row $n$ of $X_0$ has size $c + (c+3)j$. Since $J \cdot r_0^{-1}(I - u^{-1}) = (-X_0)^* J$, \lean{adjoint\_apply\_mem\_ofSize} puts $(r_0^{-1}(I - u^{-1}))_{mk} \in B_{c + 4 + (c+3)j}$ for all $k \notin \{e_0^*, \dots, e_{\min(j,\varrho)-1}^*\}$. Transporting the witnesses to $\tilde w^{(a)} := u w^{(a)} = w^{(a)} - r_0 \cdot r_0^{-1}(I - u) w^{(a)} \in B_{c+2}^r$ preserves $\tilde w^{(a)}_{e_b^*} = \delta_{ab}$ ($b \le a$) since $u \in Q_j$, and satisfies $r_0^{-1}(I - u^{-1})\tilde w^{(a)} = -r_0^{-1}(I - u)w^{(a)} \in B_c^r \subseteq B_{c+4+(c+3)j}^r$. Applying the row back-substitution claim a second time with $\tilde c = c + 2$, $\tilde d = c + 4 + (c+3)j$ for $j$ steps yields matrix size $c + 4 + (c+3)j + (c+5)j = c + 4 + (2c + 8)j$.
+\end{proof}
+
+If $K \subseteq G$ consists of matrices of $S$-size $1$, $j \le \varrho$, $s \in Q_j$ with $sg \in K$, and $\eta w_p^{-1} g \in K$ ($\eta \in Q_j$), then for $a < j$ and any row $i$, the $(a+1) \times (a+1)$ submatrix $Z$ of $(sg)(\eta w_p^{-1} g)^{-1} = s w_p \eta^{-1}$ on rows $(e_0^*, \dots, e_{a-1}^*, i)$ and columns $(e_0, \dots, e_a)$ has size $7$ and determinant $D_{a+1}(p) s_{i, e_a^*} \in B_{8(a+1)} \subseteq B_{9n}$ (\lean{minor\_mul\_dual\_mem\_ofSize}). Taking $i = e_a^*$ yields $D_l(p) \in B_{9n}$ ($l \le j$, \lean{minors\_mem\_ofSize}); if $p$ is an $S$-head of length $j$, multiplying by $D_a(p)^{-1}, D_{a+1}(p)^{-1} \in B_1$ gives $p_a, p_a^{-1}, s_{i,e_a^*} \in B_{10n}$ (\lean{head\_entries\_mem\_ofSize}), and if $s \in \NN_{<j}$, Lemma~\ref{lem:back-sub} ($w^{(a)} = e_a^*$, $c = 10n + 1$, $r_0 = 1$) gives $g$ of size $60n^2$ and $w_p^{-1} g$ of size $99n^2$ (\lean{hasMatSize\_of\_isHead}).
+
+\subsection{Levels, Gauges, and Matrix-Size Reconstruction from Floor Values}
+
+A \lean{Level} $F = \mathrm{Level}(\iota, T, m)$ equips $T$ with a hyperbolic basis of $V_\varrho$ ($|\iota|$ orthonormal vectors and $m$ extra hyperbolic pairs), floor measures $\theta_l = \mathrm{weylLaw}(l) * \eta_l$ ($l < \varrho$), $\theta_\varrho = \theta$ (pushing forward to the quadric measure $\delta^{(\varrho)}$), and $\theta_n = \mu_H$ (right-invariant on $H_n$ with $\mu_H\{h : \exists u \in \UU,\, u h g \in F.\mathrm{boxSet}\} \le 1$), a self-conjugate unit $g_F \in A^\times$, an open precompact ball $\mathfrak{B} \ni 0$ in $A^r$, a compact $\mathrm{boxSet} \subseteq G$, and a measurable $\mathrm{positions} \subseteq G$. Write $\mathsf{m}_j = \eta_{<j} * \theta_{[0,j-1]}$, $M = F.\mathrm{groupMeasure} = \eta_{<n} * \theta_{[0,\varrho+1]}$, and $\theta_{[l,\varrho+1]} = \theta_{\varrho+1} * \dots * \theta_l$. A point $g \in G$ is $j$-\emph{near} (\lean{F.IsNear j g}) if $Q_j g \cap F.\mathrm{boxSet} \ne \emptyset$. For $a < \varrho$ and $x, y \in G$, define $\mathrm{closePairs} := \{(u, u') \in A^r \times A^r : u \in \mathfrak{B},\, g_F^{-1}(u - u') \in \mathfrak{B}\}$, the floor-value set
+\[
+\mathfrak{g}_a(x, y) := \bigl\{w_{e_a^*} : (x^{-1}w, (xy)^{-1}w) \in \mathrm{closePairs},\; \forall b < a,\, w_{e_b^*} = 0\bigr\},
+\]
+the volume exponent $s := \max(0, |\iota| - (3n + 1 + m))$, the floor weight $\wp_j(x,y) := \prod_{a < j} \vol(\mathfrak{g}_a(x,y))^s$, and the floor modulus $\fl_l(u) := \md(u)^{k + 1 + 2(\varrho - (l+1)) + 1/2}$.
+
+A \lean{Gauge} $\Gamma$ on $F$ is a \lean{Size} with parameter $\Lambda = \Gamma.\Lambda \ge 2$ ($m \le 9n$) such that: each $B_j$ is compact; $g_F$, $\mathrm{basisMatrix}$, $\tau\delta_{\mathrm{skew}}^{-1}$, and $\mathrm{boxSet}$ have size $1$, and $\mathfrak{B} \subseteq B_1^r$; $\md(u) \le \Lambda^j$ for $u \in A^\times \cap B_j$; $\vol(B_j) \le \Lambda^{j+1}$; null-cone measures on $\sigma$ hyperbolic pairs ($m \le |\sigma| \le m + \varrho$) give $B_j$ mass at most $\Lambda^{99n(j+1)}$ (axiom \lean{fib}); and for every $x \in F.\mathrm{boxSet}$, $y \in F.\mathrm{positions}$, and $v \in M_{\varrho, |\iota|}(A)$, setting $W = \{w \in \ker v : (x^{-1}E_\perp w, (xy)^{-1}E_\perp w) \in \mathrm{closePairs}\}$, there exists measurable $\varphi \ge 0$ bounding both $\vol(u^* \cdot W)^{-1}$ and $\vol\{c \in A : \forall w \in W,\,\exists z,z' \in \mathrm{closePairs},\, (cu)^* w = g_F^{-1}(z_1^* J z'_1 - z_2^* J z'_2)\}$ with $\int_{B_j^{|\iota|}} \varphi(u)^s\,du \le \Lambda^{99n(j+1)}$ (axiom \lean{com}). Set $\Gamma.\mathrm{positionsOfSize} := \{x \in F.\mathrm{positions} : \Gamma.\mathrm{HasMatSize}(1, g_F^{-1}(x - I))\}$.
+
+\begin{proposition}[Matrix-Size Reconstruction from Floor Values; \lean{hasMatSize\_sub\_one\_of\_floorValues}]\label{prop:matsize-recon}
+Let $S, \Gamma$ be gauges on $F$, $j \le \varrho$, and $p, q$ be $S$-heads of length $j$ such that whenever $j \ne 0$, $g_F^{-1} c \in \Gamma.\mathrm{ofSize}(1)$ for all $c \in S.\mathrm{ofSize}(10n)$. Suppose $u, v \in \UU$ satisfy $ux, vxy \in F.\mathrm{boxSet}$ and $\Gamma.\mathrm{HasMatSize}(2, g_F^{-1}(vxy - ux))$, $w_p^{-1} x$ and $w_q^{-1}(xy)$ are $j$-near, and for every $j \le a < \varrho$ there exists $c_a \in A^\times \cap \mathfrak{g}_a(x, y)$ with $c_a^{-1} \in \Gamma.\mathrm{ofSize}(1)$. Then $\Gamma.\mathrm{HasMatSize}(99n, g_F^{-1}(y - I))$.
+\end{proposition}
+
+\begin{proof}
+Set $\xi := v u^{-1} \in \UU = \NN_{<\varrho}$ and write
+\[
+g_F^{-1}(y - I) = (ux)^{-1}\Bigl(g_F^{-1}(vxy - ux) - \bigl(g_F^{-1}(I - \xi^{-1})\bigr)(vxy)\Bigr).
+\]
+We construct witnesses $w^{(a)}$ ($0 \le a < \varrho$) for Lemma~\ref{lem:back-sub} applied to $\xi \in \NN_{<\varrho}$ in gauge $\Gamma$ with $r_0 = g_F$ and $c = 6$:
+\begin{itemize}[leftmargin=2em]
+  \item For $a < j$ (so $j \ne 0$): \lean{head\_entries\_mem\_ofSize} in gauge $S$ gives $u_{i,e_a^*}, v_{i,e_a^*} \in S.\mathrm{ofSize}(10n)$, so $z_i := g_F^{-1} u_{i,e_a^*}$ and $z'_i := g_F^{-1} v_{i,e_a^*}$ lie in $\Gamma.\mathrm{ofSize}(1)$. Taking $w^{(a)} := u e_a^*$ yields $w^{(a)}_{e_b^*} = \delta_{ab}$ ($b \le a$), $w^{(a)}_i = g_F z_i \in \Gamma.\mathrm{ofSize}(2) \subseteq \Gamma.\mathrm{ofSize}(6)$, and $(g_F^{-1}(I - \xi)w^{(a)})_i = z_i - z'_i \in \Gamma.\mathrm{ofSize}(2) \subseteq \Gamma.\mathrm{ofSize}(6)$.
+  \item For $j \le a < \varrho$: choose $w \in A^r$ witnessing $c_a \in \mathfrak{g}_a(x,y)$, so $w_{e_a^*} = c_a$, $w_{e_b^*} = 0$ ($b < a$), $m_0 := x^{-1} w \in \mathfrak{B} \subseteq \Gamma.\mathrm{vecsOfSize}(1)$, and $r_{\mathrm{diff}} := g_F^{-1}(x^{-1}w - (xy)^{-1}w) \in \mathfrak{B} \subseteq \Gamma.\mathrm{vecsOfSize}(1)$. Taking $w^{(a)} := c_a^{-1} u w$ gives $w^{(a)}_{e_b^*} = \delta_{ab}$ ($b \le a$), $w^{(a)} = c_a^{-1}(ux)m_0 \in \Gamma.\mathrm{vecsOfSize}(4) \subseteq \Gamma.\mathrm{vecsOfSize}(6)$, and
+  \[
+  g_F^{-1}(I - \xi)w^{(a)} = c_a^{-1}\Bigl((vxy)r_{\mathrm{diff}} - \bigl(g_F^{-1}(vxy - ux)\bigr)m_0\Bigr) \in \Gamma.\mathrm{vecsOfSize}(6).
+  \]
+\end{itemize}
+By Lemma~\ref{lem:back-sub}, $g_F^{-1}(I - \xi^{-1})$ has $\Gamma$-matrix size $6 + 4 + (12 + 8)\varrho = 10 + 20\varrho$. Right-multiplying by $vxy$ (size $1$), subtracting from $g_F^{-1}(vxy - ux)$ (size $2$), and left-multiplying by $(ux)^{-1}$ (size $5$) produces $\Gamma$-matrix size $19 + 20\varrho \le 99(\varrho + 1) = 99n$.
+\end{proof}
+
+\subsection{Self-Norm Descent and the Shared Weighted Positions Integral}
+
+Using axioms \lean{fib} and \lean{com}, disintegrating the floor quadric $\delta^{(b)}$ and floor volume on $V_b$ bounds fibre masses by $\Lambda^{99n(j+6)}$ (\lean{hasFibreBound\_floorQuadric}, \lean{hasFibreBound\_floorVolume}). Setting $K_l(\Gamma) := \fl_l(g_F) c_A^{|\iota|} \Lambda^{4600n}$, induction on $j \le \varrho$ yields:
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item \emph{Floor-weight ratio} (\lean{floorMassLe\_floorWeight\_div}): for $x \in F.\mathrm{positions}$ and $a < \varrho$, $\int_{\theta_a} \mathbf{1}_{\mathrm{IsNear}_{a+1}(\sigma g)}\,\vol(\mathfrak{g}_a(\sigma g, x))^{-s}\,d\theta_a(\sigma) \le \Lambda^{10^4 n}$.
+  \item \emph{Ascending Heisenberg weight} (\lean{lintegral\_floorWeight\_le}): for $j \le \varrho$ and $j$-near $g$, $\int_{\NN_{<j}} \mathbf{1}_{\Gamma.\mathrm{positionsOfSize}}(g^{-1}\nu y)\,\wp_j(g, g^{-1}\nu y)\,d\eta_{<j}(\nu) \le \prod_{l < j} K_l(\Gamma)$.
+  \item \emph{Inverse-weight integral} (\lean{lintegral\_mul\_invWeight\_le}): for $j \le b$, $\Gamma$-head $p$ of length $j$, $x \in F.\mathrm{positions}$, and $Q_b$-invariant $\Phi \ge 0$ supported on $b$-near points,
+  \[
+  \int \Phi(g)\,\mathbf{1}_{\mathrm{IsNear}_j(w_p g)}\,\wp_j(w_p g, x)^{-1}\,d(\eta_{<j} * \rho)(g) \le \left(\prod_{a < j} \fl_a(p_a^{-1})\right)\Lambda^{10^6 n^3} \int \Phi\,d\rho.
+  \]
+  \item \emph{Sliced Heisenberg Plancherel} (\lean{amplitude\_support\_and\_plancherel}, \lean{parseval\_heisenbergMeasure\_of\_box}): applying~\eqref{eq:local-plancherel} along the orthonormal coordinates $A^\iota$ of $V_b$ gives, for any pairing kernel $k$ at floor $a < \varrho$ with frequency $\xi$ and unit $u$,
+  \begin{equation}\label{eq:sliced-plancherel}
+  \int_{\NN_a} \Phi(n)\,d\eta_a(n) \le C\left(\frac{c_A}{\md(\xi u)}\right)^{|\iota|}\fl_a(u)\,\Lambda^{100n(i + j_{\mathrm{vec}} + 31)} \int_{H_{a+1}} |k_{a+2}(\sigma x, \sigma y)|^2\,d\theta_{a+1}(\sigma),
+  \end{equation}
+  where $k_l(g,y) := \int k(\sigma g, \sigma y)\,d\theta_{[l,\varrho+1]}(\sigma)$.
+\end{enumerate}
+
+For a pairing kernel $k$ at floor $j \le \varrho$, define $\mathsf{A}_l(k,x,g) := \wp_l(g,x)|k_{l+1}(g,gx)|^2$, recursively $\mathsf{b}_l(k,x,g) := \int_{H_l}(\mathsf{A}_l + \mathsf{b}_{l+1})(\sigma g)\,d\theta_l(\sigma)$ ($l < n$, $\mathsf{b}_n = 0$), and the self-norm $\mathsf{Z}_l(k,x) := \int \mathsf{b}_l(k,x,g)\,d\theta_{[0,l-1]}(g)$.
+
+\begin{theorem}[Self-Norm Descent and Weighted Positions Integral; \lean{lintegral\_selfNorm\_le}, \lean{Gauge.lintegral\_positions\_le}]\label{thm:shared-positions}
+Assume $M = F.\mathrm{groupMeasure}$ is a Haar measure on $G$, and let $\Gamma, \Gamma'$ be gauges on $F$ with parameters $\Lambda, \Lambda'$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item For every pairing kernel $k$ at floor $j \le \varrho$,
+  \[
+  \int_{\Gamma'.\mathrm{positionsOfSize}} \mathsf{Z}_j(k,x)\,dM(x) \le n \left(\prod_{l < \varrho} K_l(\Gamma')\right) \iint |k(g,y)|^2\,d\theta_{[0,\varrho+1]}(g)\,d\theta_{[0,\varrho+1]}(y).
+  \]
+  \item Let $W$ satisfy \lean{F.IsCut}, $W'$ be Bessel of frequency $g_F^{-1}$, $j \le \varrho$, $p, q : \N \to A^\times$ with \lean{$\Gamma$.IsHead j q}, and $\mathcal{N}(W,W)\mathcal{N}(W,W') \le \Theta^2$, where $\mathcal{N}(W,W') := \iint |\langle W(x), W'(y)\rangle|^2\,d\theta_{[0,\varrho+1]}(x)\,d\theta_{[0,\varrho+1]}(y)$. Write $\kappa_j(p,q) := \prod_{a < j} \md(p_a q_a)^{(k + 2(\varrho-a) - 1)/2}$ and
+  \[
+  \DD_j(x) := \left(\prod_{a < j} \fl_a(p_a^{-1})\right)^2 \Lambda^{3 \cdot 10^6 n^3}\,\mathsf{Z}_0(k,x)\,\mathsf{Z}_j(k',x),
+  \]
+  where $k(x,y) = \langle W(x), W(y)\rangle$ and $k'(x,y) = \langle W(x), W'(w_q^{-1} w_p y)\rangle$. If $S \subseteq \Gamma'.\mathrm{positionsOfSize}$ and $f(x)^2 \le e^2 \DD_j(x)$ on $S$, then
+  \begin{equation}\label{eq:shared-positions}
+  \kappa_j(p,q)\int_S f(x)\,dM(x) \le e \left(\prod_{l < \varrho} \fl_l(g_F)\right) c_A^{|\iota|\varrho}\,\Lambda^{1500000 n^3 + 1}\,(\Lambda')^{50000 n^2}\,\Theta.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (i), let $c := (\prod_{l<\varrho} K_l(\Gamma'))\iint |k|^2\,d\theta_{[0,\varrho+1]}^2$, $W_l(g,y) := \int_{\NN_{<l}} \mathbf{1}_{\Gamma'.\mathrm{positionsOfSize}}(g^{-1}\nu y)\,d\eta_{<l}(\nu)$, and $\Phi_l(g,y) := (\infty \cdot W_l(g,y)) \wedge |k_{l+1}(g,y)|^2$. We induct downward from $l = n$ to $l = j$ on the existence of an $s$-finite measure $\rho_l$ with $M = \eta_{<l} * \rho_l$ satisfying
+\[
+lc + \int_{\Gamma'.\mathrm{positionsOfSize}} \mathsf{Z}_l(k,x)\,dM(x) \le nc
+\qquad\text{and}\qquad
+\left(\prod_{a < \min(l,\varrho)} K_a(\Gamma')\right) \int_{\theta_{[0,l]}} dg \int_{\rho_l} \Phi_l(g,y)\,dy \le c.
+\]
+At $l = n$, $\rho_n = \theta_{[0,\varrho+1]}$ satisfies both inequalities since $\mathsf{Z}_n = 0$ and $k_{n+1} = k$. For $l + 1 \to l$ ($l \le \varrho$), set $\rho_l := \eta_l * \rho_{l+1}$, so $\eta_{<l} * \rho_l = \eta_{<l+1} * \rho_{l+1} = M$. By left Haar invariance $x \mapsto g^{-1} z$, $\mathsf{Z}_l = \int \mathsf{A}_l\,d\theta_{[0,l]} + \mathsf{Z}_{l+1}$, and the ascending Heisenberg weight bound (b), the $\mathsf{A}_l$-integral adds at most the second bound at $l$ ($\le c$), advancing the first inequality once the second holds at $l$. To advance the second inequality from $l + 1$ to $l$: at $l = \varrho$, $\eta_\varrho = \delta_1$ and Cauchy--Schwarz on $\theta_{\varrho+1} = \mu_H$ (near mass $\le 1$) moves the integral up to $k_{\varrho+2}$; at $l < \varrho$, applying~\eqref{eq:sliced-plancherel} on $\NN_l$ with $\xi = g_F^{-1}$, $u = g_F$ ($\xi u = 1$), $i = 1$, $j_{\mathrm{vec}} = 14$ (via \lean{conj\_mul\_inv\_close\_to\_one}) produces the exact factor $c_A^{|\iota|}\fl_l(g_F)(\Lambda')^{100n(1+14+31)} = K_l(\Gamma')$.
+
+For (ii), square $\kappa_j(p,q)\int_S f\,dM$, apply Cauchy--Schwarz on $S \subseteq \Gamma'.\mathrm{positionsOfSize}$, and invoke (i) for $k$ (at $0$) and $k'$ (at $j$). Substituting $y \mapsto w_q^{-1} w_p y$ in $\mathcal{N}(W, W')$ multiplies the integral by $\prod_{a < j} \md(p_a/q_a)^{k + 2(\varrho-a)}$. Combining all modulus factors over $a < j$ cancels $\md(p_a)$ completely:
+\begin{align*}
+\prod_{a < j} \md(p_a q_a)^{k + 2(\varrho-a) - 1}\,\md(p_a)^{-2(k + 2(\varrho-a)) + 1}\,&\md(p_a / q_a)^{k + 2(\varrho-a)} \\
+&= \prod_{a < j} \md(q_a)^{-1} = \md\!\left(\Bigl(\prod_{a < j} q_a\Bigr)^{-1}\right) \le \Lambda^2,
+\end{align*}
+since $q$ is a $\Gamma$-head of length $j$. Using $n^2 (\Lambda')^{9200 n \varrho} \le (\Lambda')^{100000 n^2}$ and taking square roots yields~\eqref{eq:shared-positions}.
+\end{proof}
+
+Finally, for fixed $x \in F.\mathrm{positions}$ and a $\Gamma$-head $p$ of length $j \le \varrho$, Cauchy--Schwarz on $\mathsf{m}_j$ and the inverse-weight integral (c) show that for the form majorant $\mathcal{I}_j^+(x) = F.\mathrm{formMajorant}(j, p, q, W, W', x)$, if floor $j$ has near mass $\le V$ ($V \ge 1$), $W'$ is supported on $j$-near points, and (when $\sigma < 1$) $\langle W(y), W(yx)\rangle \ne 0$ with $w_p^{-1} y, w_q^{-1}(yx)$ near at $j$ forces $\vol(\mathfrak{g}_a(y,x)) \le \sigma$ for some $j \le a < \varrho$, then descending induction from $\varrho$ to $j$ via (a) yields (\lean{formMajorant\_sq\_le}):
+\begin{equation}\label{eq:formMajorant-sq}
+\mathcal{I}_j^+(x)^2 \le \sigma^s V^2\,\DD_j(x).
+\end{equation}
+
+\section{Two-Factor Laplace Method and Bessel System Existence}\label{sec:laplace}
+
+We reconstruct the archimedean Bessel system construction (\lean{Data.exists\_besselSystem} in \lean{FillingData.lean}), proving the Flensted--Jensen Gaussian shape, the global two-factor Laplace lower bound without assuming global positivity of $\RePart\theta$, the Lagrange phase-cancelling point, the exact peak exponent $n_{\mathrm{peak}} = 8r^2 + 1 + 60(r+k)^2$, the Schur derivative bound, and the global cut tail $(\nu/2)b^{-k^3 f}$.
+
+\subsection{Gaussian Shape of Discrete-Series Coefficients}
+
+Let $n$ be a finite set of cardinality $N_0 \ge 1$, $\varepsilon : n \to \{\pm 1\}$, and $l$ a Harish--Chandra parameter on $\Ugp(\varepsilon)$ with gap at least $A \ge 500 N_0^3$ and $|l_a| \le L$. Let $\psi_l$ be its unit highest-weight discrete-series matrix coefficient, $\Lambda_l$ its lowest $K$-type weight, and $\operatorname{logOneAdd}(X) := \int_0^1 (I + sX)^{-1} X\,ds$ ($\|X\|_{\HS} \le 1/2$).
+
+\begin{proposition}[Gaussian Shape near $I$; \lean{dsCoeff\_gaussian\_shape}]\label{prop:gaussian-shape}
+Assume $T \ge \max(1, N_0^2, N_0^2\log(N_0 + L + 1))$, $10^{12}\delta T \le 1$, and $g \in \Ugp(\varepsilon)$ satisfies $\|g - I\|_{\HS} \le \delta$. Setting $q := \tfrac{1}{4}\sum_{i,j} |(\mathrm{paramAddRho}(l))_i - (\mathrm{paramAddRho}(l))_j|\,|(g - I)_{ij}|^2 \ge 0$, $\kappa := e^{-q} \in (0,1]$, and $E := \tr(\diag(\Lambda_l)\operatorname{logOneAdd}(g - I))$, one has
+\begin{equation}\label{eq:gaussian-shape}
+\left|\psi_l(g)\,e^{-E} - \kappa\right| \le \frac{\kappa}{10} + e^{-100T}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Put $X := g - I$ ($\|X\|_{\HS} \le \delta < 10^{-3}$), let $r_c$ be the strictly lower-triangular mask of $X$ ordered by $c$, and set $y := (I - r_{-l})g(I - r_l)$ ($\|y - I\|_{\HS} \le 4\delta < 1/2$). Unipotent shift invariance of the Flensted--Jensen integral expresses $\psi_l(g) = H_0^{-1} \int_K \Delta_l^{\mathrm{wt}}(k^* y k)^{-1} \overline{\Delta_l^{\mathrm{wt}}(k)^{-1}}\,dk$, where $K = \mathrm{maxCompactU}(\varepsilon)$ carries Haar probability and $H_0 = \int_K |\Delta_l^{\mathrm{wt}}(k)^{-1}|^2\,dk > 0$. For each threshold projection $P_t = \mathrm{coordProj}(t \le -\mathrm{paramAddRho}(l)_\cdot)$, expanding $(I + sP_t X)^{-1} P_t X - Q(I + sX)^{-1} X + \tfrac{s}{2} Y^2$ (\lean{exists\_det\_compress\_eq\_exp\_logOneAdd}) and using $g^* \varepsilon g = \varepsilon$ to identify $-\tr([P_t, X]^2)$ with $\|[P_t, X]\|_{\HS}^2$ up to cubic error gives
+\begin{align*}
+\Delta_{P_t}(k^* y k) &= \exp\!\left(\tr\bigl(P_t \operatorname{logOneAdd}(X)\bigr) + \tfrac{1}{4}\|[P_t, X]\|_{\HS}^2 + r_t(k)\right), \\
+|r_t(k)| &\le 2\cdot 10^5\|X\|_{\HS}\bigl(\|[P_t,X]\|_{\HS}^2 + \|[P_t,k]\|_{\HS}^2\bigr).
+\end{align*}
+Summing over threshold layers $t$ yields $\Delta_l^{\mathrm{wt}}(k^* y k)^{-1} = \exp(-q + E + r(k))$ with $|r(k)| \le 10^6 \delta(q + \tfrac{1}{2}\mathrm{gapWeightedNormSq}(\Lambda_l, k) + N_0^2)$. On $K$, $|\Delta_{P_t}(k)|^2 \le \exp(-\tfrac{1}{2}\|[P_t,k]\|_{\HS}^2)$ multiplies to $|\Delta_l^{\mathrm{wt}}(k)^{-1}|^2 \le \exp(-\tfrac{1}{2}\mathrm{gapWeightedNormSq}(\Lambda_l, k))$, while the coefficient ball lower bound on $K$ gives $H_0^{-1} \le (2000(N_0 + L + 1)^6)^{2N_0^2} \le e^{30T}$. Splitting the $K$-integral of $\psi_l(g)e^{-E} - \kappa = H_0^{-1}\int_K \kappa(e^{r(k)} - 1)|\Delta_l^{\mathrm{wt}}(k)^{-1}|^2\,dk$: where $|r(k)| < 1/20$, $|e^{r(k)} - 1| \le 2|r(k)| \le 1/10$ contributes at most $\kappa/10$; where $|r(k)| \ge 1/20$, $\delta T \le 10^{-12}$ forces $q + \tfrac{1}{2}\mathrm{gapWeightedNormSq}(\Lambda_l, k) + N_0^2 \ge 5\cdot 10^4 T$, so $-q + |r(k)| - \tfrac{1}{2}\mathrm{gapWeightedNormSq}(\Lambda_l, k) < -4\cdot 10^4 T$, which multiplied by $H_0^{-1} \le e^{30T}$ is bounded by $e^{-100T}$.
+\end{proof}
+
+\subsection{Two-Factor Laplace Method}
+
+Let $H : \mathrm{IsTwoFactor}(l, k, j, \tau, B, e, \varphi)$ be a two-factor homomorphism $j(s) = (j_1(s), j_2(s)) \in \Ugp(\varepsilon) \times \Ugp(\eta)$ on a locally compact group $S$ with right-invariant Radon measure $\nu$, and define $\theta(s) := \psi_l(j_1(s))\overline{\psi_k(j_2(s))} e^{-\varphi(s)}$ and $g(s) := 2/\|j_1(s)\|_{\op}$. Write $a_g := \tfrac{1}{2}(g + \varepsilon g \varepsilon)$ for the compact block-diagonal part of $g \in \Ugp(\varepsilon)$.
+
+\begin{theorem}[Two-Factor Laplace Method; \lean{IsTwoFactor.laplace\_method}]\label{thm:laplace}
+Set $D := (\#n + \#m)^2$ and $T := D\log\beta$. Assume $l, k$ have gap at least $h$, $B \ge 1$, $|l_a|, |k_a| \le L$, $\beta \ge 10^{12}$, $\#n + \#m + L \le \beta$, $h \ge 10^{30} T^3$, $j_1$ is proper, $j_2$ is continuous, and $\|j_1(s) - I\|_{\op} \le 1 \implies \|j_2(s)\|_{\op} \le \beta + 1$. Then $\theta \in L^1(\nu)$ and
+\begin{equation}\label{eq:laplace-bound}
+\nu\bigl\{s \in S : \|j_1(s) - I\|_{\op} \le 1\bigr\} \le \beta^{20D} \left|\int_S \theta(s)\,d\nu(s)\right|.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+We first establish the global pointwise cone inequality
+\begin{equation}\label{eq:global-cone}
+4|\theta(s)| \le 8\Bigl(\RePart\theta(s) + 16\beta^{-50D} g(s)^{8D}\Bigr) \qquad (\forall s \in S).
+\end{equation}
+Since $h \ge \mathrm{gapThreshold}(n) + 18D$, $|\theta(s)| \le g(s)^c$ for every $c \le 18D$. If $g(s)^{8D} \le \beta^{-50D}$, then $|\theta(s)| \le g(s)^{16D} \le \beta^{-50D} g(s)^{8D}$, so $8(\RePart\theta(s) + 16\beta^{-50D}g(s)^{8D}) \ge 8(-1 + 16)|\theta(s)| = 120|\theta(s)| \ge 4|\theta(s)|$.
+
+Assume now $\beta^{-50D} \le g(s)^{8D}$, so $\beta^{-50D} g(s)^{8D} \ge \beta^{-100D} = e^{-100T} =: E \in (0,1]$; it suffices to prove $4|\theta(s)| \le 8(\RePart\theta(s) + 16E)$. Choose $\epsilon := 10^{-13} T^{-1} \le 1/100$ and $\delta := 10\epsilon$, so $10^{12}\delta T = 1$.
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Near-compact region} ($\|j_1(s) - a_{j_1(s)}\|_{\HS}^2 + \|j_2(s) - a_{j_2(s)}\|_{\HS}^2 \le \epsilon^2$): Comparing $2\RePart\tr(\diag(w)(g - I)) = \RePart\tr(\diag(w)(g-I)(I-g^{-1}))$ across $(j_1(s), -\Lambda_l)$ and $(j_2(s), \Lambda_k)$ cancels the trace via $\RePart\varphi(s) = 0$ and gives $\|c\|_{\HS} \le \sqrt{6}\,\epsilon$ for the non-zero-weight block $c = (I - QQ^*)(j_1(s) - I)$. Left-multiplying $s$ by a diagonal zero-weight positive $\Ugp(X)$-block $s_0 \in S$ (\lean{IsTwoFactor.exists\_near\_one}) produces $t = s_0 s \in S$ with $\theta(t) = \theta(s)$ and $\|j_1(t) - I\|_{\HS}, \|j_2(t) - I\|_{\HS} \le 10\epsilon = \delta \le 1/2$. By Proposition~\ref{prop:gaussian-shape} applied to $l$ at $j_1(t)$ and to $-k$ at $j_2(t)$, there exist $a, c \in [0,1]$ with $\psi_l(j_1(t))e^{-E_1} = a + x$ and $\overline{\psi_k(j_2(t))}e^{E_2} = c + y$, $|x| \le a/10 + E$, $|y| \le c/10 + E$. Expanding $\operatorname{logOneAdd}$ in power series gives $E_1 - E_2 = \varphi(t)$ (\lean{IsTwoFactor.phase\_logOneAdd}), so the phases cancel identically and $\theta(s) = ac + \Delta_{\mathrm{err}}$ with $|\Delta_{\mathrm{err}}| \le \frac{21}{100}ac + \frac{16}{5}E$. Since $ac \ge 0$ is real,
+  \[
+  8(\RePart\theta(s) + 16E) - 4|\theta(s)| \ge 4ac - 12|\Delta_{\mathrm{err}}| + 128E \ge \frac{148}{100}ac + \frac{448}{5}E \ge 0.
+  \]
+  \item \emph{Off-cone region} ($\|j_1(s) - a_{j_1(s)}\|_{\HS}^2 + \|j_2(s) - a_{j_2(s)}\|_{\HS}^2 \ge \epsilon^2$): For any $g \in \Ugp(\varepsilon)$, $a_g^* a_g = I + (g - a_g)^*(g - a_g)$ implies $\det(a_g^* a_g) \ge 1 + \|g - a_g\|_{\HS}^2$, so the Flensted--Jensen determinant decay $|\psi_l(g)|^2|\det a_g|^h \le 1$ yields $|\psi_l(g)|^4 \le (1 + \|g - a_g\|_{\HS}^2)^{-h}$ (\lean{norm\_dsCoeff\_pow\_four\_le}). Multiplying both factors gives $|\theta(s)|^4 \le (1 + \epsilon^2)^{-h}$. Since $\log(1 + \epsilon^2) \ge \epsilon^2/2$ and $h \ge 10^{30} T^3$, $\tfrac{h}{4}\log(1 + \epsilon^2) \ge 1250T \ge 100T$, so $|\theta(s)| \le E$ and $8(\RePart\theta(s) + 16E) \ge 120|\theta(s)| \ge 4|\theta(s)|$.
+\end{itemize}
+This proves~\eqref{eq:global-cone}.
+
+To integrate, set $r_0 := 200\beta^5$ and $B_{\mathrm{small}} := \{s \in S : \|j_1(s) - I\|_{\op} \le r_0^{-1},\, \|j_2(s) - I\|_{\op} \le r_0^{-1}\}$. Along the unitary geodesic $c(t) = I + tA(I + (1-t)A/2)^{-1}$ ($A = g - I$), the Casimir-filtration bound gives $|\psi_l(g) - 1| \le 100(r + L + 1)^5\|A\|_{\op}$, so $4|\theta(s)| \ge 1$ on $B_{\mathrm{small}}$. On $B_1 := \{s \in S : \|j_1(s) - I\|_{\op} \le 1\}$, operator-norm packing in $\Ugp(\varepsilon \oplus \eta)$ (real dimension $2D$) covers $B_1$ by at most $(1 + 2r_0(\beta + 1)^2)^{2D} \le \beta^{16D}$ right translates of $B_{\mathrm{small}}$, giving $\nu(B_1) \le \beta^{16D}\nu(B_{\mathrm{small}})$. Properness of $j_1$ and $8D > 4(\#n)^2$ yield $\int_S g(s)^{8D}\,d\nu(s) \le 16^{8D}\nu(B_1) < \infty$. Integrating~\eqref{eq:global-cone} over $B_{\mathrm{small}} \subseteq S$ (since the right side is everywhere nonnegative and $\ge 1$ on $B_{\mathrm{small}}$):
+\[
+\nu(B_1) \le \beta^{16D}\left(8\RePart\int_S \theta\,d\nu + 128\beta^{-50D}\cdot 16^{8D}\nu(B_1)\right) \le \frac{1}{2}\beta^{20D}\left|\int_S \theta\,d\nu\right| + \frac{1}{2}\nu(B_1),
+\]
+using $\beta \ge 16$ and $D \ge 4$. Subtracting $\tfrac{1}{2}\nu(B_1)$ proves~\eqref{eq:laplace-bound}.
+\end{proof}
+
+\subsection{Lagrange Phase Cancellation, Peak Exponent, Schur Bound, and Cut Tail}
+
+At each infinite place $v$ (\lean{Data.exists\_besselSystem}), let $a$ be the unique nonzero weight of the compact middle type on $X_0$, and set $t_i := l_i^{\mathrm{low}} - a$ on the alternating block of size $2n$, adjoining $0$ as the first node. The Lagrange interpolation columns $V_s = p(c_0^{0^s} t_i^s / c_{i+1})_i$ ($0 \le s < 2n$, $c_j^2 = |\prod_{i \ne j}(t_j - t_i)| \ge 1$) satisfy $\langle V_0, V_0\rangle = 1$, zero pairings at positive total degree $< 2n$, and $-1$ at total degree $2n$. Witt extension produces an isometry $x \in G_1$ with $\mathrm{besselSize}(x) \le b^{5n}$ carrying $V_1, \dots, V_n$ and the zero-weight block to the standard frame, so that the conjugated weight operator pairs against the Bessel graph $S \cong \UU \times \Ugp(k)$ precisely to $\sigma - \bar\sigma$ plus the compact trace cancelling $\psi_u$ (\lean{IsSteep.exists\_isTwoFactor\_besselPairHom}).
+
+For the unit highest-weight vector $v_0$ of $\mathrm{rep}_v$, define
+\[
+W(y) := \int_S \psi_l^{\mathrm{frame}}(x^{-1} s_1 y)\,\mathrm{wave}(-\mathrm{simpleRootSum}(s_1))\,\mathrm{rep}_v(s_2^{-1}) v_0\,d\nu_S(s).
+\]
+Then $|\langle W(x), v_0\rangle| = |\int_S \theta\,d\nu_S| \le \|W(x)\|$. Applying Theorem~\ref{thm:laplace} with $\#n = r$, $\#m = k$, $D = (r+k)^2$, $h = r^7$, and $\beta = b^3$ gives $0 < \nu_S(B_1) \le b^{60(r+k)^2}\|W(x)\|$, proving $\|W(x)\| > 0$. Layer decay at $M = 8r^2 + 1$ ($16^M \le b^M$) then bounds $\int_S (2/\|p^{-1} x^{-1} s_1 y p\|_{\op})^M\,d\nu_S(s) \le b^{n_{\mathrm{peak}}}\|W(x)\|$ with exact peak exponent
+\begin{equation}\label{eq:n-peak}
+n_{\mathrm{peak}} = 8r^2 + 1 + 60(r + k)^2.
+\end{equation}
+
+Normalizing $F := (|I|/\int_{\UU\backslash G_1}\|W\|^2)^{1/2} W$, the reproducing identity $F * e = F$ ($e = \deg \cdot \psi_l$) and compactly supported smearing $\beta$ ($\mathrm{smear}(\psi_l, \beta) = \psi_l$) express right derivatives $F * X_w$ via Casimir-filtered vectors $\|v_w\| \le [(r+1)^4(L + r + 1 + |w|)]^{|w|}$. By formal-degree orthogonality and the sandwich identity $x * \tilde x = (\|x\|_2^2/\deg)e$, every word $w$ of length $j \le 2n^2$ satisfies the Schur derivative bound (\lean{IsBesselFunction.hasSchurBound\_of\_convolve\_eq}):
+\begin{equation}\label{eq:schur-deriv}
+\int_{\UU\backslash G_1} \left\|\int_{G_1} \phi(y)(F * X_w)(xy)\,dy\right\|^2 dx \le \deg^{-1}\bigl[(r+1)^4(L + r + 1 + 2n^2)\bigr]^{2j}\,|I|\,\|\phi\|_{L^2(G_1)}^2.
+\end{equation}
+Cutting $F$ at $\rho = b^{6n+2}$ via $V(y) := \max(0, \min(1, \rho - \mathrm{besselSize}(y)))F(y)$ yields a cut pair $(F, V)$ with $\|V - F\|_{L^2(\UU\backslash G_1)}^2 \le b^{2r^3 - 6r^3 f}|I| \le b^{-10r^2}|I|$ (using $n_{\mathrm{peak}} + 99r^2 \le r^3$ and $3r^3 f \le r^7$). Globally, integral frame separation by $(N\,\mathrm{boxSize})^{-1}$ in the real coordinate space of dimension $2frn$ (\lean{tsum\_classCutoff\_box\_le}) packs at most $(1 + 4N\,\mathrm{boxSize}^2)^{2frn} \le b^{12f r n^3}$ distinct frame tuples per fiber, yielding the global cut-tail bound $(\nu/2) b^{-k^3 f}$.
+
+\section{Arithmetic Lattice Estimates and Degenerate Energy Bounds}\label{sec:lattice}
+
+We now reconstruct the algebraic classification of zero-discriminant cells, the primitive link lift and bordered determinant bounds, and the weighted lattice-coloring estimates that isolate the main equal-link energy from all degenerate and distinct-link contributions.
+
+\subsection{Character Agreement, Flag Propagation, and Leading-Matrix Contradictions}
+
+For $\gamma \in \mathrm{termsOver}(c, s, c')$, the finite unipotent characters \emph{agree} (\lean{CharsAgree}) if $\psi_f(-g_{\mathrm{idele}}^{-1}\mathrm{simpleRootSum}(u)/\varpi) = \psi_f(-g_{\mathrm{idele}}^{-1}\mathrm{simpleRootSum}(u')/\varpi)$ whenever $u \in U_c$, $u' \in U_{c'}$, and $u\gamma = \gamma u'$. Regrouping the absolutely summable amplitude over $U_c$-orbits on $G(E)/U_{c'}$ shows that any orbit where the two characters disagree integrates to zero (\lean{amplitudeSum\_eq\_zero\_of\_not\_charsAgree}).
+
+Let $F$ be the rational frame inclusion $(e_0, \dots, e_{\varrho-1}, z)$, $Z := F^* J \gamma F$, $D_j$ the leading $j \times j$ minor of $Z$, and $\mathrm{termDisc}(\gamma) := D_{\varrho+1}\overline{D_{\varrho+1}} - N^2 D_\varrho\overline{D_\varrho}$.
+
+\begin{proposition}[Flag Propagation and Zero-Discriminant Level; \lean{hasCommonFlagVector\_of\_le}, \lean{CharsAgree.exists\_hasLevel}]\label{prop:has-level}
+Assume $\gamma$ satisfies \lean{CharsAgree}.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item If $F x = \gamma F y$ is a shared vector with leading coefficients $c, c'$ at floor $a \le \varrho$, then $|c|_v = |c'|_v$ at every infinite place $v$, and for every $a' \ge a$ there exists a shared vector with leading coefficients $c, c'$ at floor $a'$.
+  \item Every $\gamma$ satisfies \lean{HasLevel j $\gamma$} for some $0 \le j \le \varrho + 1$; moreover, if $\mathrm{termDisc}(\gamma) = 0$, then $j \le \varrho$ and $D_j \ne 0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (i), we induct downward from $a = \varrho$. At $a = \varrho$, the Hermitian norm identity gives $-N c\bar c = -N c'\bar c'$, so $c\bar c = c'\bar c'$. To propagate from $a$ to $a + 1$, let $S x = (0, x_0, \dots, x_{\varrho-1})$ and let $\lambda$ be any row functional annihilating $F_j$ and $\gamma F_j$ for all $j \le a$. Write $\lambda\gamma = v^* J$, so $\lambda = (\gamma v)^* J$. For any $t \in E$, put $r := -g\varpi t$. The Eichler map with vectors $(r Fx, \gamma v)$ and correction $\tau h(v,v)$ is conjugate by $\gamma$ to the Eichler map with vectors $(r Fy, v)$, and both lie in $\UU(E)$. Their simple-root sums are $r\sum_{j<\varrho} x_j \lambda F_{j+1}$ and $r\sum_{j<\varrho} y_j \lambda\gamma F_{j+1}$. Since $r = -g\varpi t$ cancels the scale of $\psi_f$, character agreement gives $\psi_f(t\,\lambda(FSx - \gamma FSy)) = 1$ for all $t \in E$, forcing $\lambda(FSx - \gamma FSy) = 0$ by density and nondegeneracy of $\psi_f$. Thus $FSx - \gamma FSy$ lies in the span of the lower flags, so adding lower corrections yields a shared vector at floor $a + 1$ with the same leading coefficients $(c, c')$.
+
+For (ii), let $m \le \varrho + 1$ be the least normal-form floor. Any shared vector $\gamma Fy = Fx$ with $y$ supported below $m$ must vanish: otherwise, normalizing at its highest nonzero coordinate $a < m$ and applying (i) would lower $m$, a contradiction. Suppose $\mathrm{termDisc}(\gamma) = 0$.
+\begin{itemize}[leftmargin=2em]
+  \item If $D_{\varrho+1} \ne 0$, put $y := \adj(Z)e_{\mathrm{top}}$, so $Zy = D_{\varrho+1} e_{\mathrm{top}}$ with last coordinate $y_\varrho = D_\varrho \ne 0$ (as $|D_{\varrho+1}|^2 = N^2|D_\varrho|^2$). Setting $t := \gamma F y$ gives $t_{e_a^*} = 0$ ($a < \varrho$) and $t_z = -D_{\varrho+1}/N$; the unitary norm identity gives $N\|t_{X_0}\|_v^2 = |D_{\varrho+1}|_v^2 - N^2|D_\varrho|_v^2 = 0$, so $t \in \im F$, forcing $m \le \varrho$.
+  \item If the padded leading matrix at $m$ had a nonzero kernel vector $y$, then $y_a = 0$ for $a \ge m$ and $(Zy)_a = 0$ for $a < m$. Pairing $\gamma F y$ against the normal-form shared vectors $Fx^{(a)} = \gamma Fy^{(a)}$ ($a \ge m$) yields $(x^{(a)})^* Z y = (y^{(a)})^* F^* J F y = 0$ (since $y_\varrho = 0$). Ascending triangular elimination forces $Zy = 0$, and the middle norm identity gives $\gamma F y \in \im F$, contradicting the absence of nonzero shared vectors below $m$.
+\end{itemize}
+Hence $m \le \varrho$ and $D_m \ne 0$.
+\end{proof}
+
+\subsection{Primitive Link Lift, Bordered Determinant, and Fixed-Vector Divisor}
+
+Let $E_X$ be the isotropic frame columns, $m = (E_X, \gamma E_X)$, and $B_\gamma$ the two-middle-component link map on $\ker(m^* J)$. Write $h$ for the number of isotropic indices $a \ge j$, $S$ for the corresponding dual standard columns, and $p = (z, \gamma z)$.
+
+\begin{proposition}[Primitive Link Lift and Bordered Determinant; \lean{exists\_lifts\_linkDiscSq\_le}, \lean{minorNorm\_sq\_le\_linkDiscSq\_mul}]\label{prop:link-lift}
+Let $\gamma \in \mathrm{termsOver}(c, s, c')$ have level $j \le \varrho + 1$, and let $k := h_c^{-1}\gamma_f h_{c'}$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item For any full-rank link basis $V$, there exists an integral primitive finite lift $n = C_c u_f A$ ($A = \bigl(\begin{smallmatrix}a & z_0 \\ 0 & e\end{smallmatrix}\bigr)$) satisfying $F^* J_f n = 0$ and
+  \begin{equation}\label{eq:jacobi-link}
+  \mathrm{linkDiscSq}(V, e)\,[\det a]^2\,[A_F : R_f^{\#F}]^2 = \mathrm{minorNorm}(j, \gamma)^2,
+  \end{equation}
+  where $\mathrm{xRowsIndex}(j, k) \mid [\det a]$ and $\mathrm{xRowsIndex}(j, k^{-1})\,\mathrm{saturationIndex}(k) \mid [A_F : R_f^{\#F}]$.
+  \item For any link subbasis $(y, v)$ of rank $k + 1 - i$ and any specified set of split places and conjugates of product cardinality $\ge X$ fixed by $s$, setting $X' := X$ if $j = \varrho + 1$ and $i = 0$ and $X' := 1$ otherwise,
+  \begin{equation}\label{eq:minor-link}
+  \bigl(X'\,\mathrm{minorNorm}(j, \gamma)\bigr)^2 \le \mathrm{linkDiscSq}(y, v)\,\max\!\bigl(\mathrm{termDiscNorm}(\gamma),\, N^f\mathrm{minorNorm}(j,\gamma)\bigr)^2.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (i), construct $u = (u_0, u_1)$ with $m^* J u = 0$, $B_\gamma u = (0, V)$, and $S^* J u = (I_h, 0)$ by lifting each link column into $\ker(m^* J)$ and correcting its late $S^* J$-coordinates using the inverse normal form (corrections lie in $\im E_X \cap \im \gamma E_X$ and have link value $0$). Saturate $\im(C_c u_f)$ by an upper-triangular matrix $A = \bigl(\begin{smallmatrix}a & z_0 \\ 0 & e\end{smallmatrix}\bigr)$ so $n = C_c u_f A$ is integral primitive. Let $F$ consist of all standard isotropic columns and the first $\min(j,\varrho)$ transformed isotropic columns of $k$, let $A_F := \{x : Fx \in R_f^{\#F}\}$, and set $p'_f := C_c(S, p)_f$. Since $J_f$ is unimodular, $F^* J_f n = 0$, and $F, n$ have complementary ranks, the bordered matrix $M = (F, p'_f)^* J_f (F, p'_f) + \diag(0, N I)$ satisfies the Jacobi--Sylvester identity
+\[
+\bigl[\det n^*(J_f + N^{-1} J_f p'_f (p'_f)^* J_f) n\bigr]\,[A_F : R_f^{\#F}]^2\,[N]^{\#p'_f} = [\det M].
+\]
+Evaluating $u^* J u + N^{-1} Q_0^* Q_0 = \diag(N^{-1} I_h, V^* Q_1 V)$ ($Q_0 = (S, p)^* J u$), conjugating by $A$, and cancelling $h$ of the $h + 2$ factors of $[N]$ and the remaining $[N]^2 = N^{4f}$ against the bordered minor norm yields~\eqref{eq:jacobi-link}. The late-coordinate relation $R_X(k)^*(B_0; I_h) = 0$ shows $a R_f^h$ maps to zero in the row-value quotient, giving $\mathrm{xRowsIndex}(j,k) \mid [\det a]$; factoring $[A_F : R_f^{\#F}] = [S_{\mathrm{sat}} : S_0][S_0 : S_F]$ gives $\mathrm{xRowsIndex}(j,k^{-1})\,\mathrm{saturationIndex}(k) \mid [A_F : R_f^{\#F}]$.
+
+For (ii), construct two distinguished link vectors $\epsilon_1 = ((a, -1), (0, u))$ and $\epsilon_2 = ((0, \bar u), (a', -1))$ with $u = N D_\varrho / \det Z_\gamma$ at full level (and $|u| = 1$ below full level), so $\epsilon^* Q_1 \epsilon = Z\epsilon = N\bigl(\begin{smallmatrix}1 & -\bar u \\ -u & 1\end{smallmatrix}\bigr)$ has rank $2$ at full level and $1$ below full level. Selecting $r_z$ independent rows of $Zy$ and applying the archimedean Gram determinant inequality gives
+\[
+\mathrm{linkDiscSq}(y, v)\,\bigl|\Norm_{E/\Q}\det(\epsilon_{\mathrm{sel}}^* Q_1 \epsilon_{\mathrm{sel}})\bigr| \ge \bigl[\det((Zy)_{\mathrm{sel}} v)\bigr]^2.
+\]
+For $r_z = 2$ (full level) and $i = 0$, if the $2 \times 2$ matrix of the two distinguished integral forms on $(z, kz)$ were invertible at a specified fixed-vector residue place $w$, then any residue shared vector $Fx = kFy$ would satisfy $x_{\mathrm{top}} = y_{\mathrm{top}} = 0$, and descending induction via lifted rank-one Eichler perturbations $I + \bar r(Fx)\lambda$, $I + \bar r(Fy)(\lambda k)$ (intertwining under $k$ and annihilating all lower coordinates by character agreement) would force $x = 0$, contradicting the existence of the fixed vector. Hence the $2 \times 2$ determinant lies in the kernel of reduction at every specified place, giving $[\det((Zy)_{\mathrm{sel}} v)] \ge X$ (\lean{le\_genIndex\_det\_of\_fixesNormAtLeast}) and proving~\eqref{eq:minor-link}.
+\end{proof}
+
+\subsection{Pair-Invariant Comparison, Congruence Coloring, and Degenerate Energy}
+
+For congruent near representatives $\gamma, \gamma'$ at level $j$ with common link $V = \mathrm{commonLink}(\gamma, \gamma')$ of codimension $i = k - \dim V$, the hyperbolic link form is isotropic on each link and $k' k^{-1} - I$ is divisible by $g_{\mathrm{idele}}$, so the normalized cross Gram block on $(g^{-1} y, y')$ is integral and nondegenerate. Applying the integral Gram determinant lower bound together with the class-gauge bounds from Proposition~\ref{prop:link-lift} yields (\lean{pairInvariant\_mul\_le}):
+\begin{equation}\label{eq:pair-invariant}
+P(\gamma, \gamma')\,P(\gamma', \gamma)\,(X')^2 \le (2/g)^{2if}\,G(\gamma)\,G(\gamma').
+\end{equation}
+
+To sum the resulting directed pair weights over all congruent pairs at codimension $i$, extend a primitive basis of $V$ to an integral basis of the ambient module and color the Hermite bases of the image lattices and complementary columns modulo the common modulus (\lean{tsum\_invPowWeight\_le\_of\_codim\_le}). Within each color, the image modulo the test subgroup has fixed order $I$, so $\ell$ primitive columns admit at most $I^\ell$ residue choices; since the weight carries the inverse $k$-th power of an index divisible by $I$ and $k \ge \ell$, the sum over a color is bounded by the capacity of a single congruence fiber. In the thin-lattice application, congruence of the distinguished rows forces equality of maximal-compact cosets (fiber capacity $1$). In the frame-count application, middle-frame alignment realizes the additive correction by a unipotent element and skew-matrix uniqueness bounds each fiber. Using $V' = V \cap \ker(\mathrm{frameMiddle}(\gamma)_{X_0}^*)$ ($\codim V' \le i + n$), the two nested frame counts give at most $b^{2000n^6(2i + n + 2)f} \le \tau^{i+1}$, the inverse lattice discriminant sum gives $|\mathrm{Classes}| N^{-kf} \tau^{i+1}$, and dividing by $\mathrm{countWeight}(i) = |\mathrm{Classes}| N^{-kf} |\overline{S(E)}|(2\tau^2)^i$ yields codimension-$i$ weight $\le 2^{-i}\tau^2$, hence total directed pair weight $\le 2\tau^2$ (\lean{sum\_pairWeight\_le}).
+
+Summing over levels $j \le \varrho + 1$ with $\mathcal{E}(A+B) \le 2\mathcal{E}(A) + 2\mathcal{E}(B)$ (for $j \le \varrho$) and weighted splittings $(1 + \delta)\mathcal{E}(A) + (1 + \delta^{-1})\mathcal{E}(B)$ at $\delta = b^{-4}$ (splitting full minus cut, then nonzero minus zero discriminant) yields the energy reduction (\lean{energy\_le\_of\_linkEnergy\_le}): if the equal-link energy on nonzero-discriminant cut terms is at most $w$, and $C \ge \DD_1$ (with $C \ge \tau^{20}\DD_1$ if a level-$0$ term contributes, and $C \ge \tau^{12}\DD/X^k$ if $j = \varrho + 1$ and a link is omitted), then
+\begin{equation}\label{eq:energy-of-link}
+\mathrm{energy}(A_{\mathrm{all}}, \Omega) \le (1 + b^{-4})^2 w + b^{-12} C.
+\end{equation}
+
+\section{Kernel-Frame Volume and Averaged Open-Cell Contraction}\label{sec:open-cell}
+
+The class-size majorants used in Section~\ref{sec:lattice} split according to whether $\mathrm{termDiscNorm}(\gamma) \le N^f \mathrm{minorNorm}(j, \gamma)$ (thin cells) or $\mathrm{termDiscNorm}(\gamma) > N^f \mathrm{minorNorm}(j, \gamma)$ (open cell, necessarily $j = \varrho + 1$). We prove both archimedean bounds in full.
+
+\subsection{Kernel-Frame Volume and Hua Row Integration}
+
+Let $F \in M_{r,n}(\C)$ be the standard frame columns, $E_\kappa \in M_{r,\kappa}(\C)$ the definite middle columns, and $J_1$ the signed Hermitian matrix ($J_1^* = J_1 = J_1^{-1}$). For $\gamma \in G_1 = \Ugp(J_1)$, define the negative-subspace frame volume
+\[
+\Delta(\gamma) := \left|\det\Bigl(\bigl((I_r - J_1)F\bigr)^* \gamma^{-1} F\Bigr)\right| > 0,
+\]
+which is positive (if $((I_r - J_1)F)^* w = 0$ for $w = \gamma^{-1} F v$, then $J_1 w = w$ and $\|w\|_2^2 = w^* J_1 w = v^*(F^* J_1 F)v = -|v_\varrho|^2 \le 0$, forcing $v = 0$) and left $\UU^0$-invariant.
+
+\begin{theorem}[Kernel-Frame Volume and Hua Integral; \lean{exists\_kernel\_frameVolume\_le}]\label{thm:hua-kernel}
+Fix $y \in G_1$ with $\mathrm{besselSize}(y) \le \vartheta$, $0 \le j \le n$, an injection $e : \sigma \hookrightarrow \mathrm{Fin}\,j$, $R \in \GL_\sigma(\C)$, $Z \in M_{n,n}(\C)$ with leading $j \times j$ block $z$ invertible, and $V \in M_{\kappa, j}(\C)$. Then there exists a measurable kernel $K : M_{\kappa,\sigma}(\C) \to [0,\infty)$ such that:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item Whenever $\gamma \in G_1$ and $A \in M_{\kappa,\sigma}(\C)$ satisfy $F^* J_1 \gamma F = Z$, \lean{IsNormalForm j $\gamma$}, and $E_\kappa^* \gamma F I_i = V + A R E_e^* z$,
+  \[
+  \left(\frac{\Delta(y)}{\Delta(\gamma^{-1} y)}\right)^{k+n} \le K(A).
+  \]
+  \item With respect to Lebesgue measure on $M_{\kappa,\sigma}(\C) \cong (\C^\sigma)^k$,
+  \begin{equation}\label{eq:hua-integral}
+  \int_{M_{\kappa,\sigma}(\C)} K(A)\,dA \le \left(\frac{(2\vartheta^2)^j}{|\det z|}\right)^{k+n}\left(\frac{\pi^{|\sigma|}}{|\sigma|!\,\vartheta^{2|\sigma|}|\det R|^2}\right)^k.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Choose $\omega \in \UU$ with $\|\omega y\|_{\op} \le \vartheta$, and set $T := \vartheta\,\mathrm{frameMatrix}(\omega)_{<j,<j} \in M_{j,j}(\C)$ (upper-triangular with diagonal $\vartheta$, so $\det T = \vartheta^j$ and $\det(E_e^* T E_e) = \vartheta^{|\sigma|}$). Let $M_y := ((I_r - J_1)F)^* y^{-1} F \in \GL_n(\C)$, $B := M_y^{-1}((I_r - J_1)F)^* y^{-1}$ (so $BF = I_n$ and $|\det(B\gamma F)| = \Delta(\gamma^{-1} y)/\Delta(y)$), $I_{\mathrm{fr}} := F I_i$, $p := Z_{*, <j} z^{-1}$, $C := T p^* B$, $c := (V z^{-1} T^* - E_\kappa^* C^*)E_e$, $S := R(E_e^* T^* E_e)$ ($|\det S| = \vartheta^{|\sigma|}|\det R|$), and $G(A) := A S + c$. Define
+\[
+K(A) := \left(\frac{(2\vartheta^2)^j}{|\det z|}\right)^{k+n} \bigl|\det\bigl(I_{|\sigma|} + G(A)^* G(A)\bigr)\bigr|^{-(k+n)}.
+\]
+
+Put $t := \gamma I_{\mathrm{fr}} z^{-1}$ (so $F^* J_1 t = p$) and $M := Btz - I_i$. For each $b < n$, choose $X^{(b)}, Y^{(b)} \in \C^n$ supported on $\le b$ with $|X^{(b)}_b| = Y^{(b)}_b = 1$ and $(B\gamma F)Y^{(b)} = (I_n + M p^*)X^{(b)}$ (take $e_b$ for $b < j$, and the normal-form shared vectors for $b \ge j$, where $t^* J_1 \gamma F = 0$). Taking determinants gives
+\[
+\frac{\Delta(\gamma^{-1} y)}{\Delta(y)} = |\det(B\gamma F)| = |\det(I_n + M p^*)| = |\det(p^* Btz)| = \frac{|\det z|}{\vartheta^{2j}}\bigl|\det(-C t T^*)\bigr|.
+\]
+Set $Y := J_1 t T^* - C^*$, $W := E_\kappa^* Y$, and $\Theta_{\mathrm{OT}} := -C t T^*$. Since $F^* Y = 0$, $Y^* J_1 Y = W^* W$. Setting $D := Cy$ and $Q := \vartheta^{-1}(\omega y)^{-1} I_{\mathrm{fr}}$ ($\|Q\|_{\op} \le 1$, $DJ_1 = -D$, $DQ = I_j$), Bessel's matrix inequality gives $-C J_1 C^* - I_j = D(I_r - Q Q^*)D^* \ge 0$, while $-T t^* J_1 t T^* = (e_z^* I_{\mathrm{fr}} z^{-1} T^*)^*(e_z^* I_{\mathrm{fr}} z^{-1} T^*) \ge 0$, whence
+\[
+\Theta_{\mathrm{OT}} + \Theta_{\mathrm{OT}}^* - (I_j + W^* W) \ge 0.
+\]
+By Ostrowski--Taussky (every eigenvalue $\lambda$ of $(I_j + W^* W)^{-1}(2\Theta_{\mathrm{OT}})$ satisfies $|\lambda| \ge \RePart\lambda \ge 1$), $|\det \Theta_{\mathrm{OT}}|^{-1} \le 2^j |\det(I_j + W^* W)|^{-1} = 2^j |\det(I_\kappa + W W^*)|^{-1}$. Since $W E_e = G(A)$ and $\|E_e\|_{\op} \le 1$, $I_\kappa + W W^* \ge I_\kappa + G(A) G(A)^*$, giving $|\det(I_{|\sigma|} + G(A)^* G(A))| \le |\det(I_\kappa + W W^*)|$ and proving (i).
+
+For (ii), write $I_{|\sigma|} + G(A)^* G(A) = I_{|\sigma|} + \sum_{m \in \kappa} (A_m S + c_m)^*(A_m S + c_m)$ and integrate row by row from $m = k - 1$ down to $0$: for $M_m = C_m^* C_m > 0$, substituting $u = (A_m S + c_m)C_m^{-1}$ multiplies $dA_m$ by $|\det S|^{-2}|\det M_m|$, and polar integration on $\C^\sigma$ gives $\int_{\C^\sigma} (1 + \|u\|_2^2)^{-(m+1+n)}\,du = \pi^{|\sigma|}\frac{(m + n - |\sigma|)!}{(m + n)!} \le \frac{\pi^{|\sigma|}}{|\sigma|!}$. Multiplying the $k$ row integrals yields~\eqref{eq:hua-integral}.
+\end{proof}
+
+Applying $\UU_c^0$-averaging over $X = \prod_v B_{\ell^\infty}(0,1) \subseteq \prod_v M_{\kappa,\sigma}(\C)$ with $R_v = \diag_{a\in\sigma}(\pi g / (b\,\mathrm{basisScale}(v, e_a)))$ and $\vartheta = b^{6n+2}$, coloring $\delta \in \UU_c^0 \gamma \UU_{c'}^0$ by its middle-frame residue (at most $\mathrm{xRowsIndex}(j, h_c^{-1}\gamma h_{c'})$ fibers), and applying Theorem~\ref{thm:hua-kernel} cancels $\prod_{a\in\sigma}\mathrm{frameScaleSq}(v,a)$ and $\vartheta^{2|\sigma|}$ inside the $k$-power, yielding (\lean{Filling.tsum\_schurIntegral\_le}):
+\begin{equation}\label{eq:thin-schur}
+\sum_{\delta \in \UU_c^0 \gamma \UU_{c'}^0} S.\mathrm{schurIntegral}(c, c', \delta)
+\le \nu\,|\mathrm{BesselCoord}|\,\tau^2\,(b^4 g)^{-\min(\varrho,j)kf} \left(\frac{\mathrm{xRowsIndex}(j, h_c^{-1}\gamma h_{c'})}{\sqrt{\mathrm{minorNorm}(j,\gamma)}}\right)^{k+1}.
+\end{equation}
+When $\mathrm{termDiscNorm}(\gamma) \le N^f\mathrm{minorNorm}(j,\gamma)$, Cauchy--Schwarz across $\delta$ and $\delta^{-1}$ converts~\eqref{eq:thin-schur} into $\nu\,\mathrm{classSize}(j, \mathrm{classGauge}(j,c,c',\gamma))$ (\lean{tsum\_amplitudeAbs\_class\_le}).
+
+\subsection{Open-Cell Haar Jacobian and Averaged \texorpdfstring{$L^2$}{L2} Contraction}
+
+On the open cell $\Omega := \{Z \in M_{n,n}(\C) : \det Z \ne 0,\, |\xi(Z)| < 1\}$ ($\xi(Z) = (Z^{-1})_{\varrho,\varrho}$, $\delta(Z) = 1 - |\xi(Z)|^2 > 0$), Jacobi's complementary-minor identity gives $\mathrm{gramDiscReal}(Z) = |\det Z|^2 - |D_\varrho(Z)|^2 = |\det Z|^2\delta(Z) > 0$. Let $\gamma_Z = \mathrm{gramSection}(Z) \in G_1$ satisfy $F^* J_1 \gamma_Z F = Z$ and $\gamma_Z F = (F Y(Z, Z^*) + F'\diag(1,\dots,1,\sqrt{\delta(Z)}))Z$, and define the open-cell chart $\Phi$ on $\Omega \times \R^{2k-1} \times \mathrm{UnipotentParams} \times \mathfrak{u}(\kappa) \times \mathrm{UnipotentParams}$ (total real dimension $r^2$) by
+\begin{align*}
+\Phi(Z, \theta, q, \eta, r) := &\,\mathrm{unipotentOf}(q)\,\mathrm{embedH}\bigl(c_1(\mathrm{skewColumnEquiv}_{k_0}(\theta, 0))\bigr)\,\gamma_Z \\
+&\cdot \bigl(\mathrm{unipotentOf}(r)\,\mathrm{embedH}(c_1(\eta))\bigr)^{-1},
+\end{align*}
+where $c_1(Y) = (I + \tfrac{1}{2}Y)(I - \tfrac{1}{2}Y)^{-1}$ is the Cayley map on $\Ugp(\kappa)$.
+
+\begin{proposition}[Open-Cell Haar Jacobian and Sobolev Cube Bound; \lean{openCellChart\_jacobian}, \lean{lintegral\_gramSection\_integral\_le}]\label{prop:open-cell-jac}
+\leavevmode
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item $\Phi$ is injective on $\Omega \times \mathrm{univ}$, and under the Lebesgue-preserving identification $e^{-1} = \mathrm{chartCoords} \circ \mathrm{skewOfReal}$ of $\mathfrak{u}(J_1)$ with the parameter space, the exact Jacobian of $J_1 \Phi^{-1} d\Phi$ is
+  \begin{align*}
+  \bigl|\det\bigl(e^{-1} \circ \mathrm{skewCoords} \circ \mathrm{logDerivU}(\Phi)(p)\bigr)\bigr|
+  &= \mathrm{gramDiscReal}(Z)^{k-1} \\
+  &\quad \cdot \mathrm{cayleyDensity}_1\bigl(\mathrm{skewColumnEquiv}_{k_0}(\theta,0)\bigr)\,\mathrm{cayleyDensity}_1(\eta).
+  \end{align*}
+  Consequently, with $c_G := \frac{\vol\Ugp(k)}{\vol\Ugp(r)}\frac{2\pi^k}{(k-1)!}$, integrating over $\theta$ and $\eta$ gives the Haar lower bound $c_G\,\mathrm{gramDiscReal}(Z)^{k-1}\,du\,dv\,dh\,dZ \le d\gamma$ (\lean{le\_lintegral\_of\_gramSection}).
+  \item For $P \ge 8r$ and a cube $Z + e([0, P^{-8}]^{2n^2}) \subseteq B(Z, P^{-6})$ where $\mathrm{gramDiscReal} \ge c > 0$ and \lean{IsBoundedInCell $\cdot$ P} holds, unfolding over $\UU/\UU^0$ and applying the Schur derivative bound~\eqref{eq:schur-deriv} with Sobolev trace factor $[2P^8(1 + r^4 P^{224})]^{2n^2}$ yields the cube bound $P^{2000 n^2} D_{\mathrm{Schur}}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Injectivity of $\Phi$ recovers $Z$ via $F^* J_1 \Phi(p) F = Z$, then isolates $q$ and $\theta$ by right-multiplying by $F Z^{-1}\Delta$ ($\Delta = \diag(1,\dots,1,\delta(Z)^{-1/2})$), and finally recovers $\eta$ and $r$. Setting $F_R := \mathrm{unipotentOf}(r)\mathrm{embedH}(c_1(\eta))$ and $K := I_r + F((Z^{-1}\Delta - I_n)F^* + Y(Z^*)\Delta (F')^*)$ ($\det K = (\det Z)^{-1}\delta(Z)^{-1/2}$), conjugating $J_1 \Phi^{-1} d\Phi$ by $F_R K$ multiplies the real determinant on $r \times r$ skew-Hermitian matrices by $|\det(F_R K)|^{2r} = |\det Z|^{-2r}\delta(Z)^{-r}$, while making $e^{-1} \circ \mathrm{skewCoords} \circ \mathrm{logDerivU}(\Phi)$ block-triangular with diagonal blocks: $dZ \mapsto \Delta Z^{-1}(dZ) Z^{-1}\Delta$ (real determinant $|\det Z|^{-4n}\delta(Z)^{-2n}$), unit-determinant shears on $q, r$, and the two Cayley Jacobians on $\theta, \eta$. Dividing by $|\det Z|^{-2r}\delta(Z)^{-r}$ and using $r - 2n = k - 1$ gives $(|\det Z|^2 \delta(Z))^{k-1} = \mathrm{gramDiscReal}(Z)^{k-1}$. Rotating by a.e.\ $e^{it}$ to avoid $\det(e^{it}\Phi(p) + I) = 0$ and integrating the $\theta$-Cayley density to $\frac{2\pi^k}{(k-1)!}$ yields (i). Part (ii) follows by applying (i) to $\mathbf{1}_{Z(\gamma) \in Q}\chi(\gamma) w_i(\gamma)$ on the cube, where $\|\mathrm{frameMatrix}(s)\|_{\op} \le P^2$ gives $(2P^4)^{2n^2} D_{\mathrm{Schur}}\|\varphi\|_2^2$, and $[4P^{12} + 2^{-10} P^{240}]^{2n^2} \le P^{2000 n^2}$.
+\end{proof}
+
+\begin{theorem}[Averaged Open-Cell Contraction and Near-Cell Mass; \lean{BesselSystem.open\_cell}, \lean{IsNear.le\_classSize\_and\_cellMass\_le}]\label{thm:open-cell}
+Let $\gamma \in G(E)$ be near at top level $\top = \varrho + 1$ with $x = \mathrm{termDiscNorm}(\gamma) \ge 1$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item At each infinite place $v$ with $\mathfrak{g}_v = \mathrm{gramDiscReal}(Z_v) > 0$, setting $M_v := \rho^{9n}/\mathfrak{g}_v$, $T_{\mathrm{tube}} := M_v^{45n}$, and $P := M_v^{45n^2}$, there exist a compact tube $A_v = \Omega_{\mathrm{tube}} \cdot \{\|z\|_{\op} \le T_{\mathrm{tube}}\}$ ($\int_{\UU^0} \mathbf{1}_{A_v}(uy)\,d\nu_0(u) \le T_{\mathrm{tube}}\nu_0(\Omega_{\mathrm{tube}})$), a probability measure $m_v$ on $\Ugp(\kappa) \times \Omega_{\mathrm{tube}}$ defining a random translation $t(\omega) \in \UU^0 \rtimes \Ugp(\kappa)$, and a finite output measure $n_{\mathrm{out},v}$ of total mass at most $\mathrm{cellMass}_v := M_v^{10^5 n^4}\frac{|I_v|^2}{\deg_v c_G (\mathfrak{g}_v/2)^{k-1}}$ such that for every bounded measurable $\varphi$ on $A_v$,
+  \[
+  \mathbb{E}_{\omega \sim m_v}\left\|\int_{A_v} \varphi(y)\,W_{\mathrm{full}}(\gamma_v t(\omega) y) \otimes \overline{W_{\mathrm{full}}(t(\omega) y)}\,dy\right\|_{\HS}^2 \le \int_{A_v} |\varphi|^2\,dn_{\mathrm{out},v}.
+  \]
+  \item Globally, $\mathrm{classSize}(\top, x) \ge b^{-k^3 f}$ and $\sqrt{\prod_v \mathrm{cellMass}_v} \le \frac{1}{2}\nu\,\mathrm{classSize}(\top, x)$, so the full-kernel contraction and the global cut tail $(\nu/2)b^{-k^3 f}$ each contribute at most $\frac{1}{2}\nu\,\mathrm{classSize}(\top, x)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (i), dilating by $d \in \mathrm{besselS}$ at scale $T_{\mathrm{tube}}^6$ and applying pigeonhole to $A_i = \{u \in \UU^0 : \|d^{-1} u d\|_{\op} \le i + 2\}$ ($0 \le i \le 10r^2$) produces $\Omega_{\mathrm{tube}} = A_i$ with $\nu_0(A_{i+1}) \le T_{\mathrm{tube}}\nu_0(A_i)$ (\lean{exists\_tube}). Factoring $\gamma_v = u_1\mathrm{embedH}(k_1)\gamma_{Z_v}(v_1\mathrm{embedH}(j_1))^{-1}$ and setting $t(h,u) = v_1\mathrm{embedH}(j_1 h^{-1})u^{-1}$, any $y \in \mathrm{frameBox}(\rho)$ with $\mathrm{besselSize}(\gamma_v t(h,u) y) \le \rho$ satisfies $y \in A_v$. Applying Proposition~\ref{prop:open-cell-jac}(ii) to each coordinate $j \in I_v$ and summing gives the $L^2$ contraction with output density $\frac{P^{2000n^2}|I_v|}{\nu_0(\Omega_{\mathrm{tube}})\deg_v c_G (\mathfrak{g}_v/2)^{k-1}} \mathbf{1}_{A_v}(y)\|W_{\mathrm{full}}(y)\|^2\,dy$. Unfolding $\int_{A_v}\|W_{\mathrm{full}}\|^2\,dy$ cancels $\nu_0(\Omega_{\mathrm{tube}})$ and bounds $n_{\mathrm{out},v}(G_1) \le P^{2000 n^2} T_{\mathrm{tube}}(2P^{40})^{2n^2}\frac{|I_v|^2}{\deg_v c_G (\mathfrak{g}_v/2)^{k-1}} \le \mathrm{cellMass}_v$.
+
+For (ii), $\DD \ge \tau^{44}\DD_1 \ge \mathrm{countWeight}(0)$ and $|\Phi_v(\mathrm{termDisc}(\gamma))| \le b^{11n^3}$ give $\mathrm{classSize}(\top, x)^2 \ge b^{-2k^3 f}$. In $\prod_v \mathrm{cellMass}_v$, the total exponent of $x \ge 1$ is $-(10^5 n^4 + k - 1) \le -(k+1)$. Substituting the admissible bound
+\[
+\frac{|\mathrm{BesselCoord}|^2}{\mathrm{besselDegree}\cdot c_G^f} \le (1 + b^{-9})\frac{\DD\,\nu^2\,\mathrm{frameScaleProd}^2}{\mathrm{packetConst}\,\vol(\widehat{\OO}_E)^n}
+\]
+cancels $g^{2\varrho kf}$ via $\mathrm{countWeight}(0)/\mathrm{packetConst}$ and cancels every $2k$-power of $\mathrm{frameScaleSq}(v,a)$ against $\prod_v \mathfrak{g}_v^{k-1}$. Bounding the residual $b$-exponents strictly below $kf = \log_b(\tau^4)$ gives $\prod_v \mathrm{cellMass}_v \le (\nu\,\mathrm{classSize}(\top, x)/2)^2$.
+\end{proof}
+
+\section{Real and Finite Shell Estimates}\label{sec:shells}
+
+We now specialize the shared gauge calculus of Section~\ref{sec:gauge} to both infinite places (geometric shells) and finite places (reciprocal-content shells), producing the archimedean band-limit kernels and the finite sieve system with their exact bottom factors.
+
+\subsection{Real Weighted Shells and Band-Bottom Estimate}
+
+At a complex place (\lean{ComplexGauge.lean}, \lean{ComplexShells.lean}, \lean{BandLimits.lean}), \lean{RealPlaceSizes} stipulates $\rho = b^{6n+2} \ge 8r$, $b \ge 2$, $k = s + 3n + 2 \ge n^7$, $s > 10^9 n^3$, and $\varrho \ge 10^8$. On \lean{complexLevel} ($A = \C$, $c_\C = \pi$, $\md_\C(z) = |z|^2$, $|\iota| = k - 1$, $m = 0$, $g_F = 1$, $\mathrm{boxSet} = \{\|x\|_{\op} \le \rho\}$), the level Haar measure satisfies $M = \lambda\vol_{G_1}$ with $\frac{\vol\Ugp(k)}{\vol\Ugp(r)}\lambda \le 1$ (\lean{haarRatio\_spec}). For $L \ge \rho$, \lean{gauge(L)} sets $B_j = \{|z| \le L^j\}$ and $\Lambda = L^2$; axiom \lean{com} holds via polar integration of $\varphi(u) = 36/\|O^* u\|_2^2$ on $\C^{s+1}$ along an orthonormal kernel frame $O \in M_{k-1, s+1}(\C)$.
+
+Recall $\mathrm{dampedPower}_K(r) := r^K \min(1, r)^6$ and $\mathrm{headWeight}_K(j, p) := \prod_{l < j}\mathrm{dampedPower}_K(|D_{l+1}(p)|^{-1})$. Defining $L_0 := \rho$ and $L_{j+1} := \max(L_j, |D_{j+1}(p)|^{-1}, |D_{j+1}(q)|^{-1})$ makes $p, q$ heads of length $j$ for \lean{gauge($L_j$)}, and whenever $|D_l(p)|, |D_l(q)| \le R$ ($R \ge \rho$, $l \le j$), induction using $\max(L, |x|^{-1})^K \le B R^{K+6}\mathrm{dampedPower}_K(|x|^{-1})$ yields (\lean{IsCutBessel.exists\_gauge\_isHead}):
+\begin{equation}\label{eq:real-head-gauge}
+L_j^K \le R^{(K+6)(2j+1)}\,\mathrm{headWeight}_K(j, p)\,\mathrm{headWeight}_K(j, q).
+\end{equation}
+
+\begin{theorem}[Real Geometric Shells, Frequency Decay, and Band-Bottom; \lean{IsCutBessel.formConst\_mul\_lintegral\_le}, \lean{norm\_floorForm\_le}, \lean{hasBandLimits\_of\_isCutBessel}]\label{thm:real-shells}
+Set $\mathrm{formConst} := \frac{\vol\Ugp(k)}{\vol\Ugp(r)(\lambda|I|)^2}$ and $\Theta_{\mathrm{band}} := \frac{\vol\Ugp(k)}{\vol\Ugp(r)}\pi^{(2\varrho+1)k}$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item Let $j \le \varrho$, $p, q$ be heads for $\Gamma = \mathrm{gauge}(L)$ ($L \ge \rho$), $W$ be Bessel supported on $j$-near points with $\|W\|_{L^2(\UU\backslash G_1)} \le \varepsilon\sqrt{|I|}$, $t \ge 1$, $f \le \mathcal{I}_j^+(F, W)$, and assume $f(x)^2 \le ((\pi\rho^{24})^k t^{-s})^2 \DD_j(x)$ when $t > 1$. Then
+  \begin{equation}\label{eq:real-shell-sum}
+  |\mathrm{formConst}|\,\kappa_j(p,q)\int_{G_1} f\,dM \le \Theta_{\mathrm{band}}\,L^{10^9 n^4}\,\rho^{24k}\,t^{9900000 n^3 - s}\,\varepsilon.
+  \end{equation}
+  \item If $y \in \C^\times$, $|\omega| \le 1$, and $F_j(x;\omega)^2 \le (\pi/|y|^2)^{k-1}\DD_j(x)$ in every gauge with $p$ a head of length $j$, then
+  \begin{align*}
+  |\mathrm{formConst}\cdot \mathcal{I}_j(p, q; \omega)| &\le \Theta_{\mathrm{band}}\,b^{2000 n^9}\,\mathrm{dampedPower}_{k - n^7}\bigl(|y|^{-1}\bigr) \\
+  &\quad \cdot \mathrm{headWeight}_{n^6}(j, p)\,\mathrm{headWeight}_{n^6}(j, q).
+  \end{align*}
+  \item For a cut pair $(W, F)$ with $\mathrm{SchurLe}(W, \deg^{-1}|I|)$ and $\deg \cdot \Theta_{\mathrm{band}} \le b^{4r^2}$, the kernels $J_i(p,q) = \mathrm{formConst}\cdot\mathcal{I}_i(p,q;1)$ ($i \le \varrho$) and $J_{\varrho+1}(p,q) = \langle \mathrm{sieveVector}_F(p), \mathrm{sieveVector}_F(q)\rangle$ satisfy \lean{HasBandLimits} with floor-zero bound
+  \[
+  |J_0(p, q)| \le \frac{1 + b^{-10}}{\deg}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (i), set $T_i := t L^{11ni}$ ($i \ge 0$) and $P_i := \mathrm{gauge}(T_{i+1}^{99n}).\mathrm{positionsOfSize}$ ($\Lambda'_i = T_{i+1}^{198n}$), partitioning $G_1$ into $S_0 = P_0$ and $S_i = P_i \setminus P_{i-1}$ ($i \ge 1$). We claim $f(x)^2 \le e_i^2 \DD_j(x)$ on $S_i$ with $e_i := (\pi\rho^{24})^k \rho^{9999n} T_i^{-s}$. For $i = 0$ and $t > 1$, this is immediate from the hypothesis; otherwise, apply~\eqref{eq:formMajorant-sq} with $\sigma_i = \pi T_i^{-2}$ and level floor-mass bound $V = (\rho^2)^{99n\cdot 13}(\pi\rho^{22})^{k-1}$ in \lean{gauge($\rho$)}. When $i = m' + 1 \ge 1$ and $\sigma_i < 1$, if every $a \in [j, \varrho)$ had $\vol(\mathfrak{g}_a(y,x)) > \sigma_i$, then each $\mathfrak{g}_a(y,x)$ would contain $c_a$ with $|c_a^{-1}| \le T_i$; since $L^{10n} \le T_i$, Proposition~\ref{prop:matsize-recon} applied to $(\mathrm{gauge}(T_i), \mathrm{gauge}(L))$ would force $|(x - I)_{ab}| \le T_i^{99n} = T_{m'+1}^{99n}$, contradicting $x \notin P_{m'}$. Thus $\sigma_i^s V^2 \le e_i^2$ holds on every $S_i$. Applying Theorem~\ref{thm:shared-positions}(ii) on each $S_i$ with $\Theta_{\mathrm{pair}} = \varepsilon(\lambda|I|)^2$ and summing over $i \ge 0$ gives
+\begin{align*}
+|\mathrm{formConst}|\,\kappa_j(p,q)\int_{G_1} f\,dM
+&\le \Theta_{\mathrm{band}}\,\rho^{24k}\,t^{9900000 n^3 - s}\,\varepsilon\,L^{3000000 n^3 + 9999n + 2 + 108900000 n^4} \\
+&\quad \cdot \sum_{i=0}^\infty L^{(108900000 n^4 - 11ns)i},
+\end{align*}
+which simplifies to~\eqref{eq:real-shell-sum} because $s > 10^9 n^3$ implies $11ns - 108900000 n^4 > 1$ and $L \ge 2$.
+
+For (ii), if $|D_l(p)| > \rho^{9n}$ or $|D_l(q)| > \rho^{9n}$ for some $l \le j$, then \lean{minors\_mem\_ofSize} in \lean{gauge($\rho$)} forces $\mathcal{I}_j^+(x) = 0$. Otherwise~\eqref{eq:real-head-gauge} at $K = n^6$ and $R = \rho^{9n}$ controls $L^{10^9 n^4} \le L^{n^6}$. Setting $t := \max(1, \rho^{24}|y|)$ and $\lambda_0 := k - n^7 \ge 0$ satisfies $9900000 n^3 + \lambda_0 + 6 \le s$, so $\rho^{24k} t^{9900000 n^3 - s} \le \rho^{24 n^7} (\rho^{24}/t)^{\lambda_0} t^{-6} \le \rho^{24 n^7}\mathrm{dampedPower}_{k - n^7}(|y|^{-1})$. With $\rho = b^{6n+2}$, $(6n+2)[9n(n^6+6)(2n-1) + 24n^7] \le 2000n^9$.
+
+For (iii), at $i = 0$ write $\delta(x) := k_0^{F,W}(1,x)$, so $k_0^{F,F}(1,x) - \delta(x) = k_0^{F, F-W}(1,x)$ and $a^2 \le |\delta(x)|^2 + 2\,\mathrm{formMajorant}_0(F, F - W, x)$. For any finite-measure $s_0 \subseteq G_1$, testing $\beta := \mathbf{1}_{s_0}\overline{\delta}$ against the Schur bound for $W$ gives $(\int_{s_0}|\delta|^2)^2 \le \lambda^2 |I|^2 \deg^{-1}\int_{s_0}|\delta|^2$, whence $|\mathrm{formConst}|\int_{G_1}|\delta|^2\,dM \le \deg^{-1}$. Applying (i) at $j = 0$, $L = \rho$, $t = 1$ to $F - W$ with $\varepsilon = b^{-5r^2}$ bounds the cut-error term by $2\Theta_{\mathrm{band}}\rho^{10^9 n^4 + 24k} b^{-5r^2} \le b^{-10}/\deg$.
+\end{proof}
+
+\subsection{Finite Content Shells, Local Parseval Bounds, and the Finite Sieve System}
+
+Let $A$ be a \lean{SemilocalField} with \lean{IntegralPlace} structure $(R, \vol(R) = 1, \md(u) = \mathrm{genIndex}(u)^{-1}, c_A = 1, \psi)$ self-dual on $R$, and let $F = \mathrm{Level}(\iota, T, m + 1)$ satisfy \lean{IsStdLevel F} ($g_F \in R \cap A^\times$, $K = \Ugp(R, 1, J)$, $K(g_F) = \Ugp(R, g_F, J)$, $\zeta_R(m)^n \le 1 + 2^{-n}$, $m < 9n$, $13n \le |\iota|$, $k = |\iota| + 2m + 3$, $s = k - 3n - 3m - 5$). For self-conjugate $\alpha \in R \cap A^\times$, \lean{gauge($\alpha$)} sets $B_j = \{\alpha^j x \in R\}$ and $\Lambda = 2/\md(\alpha) \ge 2$.
+
+\begin{theorem}[Finite Reciprocal-Content Shells and Frequency Estimate; \lean{lintegral\_shells\_le}, \lean{enorm\_floorForm\_le}, \lean{exists\_finite\_sieveSystem}]\label{thm:finite-shells}
+Let $K(g_F) \le Z \le K$, $j \le \varrho$, and $t + 10^8 n^4 \le k$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item In gauge $\Gamma = \mathrm{gauge}(\alpha)$ with $p, q$ heads of length $j$ ($g_F^{-1} \in B_1$ if $j \ne 0$), if $f \le \mathcal{I}_j^+(W_Z, W_Z)$ and $f(x)^2 \le (e^s)^2 \DD_j(x)$ when $e < 1$, then
+  \begin{equation}\label{eq:finite-shells}
+  \kappa_j(p,q)\int_G f\,dM \le \min(1, e)^t\,\mathrm{massRatio}(Z)\,\Lambda^{10^9 n^4}.
+  \end{equation}
+  \item For $t + 10^{10} n^4 \le k$ and $K_0 \ge 10^{10} n^4$, whenever either $\omega(x) = \psi(\xi Z_{j,j}(x))$ or ($j = i + 1$, $\omega = 1$, $\xi = g_F^{-1}(p_i^{-1} - q_i^{-1})$),
+  \begin{align*}
+  |\mathcal{I}_j(p, q; \omega)| &\le \mathrm{massRatio}(Z)\,\sqrt{\mathrm{genIndex}(\xi)}^{\,t}\,\mathrm{denomIndex}_R(\xi)^{-6} \\
+  &\quad \cdot (2/\md(g_F))^{K_0}\,\mathrm{finHeadWeight}_{K_0}(j,p)\,\mathrm{finHeadWeight}_{K_0}(j,q).
+  \end{align*}
+  \item At floor $0$, the normalized finite sieve system on the fixing-set intermediate group $Z$ of $|\Sigma|$ selected places satisfies the bottom bound $|J_0(p,q)| \le (1 + b^{-6}) b^{-6k|\Sigma|}$ (including $\Sigma = \emptyset$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (i), partition $F.\mathrm{positions}$ by the reciprocal-content ideal $I = cR = \{\varepsilon \in A : \varepsilon(1, g_F^{-1}(x - I)) \subseteq R\}$ ($c \in R \cap A^\times$, $[R : I] = \md(c)^{-1}$). On shell $S_I$, define $\sigma > 0$ by $\sigma^{400 n^2} := \md(c)\Lambda^{(10n+1)99n}$ and set $\Gamma' := \mathrm{gauge}(\bar c c)$ ($\Lambda' = 2/\md(c)^2$), so $S_I \subseteq \Gamma'.\mathrm{positionsOfSize}$. To verify $f(x)^2 \le (\min(\sigma, 1, e)^s \Lambda^{9999n})^2 \DD_j(x)$ on $S_I$ when $\min(\sigma, 1) \le e$ and $\sigma < 1$, apply~\eqref{eq:formMajorant-sq} with $\sigma_{\mathrm{maj}} = \sigma^2 < 1$: if every $j \le i < \varrho$ had $\vol(\mathfrak{g}_i(y,x)) > \sigma^2$, choosing floor-value units $d_i \in A^\times \cap R \cap \mathfrak{g}_i(y,x)$ with $\md(d_i) > \sigma^2$ and setting $C := \prod_{j \le i < \varrho} d_i$ gives the enlarged gauge $\Gamma'' := \mathrm{gauge}(\alpha^{10n+1}\bar C C)$ in which $g_F^{-1} B_{10n} \subseteq B_1''$ (for $j \ne 0$) and $d_i^{-1} \in B_1''$. Proposition~\ref{prop:matsize-recon} forces $(\alpha^{10n+1}\bar C C)^{99n} \in cR$, so $\md(C)^{198n} \le \md(c)\Lambda^{(10n+1)99n} = \sigma^{400 n^2}$; yet with $r_{\mathrm{cnt}} = \varrho - j \le n - 1$, $\sigma^{400 n^2} \le \sigma^{396 n r_{\mathrm{cnt}} + 2} \le \md(C)^{198n}\sigma^2 < \md(C)^{198n} \le \sigma^{400 n^2}$, a contradiction. Applying Theorem~\ref{thm:shared-positions}(ii) on $S_I$ with $s \ge 400n^2(200000 n^2) + t$ cancels $(\Lambda')^{50000 n^2} \propto \md(c)^{-100000 n^2}$ against $\md(c)^{200000 n^2}$, leaving $[R : I]^{-100000 n^2} \le [R : I]^{-m}$; summing over ideals $I \trianglelefteq R$ with $\zeta_R(m) \le 2$ gives~\eqref{eq:finite-shells}.
+
+For (ii), local Parseval along $\theta_j$ (\lean{formModulus\_sq\_le\_of\_char}) and along $\NN_i$ via~\eqref{eq:sliced-plancherel} (\lean{formModulus\_sq\_le\_of\_heads}) each yield $F_j(x; \omega)^2 \le (c_A/\md(\eta))^{|\iota|}\DD_j(x)$ (with $\eta = \xi$ in the unequal-head case, and the \lean{valPair} truncation $\eta = \xi + (e_{\mathrm{id}} - x_0 e_{\mathrm{id}})\beta$, $w = \eta^{-1}\beta \in R$ at $\beta = \alpha^{200 n^2}$ in the character case, where $(\eta - \xi)B_{200 n^2} \subseteq R$ preserves $\psi$). Applying (i) with exponent $t + 12$ and $e_{\mathrm{cap}} = \sqrt{\mathrm{genIndex}(\eta)}$ gives $\min(1, \sqrt{\mathrm{genIndex}(\eta)})^{t+12} \le \sqrt{\mathrm{genIndex}(\xi)}^{\,t}\,\md(w)^6\md(\beta^{-1})^6$, where $\md(w) \le \vol(R \cap \xi^{-1}R) = \mathrm{denomIndex}_R(\xi)^{-1}$.
+
+For (iii), at $j = 0$, the congruence subgroup $K(g_F)$ contributes $M(Z)^2 M(K(g_F))$ to $\kappa(Z)$, while off $K(g_F)$ at least one pivot is a nonunit of modulus $\le \min(\vol(R \setminus R^\times), 1/2)$, so (i) proves \lean{floorZeroForm\_le\_main\_term}:
+\[
+\kappa(Z) \le M(Z) M(K(g_F))\Bigl(M(Z) + \vol(R \setminus R^\times)^{t+1} 2^{-n}\Bigr) \qquad (t + 10^{10} n^4 \le k).
+\]
+Factoring $Z$ over the $|\Sigma|$ selected split pairs (each having relative index $(q_0^r - 1)^{-1}$ and nonunit-volume gain giving $b^{-6k}$) and applying \lean{floorZeroForm\_le\_main\_term} at $Z = K$, $t = 0$ with $M(K) \le 1 + 2^{-n}$ yields $|J_0(p,q)| \le b^{-6k|\Sigma|}((1 + 2^{-n}) + 2^{-n}) = (1 + 2^{-\varrho})b^{-6k|\Sigma|} \le (1 + b^{-6})b^{-6k|\Sigma|}$.
+\end{proof}
+
+\section{Siegel Comparison, One-Sided Poisson, and the Sharp Second Moment}\label{sec:second-moment}
+
+We combine the local real and finite sieve systems with the quadric Siegel comparison and one-sided Poisson summation to establish the sharp fixing-set energy bound, the complementary energy bound, the Bessel trace bound, and the global positive-type second moment.
+
+\subsection{Quadric Siegel Comparison, Packet Grouping, and One-Sided Poisson}
+
+Fix a finite set of places $T$ and a common top entry $t$ with $|\Phi_v(t)|^2 > N^2$ for all $v$, so the definite tail vector satisfies $N x^* x = t\bar t - N^2 > 0$. Comparing the finitely many weighted orbit points against a compactly supported locally constant congruence-invariant majorant at finite places, applying \lean{classSum\_norm\_eq} at $(t\bar t - N^2)/N$, and bounding the off-$T$ Hermitian Gauss-sum density via $\zeta_{\widehat{\OO}_E}(3\varrho + 4) \le 1 + 2^{-\varrho}$ (\lean{mass\_near\_quadric\_off\_places\_le}) proves that for sufficiently small clopen $L \ni 0$ (\lean{siegel\_sum\_le\_lintegral\_quadric}), the weighted rational count times $\vol L$ is at most $(1 + b^{-6})|\mathrm{Classes}|\,\mathrm{siegelConst}\prod_v (|\Phi_v(t)|^2 - N^2)^{k-1}$ times the finite quadric integral over $t + L$, where $\mathrm{siegelConst} = (\pi^k/((k-1)!N^k))^f |D_E|^{1/4}\vol(\widehat{\OO}_E)^k$.
+
+In \lean{sum\_blocks\_le\_topKernel}, group the big-cell packets $\gamma = u w_p \sigma u'^{-1}$ by top entry $t$, output class, and rational tail vector. Disintegrating the last floor measure along $l \mapsto l^{-1} z$, disjoint translates of $K_H = H \cap K(g)$ indexed by congruence cosets yield the fiber bound $(1 + b^{-6})\mathrm{packetConst}\,\RePart\sum_{p,q} R_{pq}\,\mathrm{topKernel}(p,q)/(\vol L\,\mathrm{massRatio})$.
+
+Applying one-sided Poisson summation inductively down the floors $i = \varrho, \dots, 0$ (\lean{one\_sided\_poisson}) with floor Jacobian $c_i = \vol(\widehat{\OO}_E)\prod_v \mathrm{frameScaleSq}(v,i)^{-2}$ pairs the archimedean band-limit kernels of Theorem~\ref{thm:real-shells} with the finite sieve system of Theorem~\ref{thm:finite-shells}. By the admissible product band bound (Hypothesis~\ref{hyp:admissible}(iii)), the cumulative nonzero-frequency loss is at most $b^{-6kf - 10}/\mathrm{besselDegree}$, yielding the sieve bound
+\[
+\left(\prod_v \frac{1 + b^{-10}}{\deg B_v}\right)(1 + b^{-6})\,y + \frac{b^{-6kf - 10}}{\mathrm{besselDegree}} \qquad (y := b^{-6k|\Sigma|}).
+\]
+Cancelling the scaling, open-cell, and measure factors against the admissible $\mathrm{packetConst}$ bound produces the equal-link bound relative to $\nu^2 \DD$:
+\[
+(1 + b^{-6})(1 + b^{-9})\Bigl[(1 + b^{-10})^f (1 + b^{-6})\,y + b^{-6kf - 10}\Bigr] \le (1 + b^{-5})^5 y \le (1 + b^{-4})y.
+\]
+
+\subsection{Fixing-Set, Complementary, Row-Norm, Trace, and Positive-Type Bounds}
+
+For a subset $\Sigma$ of the $f$ chosen places above $q_0$, let $\mathrm{fixingSet}(\Sigma) \subseteq \GG$ consist of reductions fixing a specified nonzero frame vector at every $w \in \Sigma$ (on $s_w$ or $s_w^{-t}$) and, when $\Sigma$ is proper, having every leading frame Gram minor nonzero at some witness $w \notin \Sigma$.
+
+\begin{theorem}[Sharp Second Moment and Auxiliary Bounds]\label{thm:second-moment}
+With $y = b^{-6k|\Sigma|}$ and $M_0 = \mathrm{besselDegree}\cdot\mathrm{mass}(E,r)$:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{Fixing-set energy} (\lean{energy\_fixingSet\_le}):
+  \[
+  \mathrm{energy}\bigl(A_{\mathrm{all}},\, \mathrm{fixingSet}(\Sigma)\bigr) \le (1 - b^{-4})(1 + 9b^{-4})\,y\,\DD.
+  \]
+  \item \emph{Complementary energy} (\lean{energy\_compl\_besselS\_le}): for each factor $i \in \{0,1\}$, restricting to $\gamma \notin S(E)$ on residues whose factor $i$ lies in the reduced Bessel subgroup gives $\mathrm{energy}(A_{G(E)\setminus S(E)}, \Omega_i) \le b^{-12}\DD_1$.
+  \item \emph{Complementary row-norm and Bessel trace bounds} (\lean{sum\_norm\_amplitudeSum\_le}, \lean{re\_trace\_besselS\_le}): for any orthogonal central projection $x$ in factor $i$ with bad share $x(1) \le b^{-8}/2$, the complementary row-norm sum is at most $b^{-4} d_C$ (also for $x = 1$), and the Bessel trace satisfies $|\RePart\tr(x A_{S(E)})/\nu| \le b^{-4} d_C$.
+  \item \emph{Global positive-type second moment} (\lean{sum\_le\_of\_positive\_type}):
+  \begin{equation}\label{eq:global-second-moment}
+  \sum_{s \in \GG} \Theta(s) \le (1 + 9b^{-4})\frac{d_C^2}{M_0}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (i), apply~\eqref{eq:energy-of-link} with $C = y\DD$ (which absorbs $\tau^{20}\DD_1$ via $\tau^{44}\DD_1 \le \DD$) and link bound $w = (1 + b^{-4})y\DD$ (taking all links when $\Sigma$ is proper, where the witness leading-minor condition excludes lower cells, and no links when $\Sigma$ is full, where $X = q_0^f$ gives $\tau^{12}X^{-k} \le y$). Since $0 < b^{-4} \le 10^{-12}$,
+\[
+\bigl((1 + b^{-4})^3 + b^{-12}\bigr)y\DD \le (1 - b^{-4})(1 + 9b^{-4})y\DD.
+\]
+
+For (ii), select all $f$ chosen places in factor $i$ and their conjugates, so $X = q_i^{2f}$. Any level-$0$ term on this support has matching multiplier $\zeta$ with $\zeta\bar\zeta = 1$ and $\zeta \equiv 1$ at all $2f$ places; rank-one congruence uniqueness forces $\zeta = 1$, and induction on flag coordinates puts $\gamma \in S(E)$, excluded here. Applying~\eqref{eq:energy-of-link} with $w = 0$ and $C = \DD_1$ (valid since $\tau^{12}X^{-k}\DD \le \tau^{18}\mathrm{codimFactor}\,\DD \le \DD_1$) gives $b^{-12}\DD_1$.
+
+For (iii), for $Y(s) = \nu^{-2}\|x * A_{G(E)\setminus S(E)}(\cdot, s, \cdot)\|_{\HS}^2$, Bessel lifting permutes column classes and acts unitarily on Bessel coordinates, so $Y(s) = Y(1)$ on the reduced Bessel subgroup $\overline{S(E)}$. Since convolution by the projection $x$ contracts $\ell^2$, $|\overline{S(E)}|Y(1) \le b^{-12}\DD_1 = b^{-12}|\overline{S(E)}|d_C$, and Cauchy--Schwarz over the $d_C$ rows yields $\sqrt{d_C Y(1)} \le b^{-6} d_C \le b^{-4} d_C$. For the Bessel trace, reducing supported residues to the identity block gives trace $\nu d_C$ times the phase average; replacing the squared phase sum over disjoint congruence cosets by the floor-zero integral $\kappa(K) \le 2 M(K_g)M(K)^2$ (from Theorem~\ref{thm:finite-shells}(iii) at $t = 0$) and applying Cauchy--Schwarz with $\sum_t |x(t)|^2 = x(1) \le b^{-8}/2$ gives $d_C\sqrt{2 x(1)} \le b^{-4} d_C$.
+
+For (iv), write $M := \sum_{s \in \GG} \Theta(s)$ and note $\DD = d_C^2 / M_0$. We induct downward on $|\Sigma|$ to prove that any positive-type function $\Theta$ dominated by the energies satisfies $M \le (1 + 9b^{-4})y\DD$. When $\Sigma$ is full, the leading-minor condition is automatic and (i) applies directly. For proper $\Sigma$, pick an unused $w \notin \Sigma$ and suppose $M > (1 + 9b^{-4})y\DD$. Multiplying $\Theta$ by the stabilizer indicator of any nonzero vector at $w$ remains positive type (by tensoring its Gram vectors $u_s$ with orbit basis vectors), so the induction hypothesis bounds every nonzero vector-stabilizer mass at $w$ by $M b^{-6k}$. For any $\ell \times \ell$ leading block $B_s = A_1^t s_w A_0$ ($\ell \le \varrho + 1$), additive orthogonality gives $\mathbb{E}_v \sum_y \psi(y^t B_s v) = |\ker B_s| \ge q \mathbf{1}_{\det B_s = 0}$. The $y = 0$ and $v = 0$ terms contribute at most $2M$; for nonzero $y, v$, Cauchy--Schwarz on the orbit sums of the additive-Fourier and delta basis vectors tensored with $u_s$ bounds each phase sum by $q^{r/2} M b^{-6k}$ (\lean{card\_mul\_sum\_det\_le}), yielding
+\[
+q \sum_{s : \det B_s = 0} \Theta(s) \le \bigl(2 + q^{\ell + r/2} b^{-6k}\bigr) M \le 3M,
+\]
+since $q \le b^{11}$, $\ell \le \varrho + 1$, and $1000(2\varrho + 2) \le k$. Summing over the $\varrho + 1$ leading minors loses at most $3(\varrho + 1)b^{-10} M \le b^{-4} M$, so $\mathrm{fixingSet}(\Sigma)$ retains at least $(1 - b^{-4})M > (1 - b^{-4})(1 + 9b^{-4})y\DD$, contradicting (i). Setting $\Sigma = \emptyset$ ($y = 1$) gives~\eqref{eq:global-second-moment}.
+\end{proof}
+
+\section{Green-Label Bad Share, Variance-to-Spread, and Final Covering Theorem}\label{sec:covering}
+
+We assemble the regular-representation bad-share bound, the variance-to-spread inequality with ramification loss, Wolsey's submodular covering lemma, and the final proof of Theorem~B.
+
+\subsection{Regular-Representation Bad Share}
+
+\begin{proposition}[Green-Label Bad Share; \lean{bad\_share\_le}]\label{prop:bad-share}
+For each factor $i \in \{0,1\}$ with $q = q_i \in [b^{10}, b^{11}]$, $r = D.r$, $f = D.f$, and forbidden exponent $M_\omega = (N_0 d)^{s + 6}$, let $R_i$ be the central orthogonal projection onto the sum of good $f$-tuples of squarefree monic degree-$r$ Green labels over $\F_q$ (every coordinate has no root $x \in \F_q$ with $x^{M_\omega} = 1$, and at least one coordinate is irreducible with a root of exact order $q^r - 1$). Then the bad share $1 - \mathrm{weight}(R_i)$ is at most $b^{-8}/2$.
+\end{proposition}
+
+\begin{proof}
+For a squarefree monic degree-$r$ polynomial $c = \prod_j c_j \in \F_q[T]$ with $c(0) \ne 0$ and irreducible factors of degrees $d_j$, Green's degree formula gives $\Xi_c(1) = \prod_{a=1}^r (q^a - 1) / \prod_j (q^{d_j} - 1)$. Dividing $\Xi_c(1)^2$ by $|\GL_r(\F_q)| = q^{r(r-1)/2}\prod_{a=1}^r (q^a - 1)$ and using $\prod_j (q^{d_j} - 1) \le q^r$ gives Plancherel weight at least $m := (1 - r/q)q^{-r} \le q^{-r}$. Among the $q^r$ monic degree-$r$ polynomials, $0$ and the at most $M_\omega$ forbidden roots exclude at most $(1 + M_\omega)q^{r-1}$ polynomials; non-squarefree polynomials $A^2 B$ ($\deg A \ge 1$, counted by $\deg B \in \{0, \dots, r-1\}$) exclude at most $r q^{r-1}$. Hence the permitted count times $m$ is at least $1 - \varepsilon$, where $\varepsilon := (1 + M_\omega + 2r)/q$.
+
+In $\F_{q^r}^\times$, there are $\varphi(q^r - 1)$ elements of exact order $q^r - 1$, each of degree $r$, yielding $\varphi(q^r - 1)/r$ primitive labels. Using $n \le \varphi(n)(2\log n + 1)$ and $q^r \le 2(q^r - 1)$, the primitive proportion is at least $p := [2r(2r\log q + 1)]^{-1}$, so the nonprimitive weight is at most $1 - p$. Taking $f$-fold products and subtracting tuples with no primitive coordinate gives good weight at least $(1 - \varepsilon)^f - (1 - p)^f \ge 1 - f\varepsilon - e^{-fp}$. Under the datum scale bounds ($M_\omega, r, f \le b^{1/9}$, $q \ge b^{10}$, $x^{11} \le f$, $r \le 3x^5$, $\log q \le 11\log b$), we have $fp \ge 9\log b$ and $f\varepsilon + b^{-9} \le 4b^{-10 + 2/9} + b^{-9} \le b^{-8}/2$.
+\end{proof}
+
+\subsection{Variance-to-Spread and Ramification Loss}
+
+\begin{definition}[Spread Family of Linear Maps; \lean{IsSpread}]\label{def:spread}
+A family $\{B_s : V \to W\}_{s \in \Theta}$ of linear maps between finite-dimensional complex vector spaces is \emph{$\eta$-spread} ($\eta > 0$) if for every subspace $F \subseteq W$, with $\varphi := \dim_\C(F)/\dim_\C(W)$ ($\varphi = 0$ if $W = 0$), there exists $s \in \Theta$ such that
+\[
+\dim_\C\bigl(B_s^{-1}(F)\bigr) \le \left(\frac{1 + \varphi}{2} + \eta\right)\dim_\C(V).
+\]
+\end{definition}
+
+\begin{proposition}[Ramified Columns Fill Rows; \lean{Data.ramifiedColumns\_fill\_rows}]\label{prop:spread}
+The family $\{B_s = |\GG|\, e_0 \circ \rho(s) \circ \PP \circ (c \cdot E_{\mathrm{ram}}) : C \to \mathrm{rows}\}_{s \in \GG}$ is $b^{-2}$-spread.
+\end{proposition}
+
+\begin{proof}
+Let $R := R_0 R_1 = \rho(e_0)$, fix a subspace $F \subseteq \im R = \mathrm{rows}$ with orthogonal projection $\Pi_F$, and set $U_s := (R P_s)^{-1}(F)$ where $P = (c_K \nu)^{-1/2} Q$ and $P_s = \rho(s) P$ (Proposition~\ref{prop:unfolding}). By Proposition~\ref{prop:unfolding}(iii) and Theorem~\ref{thm:second-moment}(iii) at $x = 1$, $\varepsilon := \sum_j \|(P^* P - I) e_j\| \le b^{-4} d_C$. For any orthonormal basis of $U_s$, $\tr((I - P^* P)|_{U_s}) = \sum_j \langle \Pi_{U_s} e_j, (I - P^* P) e_j\rangle \le \varepsilon$. Splitting $P_s v = \Pi_F P_s v + (I - R) P_s v$ orthogonally on $U_s$ and extending the orthonormal basis of $U_s$ to all of $C$ gives
+\[
+\dim_\C U_s \le b^{-4} d_C + \|(I - R) P_s\|_{\HS}^2 + \|\Pi_F P_s\|_{\HS}^2.
+\]
+Since $I - R \le (I - R_0) + (I - R_1)$ and both projections are central, Proposition~\ref{prop:bad-share} and Theorem~\ref{thm:second-moment}(iii) (contributing at most $b^{-4} d_C$ from the Bessel trace and $b^{-4} d_C$ from the complementary row norms in each factor) yield $\|(I - R) P_s\|_{\HS}^2 \le 4 b^{-4} d_C$ for every $s \in \GG$.
+
+Averaging the last term over $s \in \GG$: by Hilbert--Schmidt Cauchy--Schwarz applied to $\Pi_F$ and $\sum_s P_s P_s^*$ (whose squared HS norm is $|\GG|\sum_s \Theta(s)$), Proposition~\ref{prop:row-dim} ($d_R \le |\GG| M_0$), and Theorem~\ref{thm:second-moment}(iv),
+\[
+\frac{1}{|\GG|}\sum_{s \in \GG} \|\Pi_F P_s\|_{\HS}^2
+\le \sqrt{\dim_\C F}\,\sqrt{\frac{1}{|\GG|}\sum_{s \in \GG} \Theta(s)}
+\le d_C\sqrt{\varphi(1 + 9b^{-4})}
+\le \frac{d_C}{2}\bigl(1 + \varphi + 9b^{-4}\bigr).
+\]
+Hence some $s \in \GG$ satisfies $\dim_\C U_s \le d_C\bigl(\frac{1 + \varphi}{2} + \frac{19}{2} b^{-4}\bigr)$. Pulling back along $E_{\mathrm{ram}} = \prod_{w \mid \pi} (1 - z_w)$ adds at most $f d_C / (N - 1)$ by rank-nullity and the per-factor kernel bound $d_C / (N - 1)$ (\lean{ChainValuation.lean}). Since $b^9 \le N - 1$, $f \le b$, and $b \ge 1000$, we have $\frac{19}{2}b^{-4} + \frac{f}{N - 1} \le b^{-2}$. Nonzero scalar factors $|\GG|$ and $c$ preserve preimages of subspaces.
+\end{proof}
+
+\subsection{Wolsey Covering Lemma and Proof of Theorem~B}
+
+\begin{lemma}[Few Translates Nearly Span; \lean{exists\_few\_translates}]\label{lem:wolsey}
+Let $V \ne 0$ and $W$ be finite-dimensional complex vector spaces, $\eta > 0$, and $\{B_s : V \to W\}_{s \in \Theta}$ an $\eta$-spread family. Then there exists a finite subset $T \subseteq \Theta$ such that
+\[
+|T|\,\dim_\C(V) \le 5\,\dim_\C(W)\,\log(1 + \eta^{-1})
+\qquad\text{and}\qquad
+\dim_\C\!\left(\sum_{s \in T} \im B_s\right) \ge (1 - 4\eta)\,\dim_\C(W).
+\]
+\end{lemma}
+
+\begin{proof}
+Write $d_V := \dim_\C(V) > 0$, $d_W := \dim_\C(W)$ (if $d_W = 0$, take $T = \emptyset$). For finite $T \subseteq \Theta$, set $F(T) := \sum_{s \in T} \im B_s$ and $\psi(F) := 5 d_W \log\bigl(1 + \frac{d_W - \dim_\C F}{d_W \eta}\bigr) \ge 0$. Choose a finite $T \subseteq \Theta$ maximizing $\dim_\C F(T)$ subject to the invariant
+\[
+|T|\,d_V + \psi(F(T)) \le 5 d_W \log(1 + \eta^{-1})
+\]
+(which holds with equality for $T = \emptyset$). Since $\psi(F(T)) \ge 0$, $|T|\,d_V \le 5 d_W \log(1 + \eta^{-1})$. Suppose for contradiction that $\varphi := \dim_\C F(T)/d_W < 1 - 4\eta$, so $1 - \varphi > 4\eta$. By $\eta$-spreadness and rank-nullity, there exists $s \in \Theta$ with dimension gain $\Delta := \dim_\C(F(T) + \im B_s) - \dim_\C F(T) \ge (\frac{1 - \varphi}{2} - \eta)d_V > \frac{1 - \varphi}{4} d_V > 0$. Setting $u := (1 - \varphi)/\eta > 4$ and using $\log(1 - x) \le -x$,
+\[
+\psi\bigl(F(T \cup \{s\})\bigr) - \psi\bigl(F(T)\bigr)
+= 5 d_W \log\!\left(1 - \frac{\Delta/(d_W \eta)}{1 + u}\right)
+\le -\frac{5\Delta}{\eta + 1 - \varphi}
+< -\frac{5 \cdot \frac{1 - \varphi}{4} d_V}{\frac{5}{4}(1 - \varphi)} = -d_V,
+\]
+preserving the invariant while strictly increasing $\dim_\C F(T)$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:B-main}]
+By \lean{columnCoords.nontrivial}, $d_C = |\mathrm{Classes}|\,|\mathrm{BesselCoord}| > 0$. If $d_R = 0$, applying Proposition~\ref{prop:spread} to $F = \mathrm{rows} = \{0\}$ ($\varphi = 0$) gives $d_C = \dim_\C(B_s^{-1}\{0\}) \le (\frac{1}{2} + b^{-2})d_C < d_C$, contradicting $d_C > 0$; thus $d_R > 0$ (\lean{Data.finrank\_rows\_ne\_zero}). Applying Lemma~\ref{lem:wolsey} with $V = C$, $W = \mathrm{rows}$, and $\eta = b^{-2}$ yields a finite subset $T \subseteq \GG$ with $|T|\,d_C \le 5 d_R \log(1 + b^2)$ and $\dim_\C(\sum_{s \in T} \im B_s) \ge (1 - 4/b^2)d_R$. Since $\im(E_{\mathrm{ram}}) \subseteq \mathrm{ramifiedColumns}$ implies $\im B_s \subseteq \im P_s$ for every $s \in \GG$, this yields~\eqref{eq:thmB-statement} and completes the proof of Theorem~B.
+\end{proof}
+
+\begin{thebibliography}{9}
+
+\bibitem{Brox2026}
+J.~Brox, \emph{Good-form multiplicities from two split cuspidal types}, \texttt{JoseBrox/GRH\_distillation}, \texttt{notes/lsernau-good-form-multiplicities.md}, commit \texttt{cb86f1ca250903bd5930a3d2116c74344691e883} (2026).
+
+\bibitem{ClozelDelorme1990}
+L.~Clozel and P.~Delorme, \emph{Le th\'eor\`eme de Paley--Wiener invariant pour les groupes de Lie r\'eductifs~II}, Ann. Sci. \'Ecole Norm. Sup. (4) \textbf{23} (1990), 193--228.
+
+\bibitem{Green1955}
+J.~A.~Green, \emph{The characters of the finite general linear groups}, Trans. Amer. Math. Soc. \textbf{80} (1955), 402--447.
+
+\bibitem{Gross1999}
+B.~H.~Gross, \emph{Algebraic modular forms}, Israel J. Math. \textbf{113} (1999), 61--93.
+
+\bibitem{HarrisLabesse2004}
+M.~Harris and J.-P.~Labesse, \emph{Conditional base change for unitary groups}, Asian J. Math. \textbf{8} (2004), no.~4, 653--684.
+
+\bibitem{Labesse1999}
+J.-P.~Labesse, \emph{Cohomologie, stabilisation et changement de base}, Ast\'erisque \textbf{257} (1999).
+
+\bibitem{SalamancaRiba1998}
+S.~Salamanca-Riba, \emph{On the unitary dual of real reductive Lie groups and the $A_{\mathfrak{q}}(\lambda)$ modules: the strongly regular case}, Duke Math. J. \textbf{96} (1998), 521--546.
+
+\end{thebibliography}
+
+\end{document}

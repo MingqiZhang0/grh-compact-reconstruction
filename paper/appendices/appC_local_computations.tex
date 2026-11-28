@@ -1,0 +1,42 @@
+\section{Selected Local Computations}\label{app:local}
+
+This appendix records four self-contained elementary lemmas used repeatedly in Chapters~\ref{sec:analytic-reduction}--\ref{sec:short-forms}, verified directly against their Lean proofs.
+
+\begin{lemma}[P\'olya--Vinogradov for Non-Principal Characters; \lean{polya\_vinogradov}]\label{lem:pv-app}
+For any modulus $q \ge 1$, any non-principal Dirichlet character $\chi \pmod q$, and any integer $X \ge 1$,
+\[
+\left|\sum_{v=1}^X \chi(v)\right| \le 2\sqrt{q}\,(1 + \log q).
+\]
+\end{lemma}
+
+\begin{proof}
+Let $\psi \pmod M$ ($M \mid q$, $q = M r$) be the primitive character inducing $\chi$. By M\"obius inversion on $\gcd(v, r)$, $\chi(v) = \sum_{e \mid \gcd(v, r)} \mu(e)\psi(v)$, so
+\[
+\left|\sum_{v=1}^X \chi(v)\right| \le \sum_{e \mid r} \left|\sum_{u=1}^{\lfloor X/e\rfloor} \psi(u)\right|.
+\]
+For the primitive character $\psi \pmod M$, finite Fourier inversion expresses $\psi(u) = \frac{\tau(\psi)}{M}\sum_{k=1}^{M-1}\overline{\psi}(k) e^{-2\pi i k u/M}$ with $|\tau(\psi)| = \sqrt{M}$. Summing the geometric series over $1 \le u \le U$ gives modulus at most $\frac{2}{|e^{-2\pi i k/M} - 1|} = \frac{1}{\sin(\pi k/M)} \le \frac{M^2}{4 k(M - k)} = \frac{M}{4}(\frac{1}{k} + \frac{1}{M - k})$. Summing over $1 \le k \le M - 1$ yields $\le \frac{\sqrt{M}}{2}(1 + \log M) \le \sqrt{M}(1 + \log q)$ (in fact $\le \sqrt{M}(1 + \log M)$). Since $r$ has at most $2\sqrt{r}$ divisors (pairing $e$ with $r/e$), the total bound is at most $2\sqrt{r}\cdot \sqrt{M}(1 + \log q) = 2\sqrt{q}(1 + \log q)$.
+\end{proof}
+
+\begin{lemma}[Factorization of Quadratic Characters Modulo $M^k$ for $4 \mid M$; \lean{AuxiliaryPrimes.lean}]\label{lem:quad-char-factor}
+Let $M \ge 1$ with $4 \mid M$, let $k \ge 2$, and let $\chi \pmod{M^k}$ be a Dirichlet character with $\chi^2 = \mathbf{1}$. Then $\chi$ factors through $(\Z/M^2\Z)^\times$.
+\end{lemma}
+
+\begin{proof}
+Write $M = 4 m$. Any unit $u \in (\Z/M^k\Z)^\times$ with $u \equiv 1 \pmod{M^2}$ has the form $u = 1 + 4 M m t$ for some $t \in \Z$. In the finite ring $R = \Z/M^k\Z$, the element $z := M m t$ is nilpotent ($z^k = 0$), so Hensel's lemma (or the binomial series $\sqrt{1 + 4z} = 1 + 2c$ with $c^2 + c = z$) yields $c \in R$ with $(1 + 2c)^2 = 1 + 4z = u$. Hence $\chi(u) = \chi(1 + 2c)^2 = \chi^2(1 + 2c) = 1$.
+\end{proof}
+
+\begin{lemma}[Rational Multiplier With Prescribed Valuations; \lean{exists\_rat\_log\_eq\_and\_padic\_norm\_eq}]\label{lem:rat-mult}
+For any finite set $T$ of primes and any $g : \N \to \Z$ vanishing outside $T$, $q := \prod_{\ell \in T} \ell^{g(\ell)} \in \Q_{>0}$ satisfies $\log q = \sum_{\ell \in T} g(\ell)\log \ell$ and $|q|_\ell = |\ell|_\ell^{g(\ell)} = \ell^{-g(\ell)}$ for every prime $\ell$.
+\end{lemma}
+
+\begin{proof}
+Immediate from unique prime factorization in $\Q_{>0}$ and $|\ell'|_\ell = 1$ for distinct primes $\ell' \neq \ell$.
+\end{proof}
+
+\begin{lemma}[Stirling Upper Bound; \lean{ShortAndEnough.lean}]\label{lem:stirling-app}
+For every integer $a \ge 1$, $\log(a!) \le a\log a - a + 1 + \frac{1}{2}\log a$.
+\end{lemma}
+
+\begin{proof}
+Since the Stirling sequence $s_a = \frac{a!}{\sqrt{2a}(a/e)^a}$ is decreasing for $a \ge 1$ with $s_1 = e/\sqrt{2} < e$, we have $a! \le e \sqrt{a} (a/e)^a$, and taking logarithms gives $\log(a!) \le a\log a - a + 1 + \frac{1}{2}\log a$.
+\end{proof}

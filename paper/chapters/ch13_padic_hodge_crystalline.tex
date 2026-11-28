@@ -1,0 +1,70 @@
+\section{$p$-adic Hodge Theory and Breuil--Kisin Crystalline Bounds}\label{sec:crystalline}
+
+To discharge the local terms in the Selmer bound of Chapter~\ref{sec:selmer-ribet} at places $v \mid \ell$, \texttt{grh-compact} bounds the relative length of crystalline cocycles $Z_f(L)$ modulo those that cup to zero with congruent dual lattices (\lean{cupOrthogonal}). Because the Hodge--Tate weights $w_j(\sigma) \asymp b$ vastly exceed $\ell$, Fontaine--Laffaille theory never applies. Instead, \lean{src/Lib/PadicHodge/WachKisin/}, \lean{src/New/Lift/}, and \lean{src/New/Selmer/\{ThickSpacing,CrystallineBound,OnePlaceDefect\}.lean} develop rank-free integral cup-product bounds via Breuil--Kisin modules over Kummer and tame charts. Full declaration-level proofs are recorded in \texttt{research/gap09/} and audited in \texttt{verification/GAP09\_MATHEMATICAL\_AUDIT.md}.
+
+\subsection{Kummer Charts, Exponent Lattices, and Deepening Costs}
+
+For an open subgroup $j(\Gamma) \le G_p = \Gal(\Qbar_p/\Q_p)$ with fixed field $K$ of ramification index $e$ and residue degree $f$ ($ef = [G_p : j(\Gamma)]$), \lean{exists\_kummer\_chart} constructs a \emph{Kummer chart} $k$: a $\Lambda = W(\F_{p^f})$-algebra embedding $S \cong \Lambda[[X]] \hookrightarrow A_{\mathrm{inf}}$ sending $X \mapsto z = [\varpi^\flat]$ with Eisenstein generator $E = z^e u(z) + p \sim \xi$ (and $E = z + p$, $e = 1$, $d = 0$ when $I_p \le j(\Gamma)$), together with a subgroup $\Gamma' \le \Gamma$ of index prime to $p$ fixing $\Lambda$ and $\theta(z)$ and containing elements $g$ with $g(z) = [\varepsilon]^l z$ for all $l \ge 0$. Set $E_a = \varphi^a(E)$ and $d = \lean{differentExp} = 0$ if $e = 1$, else $v_p(e) + 1$; Weierstrass division yields $P \in \Lambda[X]$ with $E \mid P(z)$ and $\theta(P'(z)) \mid p^d$ (\lean{exists\_derivative\_dvd\_p\_pow}).
+
+Given a coefficient ring $O$ with $\zeta^{p^f - 1} = 1$, the idempotents $\pi_i = (p^f - 1)^{-1}\sum_{n < p^f - 1} (\omega(i)^{-1}\zeta)^n$ decompose $W(C^\flat) \otimes_{\Z_p} L$ by \emph{letters} $i \in \F_{p^f}^\times$, permuted by $\sigma(i) = i^p$. By Kisin's Breuil--Kisin frame theorem (\lean{frame\_theorem}, valid for all primes including $p = 2$, all finite $K/\Q_p$, and all weights), the localized Kisin module $\mathcal{N} = L.\lean{kisinLoc}$ satisfies $A_{\mathrm{inf}}\cdot\mathcal{N} = \lean{kisinLocAinf}$ and admits an $S$-linear coordinate retraction $\lean{coordRetract} : \lean{kisinLocAinf} \to \mathcal{N}$. For an exponent profile $c : \N \times \Z \to \Z$,
+\[
+L.\lean{withExponents}(i, c) := \{x \in \lean{kisinLocAinf} \cap \lean{letterPart}(i) : \forall a, \forall u \in U(\sigma^{-a}i), \forall \mu \in \lean{formsOfType}(\sigma^{-a}i, u),\; \mu(\varphi^{-a}x) \in t^{c(a,u)} B_{\mathrm{dR}}^+\}.
+\]
+Exponents are preserved by $\lean{coordRetract}$, shifted by $\varphi^l$, characterized at $\lean{stdExponent}(l)$ by $\varphi^l(M) \cap \lean{letterPart}(i)$, and additive under equivariant $O$-bilinear pairings (\lean{wittPairing\_mem\_withExponents}).
+
+\begin{proposition}[Deepening Step Cost; \lean{exists\_depth\_step}, \lean{exists\_reaches\_depth\_succ}]
+Define $\mathrm{cost}(a, n) := v_p(n) + d + 3a$ (with $v_p(0) = 0$). For every $a \ge 0$ and $n \in \Z$, there exist $t_1, \dots, t_m \in \Gamma'$ and $\upsilon \in A_{\mathrm{inf}}$ such that the operator $x \mapsto p^{\mathrm{cost}(a, n)} x + \sum_l \lean{coordRetract}(\upsilon(z\tau)^{-1}(t_l x - x))$ raises the $t$-adic depth of $\mu(\varphi^{-a} x) \bmod K'$ from $n$ to $n + 1$.
+\end{proposition}
+\begin{proof}
+For $n \neq 0$, take $t \in \Gamma'$ with $t(z) = [\varepsilon]^{p^a} z$. Then $t(E_a) = \omega E_a$ with $z\tau X = \omega^n - 1$, and binomial expansion of $P(t(z)) - P(z)$ combined with lifting-the-exponent yields $\upsilon \in A_{\mathrm{inf}}$ with $E_a \mid \upsilon X - p^{\mathrm{cost}(a,n)}$. For $n = 0$, averaging over $t_l(z) = [\varepsilon]^l z$ ($0 \le l < p^{d+3a}$) annihilates all $p^a \nmid m$ Weierstrass terms modulo $E_a$, so Ax--Sen--Tate yields a constant in $K'$ modulo $t$. Iterating over a finite set $I$ of pairs $(a, n)$ yields \lean{exists\_reaches\_deep} at total cost $\sum_I \mathrm{cost}(a, n)$.
+\end{proof}
+
+\subsection{Cokernel Killers, Integral Cup-Product Safety, and the Frobenius Walk}
+
+For a pairing side $S$ with extension $0 \to Y \to \widetilde{Y} \to C \to 0$ determined by $\alpha : C \to Z_f(Y)$, the \emph{lift ideal} $J_l(r, i) = S.\lean{liftIdeal}(r, l, i) \triangleleft A_{\mathrm{inf}}$ consists of multipliers lifting $\pi_i(A_{\mathrm{inf}} \otimes C)$ modulo $r$ into $\widetilde{Y}.\lean{withExponents}(i, \lean{stdExponent}(l))$, and \lean{KillsCokernel} $(i, \kappa, s)$ means $p^\kappa E^s \in J_0(0, i)$. By derivation steps along $g \in \Gamma'$ (\lean{mem\_liftIdeal\_of\_derivation}) and Nakayama's lemma, if all jumps are $\le n$, there exists $a$ with $z^a \in J_0(p^\kappa, i)$ and $(p - 1)a \le e(n + \kappa)$ (\lean{exists\_z\_pow\_mem\_liftIdeal}); in an unramified chart with $p \ge 5$ and all jumps $\le (p - 3)(s + t)$, expanding $p^s(z + p)^t$ proves \lean{KillsCokernel} $(i, s, t)$ (\lean{killsCokernel\_of\_isUnramified}).
+
+Given two sides $S, S'$ and a pairing $P : Y \times Y' \to \Z/p^m(1)$ with third side $(Y \otimes Y')^\vee(1)$ (having Tate-dual jump sets $\{0\} \cup \{-u - u' - 1\}$), a pair $(w, y)$ is \emph{safe at $e_3$} (\lean{IsSafe}) if $p^{e_3} P.\lean{wittPairing}(\lean{wittFst}(w), \lean{wittFst}(y)) \in W(\mathfrak{m}^\flat)(1 \otimes 1) = \lean{smallPart}(m)$.
+
+\begin{theorem}[Safety and the Frobenius Walk; \lean{ScaledCupBounds.of\_isSafe}, \lean{scaledCupBounds\_of\_points\_at\_cuts}]
+Let $e_1 + e_2 + e_3 \le e$, and let $x, w$ lie over $p^{e_1} c$ and $x'$ over $p^{e_2} c'$. If $(gx - x, g(hx' - x'))$, $(w - x, gx' - x')$, $(gw - w, g(\varphi x' - x'))$, and $(\varphi x - w, g\varphi x' - \varphi x')$ are safe at $e_3$ for all $g, h \in \Gamma'$, then the cup product of $\alpha(c)$ and $p^e \alpha'(c')$ is a continuous coboundary on $\Gamma$. In particular, if at every cut letter $i$ of a cut predicate $\mathrm{cut}$ the three sides admit deep points (\lean{HasDeepPoint}) of costs $e, e', \kappa$ with leading predicate $Q$, then \lean{ScaledCupBounds} $(e + e' + \kappa, c, c')$ holds.
+\end{theorem}
+\begin{proof}
+By the Artin--Schreier--Witt resolution over $W(C^\flat)$ (\lean{TateTwist.smallPart\_spec}; Herr 1998), pick $y$ with $\varphi(y) - y = B(w, \lean{wittFst}(\varphi x' - x'))$. The three Frobenius-difference safety hypotheses imply $(\varphi - 1)D_g \in \lean{smallPart}(m)$ for $D_g = B(gx, g\lean{wittFst}(x')) - g(B(x, \lean{wittFst}(x')) - y) - B(x, \lean{wittFst}(gx' - x')) - y$, producing a unique continuous cochain $\kappa : \Gamma' \to \Z/p^m(1)$ with $D_g \equiv 1 \otimes \kappa(g) \pmod{\lean{smallPart}(m)}$. Expanding $gD_h - D_{gh} + D_g$ via the first safety hypothesis gives the exact coboundary identity on $\Gamma'$, and since $p \nmid [\Gamma : \Gamma']$, restriction--transfer kills the class in $H^2_{\mathrm{cont}}(\Gamma, \mu_{p^m})$.
+
+For the Frobenius walk, let $l(i) = \min\{a > 0 : \mathrm{cut}(\sigma^{-a}i)\}$ and $d_R(i) = 0$ if $(R \wedge \mathrm{cut})(i)$, else $l(i)$. Then $d_\bot(i) = d_\top(\sigma^{-1}i) + 1$, so the assembled vectors $u(y, R) = \sum_i \varphi^{d_R(i)} y_{\sigma^{-d_R(i)} i}$ satisfy $\varphi \cdot u(y, \top) = u(y, \bot)$. Setting $x = u(x_\bullet, \top)$, $w = u(x_\bullet, Q)$, $x' = u(x'_\bullet, \top)$, orthogonality of distinct letters (\lean{isSafe\_sum}) and exponent additivity into $O(1)$ (\lean{isSafe\_of\_exponents}) verify all four safety conditions at exponent $\kappa$.
+\end{proof}
+
+\subsection{Tame Types, Sparse Thick Letters, Two-Size Weights, and Few Low Jumps}
+
+Applying the Frobenius walk and the unramified long-gap point construction (\lean{pointsOver\_nonempty\_of\_long\_gap}) yields the four rank-free Breuil--Kisin theorems:
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Tame types (\lean{tame\_types\_exponent}):} Under \lean{IsTameType} $p\, r\, N$, build a tame chart (\lean{exists\_tameChart}) with $e = \mathrm{lcm}_{1 \le j \le r}(p^j - 1) \le p^{r^2}$ and tame inertia generator $s$. For $Q(X) = q(X)(X - 1)$ killing $\beta_{s,0}$ on $\widetilde{Y}$, descending induction on $z^\nu \in J_0(p^{\kappa+1}, i)$ ($\nu < e$) drops $\nu \to \nu - 1$ at cost $0$ whenever $Q(\zeta_e^\nu) \not\equiv 0 \pmod p$ (dividing by the unit $Q(\zeta_e^\nu) \in \Lambda^\times$) and at cost $v_p(\nu) < r^2$ at the at most $\deg q + 1$ exceptional roots (\lean{killsCokernel\_of\_isKilledBy}). Together with the tensor-dual annihilating polynomial of degree $\le N^2$ (\lean{exists\_isKilledBy\_tateDual\_tensor}), this yields $p^{3r^2(N+1)^2 + 150(\eta + W + 1)} Z_f(L) \subseteq \lean{cupOrthogonal}$ whenever $b + 6(W+\eta) + r^2(N+1)^2 + 2 < p$.
+\item \emph{Sparse thick letters (\lean{scaledCupBounds\_sparse\_thick}):} Under the no-three-thick-letters condition $T(i) \wedge T(\sigma^s i) \implies \neg T(\sigma^{s+t} i)$ ($1 \le s, t \le J$), setting $\mathrm{cut}(i) \iff \forall t \in [1, J], \neg T(\sigma^t i)$ forces a cut within $2J + 1$ steps and satisfies \lean{scaledCupBounds\_of\_cut\_windows}, giving exponent $10^4 X(J + 1)$.
+\item \emph{Two-size weights (\lean{scaledCupBounds\_two\_sizes}):} For an unramified chart with $p \ge 7$, $5W \le G \le b$, $b < Kp^2$, $2G < Kp$, $W \le K$, setting $s(i) = \lfloor b/p \rfloor - 7K$ when $T(\sigma i)$ (else $0$) and $\mathrm{cut}(i) \iff s(i) < \beta(i)$ forces cut gaps $\le 2$ and gives exponent $10^4 K(\lfloor \log_p(2b) \rfloor + 1)$.
+\item \emph{Few low jumps (\lean{KummerChart.few\_low\_jumps}):} For an unramified chart with $p \ge 5$ and \lean{NoMultipleNear} $p\,(6(a+\eta+W))\, b_i$, if no jump lies in $[-a, 0)$ (or $U' \subseteq [-\eta, 0]$), then $Z_f(L) \subseteq \lean{cupOrthogonal}$ (zero loss); unconditionally, via Auerbach's lemma (\lean{exists\_comb\_of\_jumpMultiplicity\_le}) and the congruence $p \mid E^{p^a} - E_a$, the uniform submodule $V = \bigcap_i (\lean{constantAt}_i)^{-1}(\lean{deepConstants}_i)$ satisfies
+\[
+\mathrm{relLength}_O\bigl(Z_f(L), \lean{cupOrthogonal}(\lean{InClass}\,\top\,\bot\,U, L)\bigr) \le 11 f\bigl(\mu(a + 1) + \rk_O(L)(W + 1)\bigr)\mathrm{length}_O(O/pO).
+\]
+\end{enumerate}
+
+\subsection{Thick Spacing, Crystalline Defect, and One-Place Block Defect}
+
+The embedded windows are transferred to the chart by evaluation on a primitive letter root $\zeta$. For $F(g)=g\zeta$, the predicate at a root value $z$ means that some thick embedding has $F(g)=z$. At each thick embedding, and at every embedding if $Q<\ell$, the flag and sign must coincide with the letter flag and sign at $F(g)$. At a conductor prime the sign is constant on thick witnesses. In the unramified chart, equal root values imply equal induced embeddings of $E$, so signs and thickness descend along the fibers. For $\ell\le Q$, thin windows are contained in the enlarged low window $[-2G,2G]$. The complete root-fiber and Frobenius-spacing argument and the three numerical cases are recorded in Module~H of the crystalline research notes.
+
+
+Let $\lambda_\ell(h, b) := v_\ell\bigl((2b)! (\prod_{k \in (\max(b - 30h^3, 0),\, b + 30h^3]} k)^{h^3}\bigr)$ and $\mathrm{loss}(D, \ell) := 10^6 \frac{D.m}{D.k}(D.b_1 v_\ell(D.\mathrm{gProd}) + \lambda_\ell(D.h_2, D.b_1)) \in \R_{\ge 0}$. By cyclotomic congruence (\lean{placeClass\_ratio}), the Behrend three-term avoidance property of $D.\mathrm{thick}$ (for odd $\ell$, modulo $2^{M_2}$) and the multiplicative order of $4 = 1 + 3 \bmod 3^{M_3}$ (for $\ell = 2$) prove \lean{not\_thick\_of\_short\_arc}: no three thick embeddings occur in a short Frobenius arc of length $\le 27 D.s$, while \lean{cmSign\_eq\_of\_thick} makes CM signs constant on thick embeddings when $\ell \mid N_1 d$.
+
+\begin{theorem}[Local Crystalline and One-Place Block Defect; \lean{crystalline\_defect\_le}, \lean{block\_defect\_le\_at\_place}]\label{thm:crystalline-defect}
+Under the hypotheses of \lean{CrystallineBound.lean}, setting $v = \lambda_\ell(h, b)$ and $K = \lfloor 2v/Q \rfloor$ (so $2b < \ell(v+1)$), the three regimes ($\ell \le Q$ via \lean{scaledCupBounds\_sparse\_thick}; $\ell > Q, h^3 \le v$ via \lean{scaledCupBounds\_two\_sizes}; $\ell > Q, v < h^3$ via \lean{KummerChart.few\_low\_jumps} with threshold $\lfloor h/5\rfloor \le v$) together with \lean{normLength\_defect\_le} yield
+\[
+\mathrm{normLength}_O\bigl(\mathrm{relLength}_O(Z_f(L), \lean{cupOrthogonal}(\lean{InClass}\,\top\,\bot\,U, L))\bigr) \le [G_\ell : j(\Gamma)] \cdot 10^5\bigl(\rk_O(L) K m + \mu v\bigr).
+\]
+Specializing to a row block ($a_{\mathrm{none}} = 1$, rank $r$) and character-string blocks ($a_{\mathrm{some}\,e} = D.t$, rank $1$) — using \lean{tame\_types\_exponent} when $\ell = D.g(n)$ and \lean{crystalline\_defect\_le} otherwise — establishes \lean{block\_defect\_le\_at\_place}:
+\[
+\mathrm{normLength}_O\bigl(\mathrm{relLength}_O(Z_f(L_c^\vee(1)), \lean{cupOrthogonal}(\lean{InClass}\,F\,K\,U, L_c^\vee(1)))\bigr) \le [G_\ell : j(\Gamma)] \cdot \rk_O(L_c) \cdot \frac{\mathrm{loss}(D, \ell)}{a_c}.
+\]
+\end{theorem}
+
+\begin{remark}[GAP-9, GAP-8, and Theorem~C Parent-Proof Closure]\label{gap:crystalline}
+Discharging \lean{block\_defect\_le\_at\_place} closes \lean{sum\_blockLoss\_le} ($\le 4 r f\,\mathrm{loss}(D, \ell)$), \lean{ribet\_columns}, \lean{denominatorLe\_rowBudget}, and \lean{Data.exists\_isFitFamily} unconditionally. Instantiating \lean{Data.exists\_isFitFamily} in \lean{Data.integral\_forms\_long} (\lean{New/Endgame/LongForms.lean}) with GAP-4, GAP-5, and GAP-6 establishes Theorem~C, $d_R(h_{\mathrm{main}} - 3\mathcal{B}\log b) \le V + 2\delta$, unconditionally (independently cross-audited in \texttt{verification/THEOREM\_C\_FINAL\_AUDIT.md}, with standalone exposition in \texttt{paper/Theorem\_C.pdf}).
+\end{remark}

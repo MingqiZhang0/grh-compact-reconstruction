@@ -1,0 +1,34 @@
+\section{Classical Background, Bespoke Variants, and Summary of Reconstruction Gaps}\label{app:background}
+
+\subsection{Stratification of Results in \texttt{grh-compact}}
+
+Following \lean{grh-compact/REFERENCES.md} and our audit in \texttt{verification/literature\_verification.md}, the mathematical ingredients of \texttt{grh-compact} fall into three strata:
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Standard classical results} (proved from scratch in \lean{src/Lib/} because Mathlib at commit \texttt{56a00585} lacked them): P\'olya--Vinogradov \cite{MontgomeryVaughan2007}, Behrend--Shapira progression-free sets \cite{Behrend1946,Shapira2006}, Wolsey submodular covering \cite{Wolsey1982}, Artin reciprocity and Chebotarev density, Chowla--Selberg period formula \cite{SelbergChowla1967,Gross1978}, Katz and Bannai--Kobayashi--Yasuda $p$-adic theta theory \cite{Katz1981,BannaiKobayashi2010,BannaiKobayashiYasuda2017}, Kudla seesaw and Rallis inner-product formulas \cite{Kudla1984,Rallis1984,KudlaRallis1994}, Green characters of $\GL_n(\F_q)$ \cite{Green1955}, Tadi\'c's chain lemma \cite{Tadic1986}, Stickelberger--Kolyvagin odd cyclotomic bounds \cite{MazurWiles1984,Greither1992,Rubin2000}, and Breuil--Kisin theory \cite{Kisin2006,Kisin2008,BhattScholze2023}.
+\item \emph{Bespoke weakened or quantitative variants} tailored to keep the formal proof unconditional and compact: the effective prime-window theorem modulo $M^k$ ($4 \mid M$) avoiding Siegel's ineffective theorem (Proposition~\ref{prop:prime-window}), the polar Landau lemma allowing non-negative real residues (Theorem~\ref{thm:polar-landau}), the Gaussian-theta/three-lines zero-free quadratic twist theorem (Theorem~\ref{thm:jutila-twist}), patching-free unitary Galois representations (Chapter~\ref{sec:galois-reps}), and cubic-twist inner-form trace comparison (Chapter~\ref{sec:chain-factorization}).
+\item \emph{Proof-specific constructions} in \lean{src/New/}: asymmetric CM theta jets, twisted scaled Hecke collision repair, uniform high-rank Poincar\'e filling, global family heights $\HeightLe$, Behrend-packed Katz sharpness, and sparse-thick Breuil--Kisin cup-product bounds.
+\end{enumerate}
+
+\subsection{Summary of Proof Interfaces and Verification Boundaries}
+
+The nine principal reconstruction interfaces (historically indexed as \texttt{GAP-1} through \texttt{GAP-9}) have conventional expositions across this manuscript, the standalone documents (\texttt{Theorem\_A.pdf}, \texttt{Theorem\_B.pdf}, \texttt{Theorem\_C.pdf}), and the supporting notes in \texttt{research/}. Under the governing source-fidelity assessment (\texttt{verification/SOURCE\_FIDELITY\_COMPLETION\_REPORT.md}, Outcome~C), their verification status is summarized as follows:
+
+\begin{center}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Ref. & Chapter & Key Lean Declarations & Current Assessment \\
+\midrule
+GAP-1 & Ch.~\ref{sec:cm-theta} & \lean{exists\_formal\_parameter}, \lean{norm\_schurJet\_le}, \lean{exists\_hecke\_transfer} & Reconstructed; completeness undetermined \\
+GAP-2 & Ch.~\ref{sec:short-forms} & \lean{Data.seesaw}, \lean{weylNormSq\_Bmu\_le}, \lean{Data.short\_forms} & Reconstructed; completeness undetermined \\
+GAP-3 & Ch.~\ref{sec:enough-forms} & \lean{Data.ramifiedColumns\_fill\_rows}, \lean{Data.enough\_forms} & Reconstructed; completeness undetermined \\
+GAP-4 & Ch.~\ref{sec:heights} & \lean{Data.crude\_rows}, \lean{Data.heightLe\_volume\_rows} & Height calculus checked; crude-row undetermined \\
+GAP-5 & Ch.~\ref{sec:chain-factorization} & \lean{exchange\_theorem}, \lean{exists\_isTriangle}, \lean{volume\_iota\_eq\_prod\_liftVolume} & Reconstructed; completeness undetermined \\
+GAP-6 & Ch.~\ref{sec:katz-comparison} & \lean{exists\_comparison\_forms}, \lean{heightLe\_inv\_heckeValueProd\_div} & Gram repaired ($c\sigma c$); sharp lift undetermined \\
+GAP-7 & Ch.~\ref{sec:galois-reps} & \lean{sphericalCompat\_std}, \lean{isLabelledAt}, \lean{exists\_hasRow\_auxPair} & Spherical repaired; labelled ramified undetermined \\
+GAP-8 & Ch.~\ref{sec:selmer-ribet} & \lean{denominatorLe\_rowBudget}, \lean{OnePrimeTie}, \lean{OddShaBound}, \lean{exists\_isFitFamily} & Reconstructed; fit-family parts undetermined \\
+GAP-9 & Ch.~\ref{sec:crystalline} & \lean{scaledCupBounds\_sparse\_thick}, \lean{few\_low\_jumps}, \lean{block\_defect\_le\_at\_place} & Repaired (letter-root \& branch inequalities) \\
+\bottomrule
+\end{tabular}
+\end{center}
+Full details of the governing assessment, substantive repairs, and verification boundaries are maintained in \texttt{RESEARCH\_STATUS.md}, \texttt{verification/SOURCE\_FIDELITY\_COMPLETION\_REPORT.md}, and \texttt{verification/FINAL\_ADJUDICATION\_AND\_REPAIR.md}.

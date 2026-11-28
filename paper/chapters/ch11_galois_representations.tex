@@ -1,0 +1,127 @@
+\section{Galois Representations, Labelled Local Compatibility, and Twist-Free Rows}\label{sec:galois-reps}
+
+To bound the projection denominators $\beta(\ell)$ in Chapter~\ref{sec:katz-comparison} via Ribet's method, \texttt{grh-compact} attaches compatible $\ell$-adic Galois representations to eigenforms on definite unitary groups over $E$, establishes labelled local compatibility at split places (both away from $\ell$ and above $\ell$), and constructs a single residually irreducible, twist-free row representation $T$ governing the traces of all twisted theta lifts. The principal Lean sources are \lean{Lib/GaloisRep/Main/\{AttachedDefs,LocalEmbedding,AvatarCompatibility,SphericalAllRanks\}.lean}, \lean{Lib/GaloisRep/LocalGlobal/\{ParahoricTypeLabel,TameExponent,EigencharCompatibility,LabelCompatibility\}.lean}, \lean{New/Selmer/\{HeckeStableSubspaces,LabelledColumns,RowsExist\}.lean}, and \lean{New/Rows/Separation.lean}. Detailed module-by-module derivations are recorded in \texttt{research/gap07/}.
+
+\subsection{Automorphic Galois Attachment, Spherical Compatibility, and Avatars}
+
+Fix any rational prime $\ell$ (including $\ell = 2$) and an isomorphism $\iota_\ell : \C \xrightarrow{\sim} \Qellbar$. Let $E$ be a stably unramified CM field with CM type $\Phi$ and Weil data \lean{WeilData E} (supplying a unitary splitting character $\upsilon$ with $\upsilon^c = \upsilon^{-1}$), and let $G = \Ugp(I_n)$ be the standard definite unitary group of rank $n \ge 1$ over $E^+$.
+
+\begin{theorem}[Automorphic attachment and spherical local--global compatibility; \lean{sphericalCompat\_std}]\label{thm:spherical-compat}
+Let $f \in (\mathrm{stdSpace}\,E\,n).\mathrm{forms}(\kappa)$ be a nonzero eigenform (\lean{IsEigenform f P}) of weight $\kappa = (\kappa_1, \kappa_2)$.
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Existence (\lean{Attached P r}):} There exists a continuous semisimple representation $\rho : G_E \to \GL_n(\Qellbar)$ satisfying \lean{IsTraceNondeg} such that for cofinitely many split places $w \nmid \ell$ of prime norm $q_w$ and every geometric Frobenius $s \in G_E$ at $A \mid w$ (\lean{IsFrob A w.q s\textsuperscript{-1}}), $\det(XI - \rho(s)) = \iota_\ell(P_w(X))$; in particular, the approximate filter condition \lean{Attached P $\rho$} holds on \lean{mostFrobenii E}.
+\item \emph{Spherical compatibility (\lean{SphericalCompat}):} For \emph{every} $r : G_E \to \GL_n(\Qellbar)$ satisfying \lean{Attached P r} and every finite place $w$ at which $f$ is $K_w$-invariant, at every $A \mid w$:
+  \begin{enumerate}[label=(\alph*)]
+  \item \lean{IsGoodAt r A}: $r(I_A) = 1$ if $w \nmid \ell$, and $r|_{D_A}$ is \emph{crystalline} along every $p$-adic embedding $e : \Omega \hookrightarrow \Qellbar$ inducing $A$ if $w \mid \ell$;
+  \item \lean{HasJumpsAt r A (jumps $\kappa$ n)}: at every $p$-adic embedding inducing $A \mid \ell$ and every $g \in G_{\Q_\ell}$ corresponding to $\sigma = \iota_\ell^{-1} \circ g^{-1} \circ e|_E$, the Hodge--Tate jumps (with $\chi_{\mathrm{cyc}}$ having jump $-1$) equal the multiset $\mathrm{jumps}(\kappa, n)(\sigma) = \{\,\mathrm{ite}(\sigma = \Phi(v),\, n-1-u_j,\, u_j) : 0 \le j < n\,\}$, where $u_j = \kappa_2(v) + \sum_{j < h < n}\kappa_1(v, h) + (n - 1 - j)$;
+  \item \lean{PolyKillsAt r A s (Q.map $\iota_\ell$)}: if $w$ is split with \lean{HasHeckePolyAt f w hw Q} and $s$ is a geometric Frobenius at $A$, then $\iota_\ell(Q)(r(s)) = 0$ if $w \nmid \ell$, and $\iota_\ell(Q)(\beta_{s, k}) = 0$ on $D_{\mathrm{cris}}(r|_{D_A})$ (for $q_w = \ell^k$) if $w \mid \ell$.
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The standard group is totally definite. The source field contains a primitive $5040$-th root, so its real subfield has even degree. The source integral element $y$ with $y-\bar y$ a unit shows that conjugation acts nontrivially on the residue field at every nonsplit place. Thus $E/E^+$ is unramified at all finite places. The standard self-dual lattice has hyperspecial stabilizer there. The local Hermitian form is quasi-split because the norm of the units in an unramified quadratic extension contains $-1$, so each standard two-dimensional block is hyperbolic.
+
+Use Guerberoff's base-change Theorem~2.2 and construction on pp.~1041--1042 of \cite{Guerberoff2011}. A discrete conjugate-self-dual factor $\Pi_i$ of rank $n_i=a_i b_i$ may be residual. After the phase twist $\psi_i=\upsilon$ for opposite rank parity and $1$ otherwise, it has a centered segment of a conjugate-self-dual cuspidal factor $C_i$ and shifts $j-(b_i-1)/2$ for $0\le j<b_i$. Put $d_i=(a_i-1)(b_i-1)/2$ and $m_i=(n-n_i)/2$. The phase $\chi_i=\upsilon$ for half-integral $d_i$ and $1$ otherwise makes $C_i\chi_i$ regular cohomological. Indeed removing the segment shifts changes the rank-$n_i$ weight coset to $\Z+(a_i-1)/2+d_i$. Both phases conjugate to their inverses. Take the cuspidal attachment at each prime by \cite[Theorem~3.2.3]{ChenevierHarris2013}, with the ordinary avatar in rank one, and form the direct sum of the twists over all $(i,j)$ by the avatar of
+\[
+\chi_i^{-1}\psi_i^{-1}|\cdot|^{-d_i-m_i+j}.
+\]
+Each phase paired with its half norm power has integral exponents at both conjugate embeddings. The final norm shift added to $(1-a_i)/2$ is $-d_i-m_i+j$, giving $(1-n)/2+j-(b_i-1)/2$. At infinity the inverse phases and the same norm shift send the two Hodge jump lists to $(n-1)/2\mp\mu_v$, the stated jumps. The sum has rank $\sum_i a_i b_i=n$.
+
+At spherical places each cuspidal parameter is spherical, including at the nonsplit hyperspecial places by unramified base change. Away from $\ell$, clause (a') gives trivial inertia and vanishing monodromy, hence the unramified characteristic polynomial. At $\ell$, clause (c) gives crystallinity and the linear crystalline Frobenius polynomial. These statements commute with the unramified-type algebraic avatar twists. The split spherical polynomial is the source Hecke polynomial by the rank-$n$ normalization, giving the required polynomial-killing statement by Cayley--Hamilton. This works at $\ell=2$. Comparing the trace on the source degree-one Frobenius limits and applying Brauer--Nesbitt transfers the properties to any attached representation. The supporting GAP-7 Module ABC gives the constituent calculation in detail.
+\end{proof}
+
+\noindent\emph{Remark on bypassed Lean constructions.} Theorem~\ref{thm:spherical-compat} directly supplies the full \lean{sphericalCompat\_std} interface in all ranks and for all primes $\ell$, validly bypassing the internal weight-congruence, PEL-Shimura seed, quadratic-descent, and even-rank theta-lift constructions in \lean{SeedRepresentation.lean}, \lean{AvatarCompatibility.lean} (\lean{sphericalCompat\_of\_split}, \lean{sphericalCompat\_of\_odd}), and \lean{SphericalAllRanks.lean}.
+
+\begin{proposition}[Algebraic Hecke character avatars; \lean{avatarCompatAt\_of\_stablyUnram}]\label{prop:avatar-compat}
+For any algebraic Hecke character $\theta$ of $E$ of infinity type $n : \mathrm{Hom}(E, \C) \to \Z$, its $\ell$-adic avatar $\theta_{\ell,\iota} : G_E \to \Qellbar^\times$ (normalized so $\mathrm{localArtin}(\varpi_w)$ is geometric Frobenius) satisfies \lean{AvatarCompatAt w $\theta$} at every finite place $w$ and $A \mid w$: it is of finite type (potentially crystalline above $\ell$, finite on inertia away from $\ell$, crystalline if $\theta_w$ is unramified), has unique Hodge--Tate jump $-n(\sigma)$ at $\sigma$, and for $m \in \{0, 1\}$ and $s = \mathrm{localArtin}(x)$ with $v_w(x) = q_w^{-m}$, $X - \iota_\ell(\theta_w(x))$ kills $s$ (\lean{PolyKillsAt}). Moreover, for $\theta = \mathrm{bc}(a)\upsilon^{-k}|\cdot|^{j-k/2}$, $\theta_{\ell,\iota}(cgc)\theta_{\ell,\iota}(g) = \chi_{\mathrm{cyc}}(g)^{2j-k}$ for all $g \in G_E$ (\lean{avatar\_conjGal\_mul}).
+\end{proposition}
+
+\begin{proof}
+This is the classical local--global compatibility of locally algebraic abelian $\ell$-adic representations (\cite[Ch.~II--III]{Serre1968} and \cite[App.~B]{Conrad2011}), bypassing the rank-one automorphic detour in \lean{AvatarCompatibility.lean}. The conjugation identity follows from $\theta\theta^c = |\cdot|^{2j-k}$ and Chebotarev density on \lean{mostFrobenii E}.
+\end{proof}
+
+\subsection{Labelled Local Compatibility (\lean{Attached.isLabelledAt})}
+
+At a split place $w$ with residue field $k_w$ of size $q_w$ and faithful character $T : \overline{k}_w^\times \hookrightarrow \C^\times$, a \emph{product label} \lean{HasProductLabel f hw T d c $\chi$ t} consists of a monic squarefree polynomial $c \in k_w[X]$ of degree $d$ with $c(0) \neq 0$, characters $\chi_1, \dots, \chi_s : k_w^\times \to \C^\times$ such that $c(X)\prod_l(X - \mathrm{charName}_T(\chi_l))$ is separable, and multiplicities $t_l$ with $d + \sum_l t_l = n$, such that $f$ is $K_w^+$-invariant and has nonzero projection onto the parabolically induced Green character $\Xi_c * \prod_l (\chi_l \circ \det_{\GL_{t_l}})$ of $\GL_n(k_w)$.
+
+\begin{theorem}[Labelled local compatibility; \lean{Attached.isLabelledAt}]\label{thm:labelled-compat}
+Let $f \in (\mathrm{stdSpace}\,E\,n).\mathrm{forms}(\kappa)$ satisfy \lean{IsEigenform f P}, \lean{Attached P r}, and \lean{HasProductLabel f hw T d c $\chi$ t} at a split place $w$, and let $A \mid w$. Then \lean{IsFiniteTypeAt r A} and \lean{HasJumpsAt r A (jumps $\kappa$ n)} hold, and for every $s \in I_A$ and tame exponent $a \in \N$ satisfying \lean{IsTameExponent w A T (d!) s a}, setting
+\[
+Q_{s,a}(X) := \prod_{x \in \mathrm{roots}(c \cdot \prod_l (X - \mathrm{charName}_T(\chi_l))^{t_l})} \bigl(X - \iota_\ell((T^a)(x))\bigr),
+\]
+we have \lean{PolyKillsAt r A s $Q_{s,a}$}, and if $w \nmid \ell$ then $\det(r(s)) = \prod_{\alpha \in \mathrm{roots}(Q_{s,a})} \alpha$.
+\end{theorem}
+
+\begin{proof}
+We proceed by induction on the prime factorization of $m \mid d!$ (starting at $m = d!$, where every root $x$ of $c$ satisfies $x^{q_w^m - 1} = 1$).
+\begin{itemize}
+\item \emph{Base case $m = 1$:} $c(X)$ splits completely over $k_w$ into distinct linear factors $\prod_{j=1}^d (X - \mathrm{charName}_T(\psi_j))$, so $\Xi_c * \prod_l(\chi_l \circ \det_{t_l})$ is a Borel principal-series character of $\GL_n(k_w)$. By Iwahori--Hecke theory (\lean{exists\_sorted\_of\_detChar}), the $G(E^+_v)$-span of $f$ contains a nonzero tame Iwahori eigenform $z$ with sorted eigencharacter $\prod_{i=1}^n \xi_i(t_i)|t_i|^{n-i}$ ($|\xi_1(\varpi_w)| \ge \dots \ge |\xi_n(\varpi_w)|$) whose restriction to $\OO_{E_w}^\times$ matches $\{\psi_j\} \cup \{\chi_l^{(t_l)}\}$. By \lean{Attached.local\_global\_of\_eigencharacter} (\lean{EigencharCompatibility.lean}): reducing inertia ($k=0$) to positive Frobenius degrees $k > 0$ via commuting Frobenius shifts, and inducting on the finite index $[E_w^\times : D]$ (where $D$ is the preimage of $\langle \mathrm{torusChar}(\xi)(x)\rangle$) using Grunwald--Wang prime-degree cyclic CM base changes until $[E_w^\times : D] = 1$, the eigencharacter becomes unramified; averaging over $K_w$ gives a nonzero spherical form (nonvanishing by antitone dominance), where Theorem~\ref{thm:spherical-compat} applies and descends via \lean{IsWeakBaseChange.exists\_attached\_descent}. Away from $\ell$, \lean{Attached.exists\_det\_eq\_avatar} identifies $\det(r(s))$ with the central-character scalar $\prod_i \xi_i(u) = \prod_{\alpha \in \mathrm{roots}(Q_{s,a})} \alpha$.
+\item \emph{Inductive step $m = p \cdot g$ ($p$ prime):} By Grunwald--Wang (\lean{exists\_step\_of\_local\_char}), choose a degree-$p$ cyclic CM extension $E'/E$ inert and unramified at $w$ (unique split place $u \mid w$, $q_u = q_w^p$). By Shintani lifting in Green's Hall algebra (\lean{exists\_baseChange\_hasLabel}, \lean{BaseChangeLabel.lean}), $f$ admits a weak base change $f'$ over $E'$ with product label $(c_{k_u}, \chi_l \circ N_{k_u/k_w}, t_l)$ at $u$. Because $u/w$ is unramified and $q_u^g = q_w^m$, \lean{IsTameExponent u B T g s a} holds for the same $(s, a)$. Applying the induction hypothesis to $r'$ attached to $f'$ via Theorem~\ref{thm:spherical-compat} and descending via \lean{IsWeakBaseChange.exists\_attached\_descent} completes the induction. \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Conjugate Self-Duality, Labelled Columns, and Avatar Twisting}
+
+\begin{proposition}[Conjugate self-duality and conjugate-place transport; \lean{HeckeStableSubspaces.lean}]\label{prop:conj-self-dual}
+\begin{enumerate}[label=(\arabic*)]
+\item (\lean{isConjSelfDual\_of\_attached}) If \lean{IsEigenform f Q} and \lean{Attached Q r}, then for all $g \in G_E$, $\operatorname{tr}(r(cgc)) = \chi_{\mathrm{cyc}}^{-1}(g)^{n-1}\operatorname{tr}(r(g^{-1}))$.
+\item (\lean{local\_clauses\_of\_conjPlace}) If $R$ satisfies \lean{IsConjSelfDual j R} and \lean{IsFiniteTypeAt R (conjPlace A)}, then $R$ satisfies \lean{IsFiniteTypeAt R A}, transfers \lean{HasJumpsAt (jumps $\kappa$ j)} from $\mathrm{conjPlace}(A)$ to $A$, and satisfies \lean{PolyKillsAt R A (conjGal s\textsuperscript{-1}) Q} whenever $s \in I_{\mathrm{conjPlace}(A)}$ and \lean{PolyKillsAt R (conjPlace A) s Q}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) follows from the unitary spherical Hecke duality $T_{\bar{w}, j} = q_w^{j(n-j)} T_{w, n}^{-1} T_{w, n-j}$ (\lean{heckeSplit\_dual}), taking the coefficientwise limit along \lean{mostFrobeniiAt E g}. For (2), $r'(g) := \chi_{\mathrm{cyc}}(g)^{1-j} (R(g^{-1}))^T$ has the same trace as $g \mapsto R(cgc)$ and satisfies \lean{IsTraceNondeg}, hence $R(cgc) = P r'(g) P^{-1}$ by Brauer--Nesbitt; the dot-product duality pairing $\langle r'(g)x, R(g)y\rangle = \chi_{\mathrm{cyc}}(g)^{1-j}\langle x, y\rangle$ transports potential crystallinity, maps jumps by $u \mapsto (j-1) - u$ (matching $\mathrm{jumps}(\kappa, j)(\bar{\sigma})$), and preserves polynomial annihilation on inertia (where $\chi_{\mathrm{cyc}} = 1$ away from $\ell$, and $k = 0$ above $\ell$).
+\end{proof}
+
+Combining Theorems~\ref{thm:spherical-compat}--\ref{thm:labelled-compat} and Propositions~\ref{prop:avatar-compat}--\ref{prop:conj-self-dual} immediately gives:
+\begin{itemize}
+\item \lean{isLabelledColumn\_of\_hasProductLabel}: an attached representation $R$ of a rank-$m_{\mathrm{rep}}$ eigenform spherical outside $S \setminus (\Sigma_\ell \cup \Sigma_g)$ and chosen places $\cup$ conjugates, with product label $(c_i, 1, t)$ at each chosen place, is an \lean{IsLabelledColumn} with labels $c_i(X)(X - 1)^{m_{\mathrm{rep}} - |r|}$;
+\item \lean{IsLabelledColumn.twist\_avatar}: twisting an \lean{IsLabelledColumn} $R$ by the avatar of $\theta = \mathrm{bc}(a)\upsilon^{-k'}|\cdot|^{j-k'/2}$ (tame part $\psi$ trivial off chosen places) shifts jumps by $-\theta.\mathrm{type}(\sigma)$, scales label roots by $\mathrm{charName}_T(\psi_{w_i})$, and adjusts the conjugate self-duality rank $k$ to $b$ with $(b - 1) + (2j - k') = k - 1$.
+\end{itemize}
+
+\subsection{Tame Inertia and Residual Irreducibility (\lean{IsLabelledColumn.isRow})}
+
+\begin{lemma}[Unit separation and Frobenius orbits; \lean{LabelledColumns.lean}, \lean{LabelIdempotents.lean}]\label{lem:unit-sep}
+\begin{enumerate}[label=(\arabic*)]
+\item (\lean{norm\_pow\_sub\_pow\_eq\_one}) If $\zeta \in \Qellbar$ is a root of unity and $(\zeta^a)^{\ell^u} \neq (\zeta^b)^{\ell^u}$ for all $u \in \N$, then $|\zeta^a - \zeta^b|_\ell = 1$.
+\item (\lean{frobenius\_conj\_pow\_injOn}) If $q \equiv 1 \pmod 9$, $r = 3^{e+1}$, $\xi \in \overline{\F}_q^\times$ has order $q^r - 1$, and $\ell$ is any prime, then $\{(\xi^{\ell^a})^{q^j} : 0 \le j < r\}$ are pairwise distinct for all $a \in \N$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Write $\mathrm{ord}(\zeta) = \ell^u k$ with $\ell \nmid k$. Then $x = (\zeta^a)^{\ell^u}$ and $y = (\zeta^b)^{\ell^u}$ are distinct $k$-th roots of unity, so $1 = |k|_\ell \le |x - y|_\ell \le |\zeta^a - \zeta^b|_\ell \le 1$. (2) If the $q$-Frobenius period of $\xi^{\ell^a}$ were $< r$, it would divide $3^e$, forcing $(q^{3^{e+1}} - 1)/(q^{3^e} - 1) = 3(27s^2 + 9s + 1) \mid \ell^a$ (writing $q^{3^e} = 1 + 9s$, $s \ge 1$), impossible since $3(27s^2 + 9s + 1)$ is divisible by $3$, not by $9$, and $> 3$.
+\end{proof}
+
+\begin{theorem}[Labelled columns are rows; \lean{IsLabelledColumn.isRow}]\label{thm:is-row}
+Assume \lean{IsApt O c $\vartheta$}, let $R$ satisfy \lean{IsLabelledColumn (m := r) O k J (twistedLabel O c) $\emptyset$ R}, and assume \lean{IsRowType D |r| k J}. Then $R$ satisfies \lean{IsRow D k J R}:
+\begin{enumerate}[label=(\arabic*)]
+\item (\lean{inertia\_above\_g}) At every $v \in \Sigma_g \setminus \Sigma_\ell$ ($v \mid g_i$) and $A \mid v$, inertia $I_A$ is killed by $N = g_i^{|r|!} - 1$ ($A(N) = 1$), and at $\gamma^{\pm c}$ (with $\gamma$ the tame generator if $v$ is chosen), $v_\ell(\det(R(\gamma^{\pm c}) - I)) \le |r|\,\mathrm{cr}_\ell$.
+\item (\lean{span\_and\_scalar}) For every sufficiently large coefficient ring $\OO \subset \OO_{\Qellbar}$ and every $\OO$-lattice $u$ in $R$, $\operatorname{span}_\OO(u(G_E)) = M_{|r|}(\OO)$ (in particular $\overline{u}$ is absolutely irreducible), and there exists $g \in G_E$ with $\chi_{\mathrm{cyc}}(g) = g_l^{|r|}$ and $u(g) = \alpha I$.
+\item (\lean{exists\_scalar\_inertia}) There exists $\gamma \in \mathrm{inertiaAbove}(\Sigma_g \setminus \Sigma_\ell)$ with $R(\gamma) = y I$ such that $\|(y^{\ell^a})^j - 1\|_\ell = 1$ for all $a \in \N$ and $1 \le j \le 4|r| + 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) follows from \lean{exists\_inertia\_eigenvalues} (at $t = 0$): every eigenvalue $x$ of $R(\gamma^{\pm c})$ is $\neq 1$ and satisfies $x^{g_i^d - 1} = 1$ for some $1 \le d \le D.r$, whence $v_\ell(x - 1) \le v_\ell(g_i^d - 1) \le \mathrm{cr}_\ell$ (\lean{ellVal\_le\_crudeUnit}). For (2), since $g_0 \neq g_1$, pick $l \in \{0, 1\}$ with $g_l \neq \ell$ and a chosen place $w \mid g_l$ carrying a primitive label $c_i$ (if $|r| = D.r$) or $X - 1$ (if $|r| = 1$). In the high-rank case, since $M_\omega^2 \mid (g_l - 1)$, $c'_i = \mathrm{twistedLabel}\,O\,c\,i$ remains primitive (\lean{IsPrimitiveLabel.scaleRoots}). Taking $s \in I_A$ of tame exponent $1$ and an eigenvalue $\zeta = \iota_\ell(T(\xi))$ of $R(s)$, Lemma~\ref{lem:unit-sep} gives $|\zeta^{g_l^a} - \zeta^{g_l^b}|_\ell = 1$ for $0 \le a < b < |r|$. Letting $\varphi \in D_A$ be arithmetic Frobenius, tame inertia gives $R(s^{g_l}) = R(\varphi^{-1} s \varphi)$ and $R(s^{g_l^{|r|}}) = R(s)$. Modulo $\mathfrak{m}_\OO$, the $|r|$ eigenvectors $\tau(\varphi)^a v$ have distinct eigenvalues $\bar{\zeta}^{g_l^a}$, so the $|r|^2$ matrices $\tau(\varphi^a s^b)$ ($0 \le a, b < |r|$) are linearly independent by Vandermonde, proving $\operatorname{span}_\OO(u(G_E)) = M_{|r|}(\OO)$ and forcing the central element $u(\varphi^{-|r|})$ to be scalar (\lean{IsLatticeIn.span\_eq\_top\_of\_tame\_pair}). The rank-one case is immediate. For (3), take $\gamma = s^e$ with $e = (g_l^{|r|} - 1)/(g_l - 1)$ (or $e = 1$ for $|r| = 1$); then $R(\gamma) = y I$ where $y = \iota_\ell(T(y_0))$ has order divisible by $M_\omega / j$, and using a prime $p \neq \ell$ dividing $N_0 d$ together with $M_\omega > D.m(4 D.r + 2)$ and Lemma~\ref{lem:unit-sep}(1) yields $\|(y^{\ell^a})^j - 1\|_\ell = 1$.
+\end{proof}
+
+\subsection{Twist-Free Rows and Auxiliary-Prime Quadratic Inertia}
+
+\begin{theorem}[Twist-free rows and auxiliary-prime quadratic inertia; \lean{RowsExist.lean}, \lean{LabelledColumns.lean}]\label{thm:twist-free-rows}
+\begin{enumerate}[label=(\arabic*)]
+\item (\lean{exists\_row\_for\_all\_twists}) Given \lean{IsApt O c 1}, an \lean{IsLabelledColumn} $R$ of rank $|r|$ matching eigensystem $b$, and shifted jumps obeying \lean{IsRowType D |r| O.rankDiff}, the single twist-free representation $T := (O.\mathrm{hasWeight}.\mathrm{inv}.\mathrm{toAlgebraic}\,0\,a).\mathrm{avatar} \otimes R$ (with $a = (|r| - O.\mathrm{rankDiff})/2$) satisfies \lean{HasRow O b T}: $T$ is an \lean{IsRow}, and for \emph{every} tame twist $\vartheta$ and every lifted eigenform $y$ on $V$ ($V.\mu = O.\mu \cdot \vartheta$) with attached representation $S$,
+\begin{equation}\label{eq:row-string}
+\operatorname{tr}\bigl((\mathrm{normalisedRep}\,V\,S)(g)\bigr) = \vartheta^{-1}_\ell(g)\operatorname{tr}(T(g)) + \sum_{e=0}^{V.\mathrm{rankDiff} - 1} \chi_{\mathrm{cyc}}^{-1}(g)^e \qquad (\forall g \in G_E).
+\end{equation}
+\item (\lean{exists\_hasRow\_auxPair} and rank-one rows) For every eigensystem $p$ occurring in $D.\mathrm{goodForms}(W_m)$ and every lift index $j \in D.\mathrm{LiftIndex}$, there exists $T$ satisfying \lean{HasRow (D.auxPair 1 j) p T}; likewise, every rank-one pair $p$ (\lean{IsRankOne j}) admits a twist-free rank-one row $R'$ via $b = 1$, $R = 1$, $c_i = X - 1$.
+\item (\lean{normalisedRep\_quadratic\_on\_inertia}) Assume \lean{IsApt O c $\vartheta$} and \lean{IsAuxiliary (badPlaces D $\ell$) $\vartheta$.Q}. If $R$ is attached to an eigenform $f$ having parahoric type $![1, (O.\psi_w)^{-1}]$ at each $w \in \vartheta.Q$, then for every $s \in \mathrm{inertiaAbove}(\mathrm{conjClosure}(\vartheta.Q))$,
+\[
+\bigl((\mathrm{normalisedRep}\,O\,R)(s) - \vartheta^{-1}_\ell(s) I\bigr)\bigl((\mathrm{normalisedRep}\,O\,R)(s) - I\bigr) = 0.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) By \lean{IsLabelledColumn.twist\_avatar} and Theorem~\ref{thm:is-row}, $T$ satisfies \lean{IsRow}. At every split unramified place $w \nmid \ell$, the unramified theta correspondence factors $H_w^{\mathrm{eval}}(T) = \bigl(\prod_{e=0}^{t_{\mathrm{diff}}-1}(1 - \nu_{V,w} q_w^e T)\bigr) B_w^{\mathrm{eval}}(\lambda_{V,w} T)$; evaluating at $T = 0$ and taking $-\frac{d}{dT}\big|_{T=0}$ gives $\nu_{V,w}^{-1} h_{w,1} = \vartheta_w(\varpi_w)^{-1}(O.\mu_w(\varpi_w)^{-1} q_w^a b_{w,1}) + \sum_{e=0}^{t_{\mathrm{diff}}-1} q_w^e$. Passing to the limit along \lean{mostFrobeniiAt E g} yields~\eqref{eq:row-string} for all $g \in G_E$. (2) Realizing $z \in D.\mathrm{goodForms}(W_m) \cap D.\mathrm{eigenPart}(p)$ via \lean{toAlgForm}, picking a nonzero good label tuple $c \in D.\mathrm{goodTupleFamilies}$, applying Theorem~\ref{thm:spherical-compat}, \lean{isLabelledColumn\_of\_hasProductLabel}, and the jump bound \lean{isRowType\_auxPair} (\lean{Separation.lean:35}), part~(1) yields \lean{HasRow}; the rank-one case follows from \lean{isApt\_rank\_one} and \lean{isFiniteTypeAt\_char}. (3) Since $w \nmid \ell$, $\mathrm{chiOneInv}(O, s) = 1$ on $I_A$. By Proposition~\ref{prop:conj-self-dual}(2) and \lean{avatar\_conjGal\_mul} ($\vartheta^{-1}_\ell((s^{-1})^c) = \vartheta^{-1}_\ell(s)$), we reduce to $w \in \vartheta.Q$, where $O.\psi_w = \vartheta.\psi_w \neq 1$. Parahoric Frobenius reciprocity (\lean{HasParahoricType.hasProductLabel}), Theorem~\ref{thm:labelled-compat}, and \lean{isLabelledAt\_avatar} show that $R(s)$ has finite order and all roots of its annihilating polynomial lie in $\{1, \vartheta^{-1}_\ell(s)\}$, whence $(R(s) - \vartheta^{-1}_\ell(s)I)(R(s) - I) = 0$ by \lean{IsFiniteTypeAt.aeval\_eq\_zero\_of\_roots}.
+\end{proof}

@@ -1,0 +1,174 @@
+\section{Comparison Forms, Sharp Katz $L$-Value Ratios, and Single-Lift Volume Heights}\label{sec:katz-comparison}
+
+This chapter reconstructs the full conditional height-comparison mechanism of Theorem~C under a supplied fit twist family $\theta$ (\lean{Data.IsFitFamily}): twist-free theta-product separation (\lean{New/Rows/Separation.lean}), integral tested comparison forms (\lean{New/Rows/ComparisonForms.lean}), sharp rank-one Hecke $L$-value ratio heights via three-factor integral test forms and Behrend Frobenius packing (\lean{New/Rows/HeckeValueHeight.lean}, \lean{New/Curve/DepthPairs.lean}), compressed Gram determinant bounds (\lean{New/Rows/LiftVolumeHeight.lean}), and the resulting single-lift and chain volume height comparisons (\lean{Data.heightLe\_volume\_ratio\_sq} in \lean{New/Endgame/LongForms.lean}). Full declaration-level proofs are archived in \texttt{research/gap06/} and audited in \texttt{verification/GAP06\_MATHEMATICAL\_AUDIT.md}.
+
+\subsection{Twist-Free Theta-Product Separation (Module~A)}
+
+Fix $j \in \{1, \dots, m\}$. Set $e_+ := m$, $e_- := m/2$ (\lean{Data.eSign}), $\mathfrak{e} := 7(m/2) + k/2$ (\lean{Data.heckeCount}), and $n_j := j + \lfloor (t - 11m - 1)/2 \rfloor$. The three line pairs (\lean{Data.linePair}) are
+\[
+p_{\mathrm{none}} = \bigl(\mu_j^0 \upsilon^{n_j},\; w_j - n_j,\; \omega^j,\; \mathfrak{e}\bigr), \qquad
+p_s = \bigl(\upsilon^{-e_s}\chi^{s j},\; e_s,\; \omega^{s j},\; e_s\bigr) \quad (s \in \{+1, -1\}).
+\]
+For any twist $\vartheta$ with ramification locus $Q_\vartheta$ disjoint from $M \cup \bar{M}$ and $S_\vartheta := M \cup Q_\vartheta$, define the Hecke-value product (\lean{Data.heckeValueProd})
+\begin{equation}\label{eq:heckeValueProd}
+\Gamma_j(\vartheta) := \prod_{i \in \{\mathrm{none}, +1, -1\}} \mathrm{lValueProd}\!\Bigl(S_\vartheta,\; (\nu_i \vartheta^{\varepsilon_i})^{-1},\; z_i\Bigr),
+\end{equation}
+where $\varepsilon_{\mathrm{none}} = \varepsilon_{+1} = +1$ and $\varepsilon_{-1} = -1$.
+
+\begin{proposition}[Common Twist-Free Line; \lean{Data.cosetKernelSum\_eq\_fNatural}]\label{prop:cosetKernelSum-eq-fNatural}
+For $1 \le j \le m$, there exist a twist-independent constant $C \in \C$ and scalars $\kappa_\vartheta \in \C$ satisfying $|\kappa_\vartheta|^2 = C / \Gamma_j(\vartheta)$ such that, for every choice $i = (u, \ell) \in \mathrm{MemberIndex}\,j$ and every factorization $u w = i.1$ over $\OO_E/\varpi^2$,
+\[
+F_i^\natural(g) = \kappa_\vartheta \cdot \mathrm{cosetKernelSum}_{\vartheta, w}\bigl(\mathrm{lineMultiplier}(\vartheta, j, i)\bigr)(g).
+\]
+\end{proposition}
+
+\begin{proof}
+By archimedean determinant matching (\lean{real\_matching}, proved via torus circle-averaging and Fock polarization) combined with the completed GAP-5 complementary-rank theta exchange theorem (\lean{exchange\_theorem}), \lean{explicit\_matching} relates definite $K_0$-class sums with stacked determinant polynomials to indefinite theta integrals over $U(2m,m)$ up to a scalar whose modulus squared is $C_{\mathrm{ex}}/\mathrm{lValueProd}$. Applying this to the carrier form $\mathrm{carrierForm}(E, m)$ (the level-$1$ theta lift of $1$ from $U(0,m)$ to $U(2m,m)$) yields \lean{stdClassSum\_carrierXi\_eq\_carrierForm} with modulus factor matching the $s = \pm 1$ terms of~\eqref{eq:heckeValueProd}, while applying it to $W_j \oplus I_j^- \oplus I_{3m-j} \oplus I_\flat$ yields the $i = \mathrm{none}$ term of~\eqref{eq:heckeValueProd}. Gluing the two identities via \lean{explicit\_matching\_of\_sum}, reducing the $K_0$-class sum to the row-fixing level via \lean{stdClassSum\_rowStabilizer\_eq} (using left-invariance of $\sum_k \mathrm{traceChar}(u w)(y k)$ under $\mathrm{rowStabilizer}(w)$), and regrouping $W_j \oplus I_j^- \oplus L^+ \simeq I_{\mathrm{car}} \oplus V''$ gives the stated identity. (Nonvanishing of $C$ and $\kappa_\vartheta$ is established in Theorem~\ref{thm:comparison-forms} below.)
+\end{proof}
+
+\begin{theorem}[Detection of All Good Forms; \lean{Data.eq\_zero\_of\_integral\_fNatural\_tableTheta}]\label{thm:separation}
+Let $1 \le j \le m$ and $F \in D.\mathrm{goodForms}(W_j)$. If
+\[
+\int_{[U(W_j)]} \overline{F(g)\, F_i^\natural(g)}\, \mathrm{tableTheta}_j(\zeta)(g)\,dg = 0
+\]
+for every choice $i \in \mathrm{MemberIndex}\,j$ and every table $\zeta : D.\mathrm{SmallClasses} \to \mathrm{SmallFormValues}\,j$, then $F = 0$.
+\end{theorem}
+
+\begin{proof}
+By GAP-5 auxiliary-lift injectivity (\lean{auxLift\_injective}), $u_1^* u_1$ is surjective, so $\bar{F}$ is a finite sum of theta kernels with joint-harmonic highest vectors and is therefore adelically holomorphic of weight $\mathrm{conjHolWeight}\,j$. Meanwhile, $\mathrm{carrierForm}(E,m)$ is nonzero (\lean{carrierForm\_ne\_zero}, since its lift pairing is a positive multiple of $\mathrm{vol}([U(0,m)])$), rapidly decreasing of every level, and holomorphic of weight $(0, 3m)$ (\lean{carrierForm\_spec}). Taking a controlled near-maximum $x$ of $\mathrm{carrierForm}$ (\lean{exists\_near\_max}) and applying the sparse theta-sum approximation (\lean{norm\_modKernel\_sub\_realInner\_le}, using the Hom-lattice first-minimum lower bound \lean{firstMinimum\_mul\_le\_hom}) together with finite Fourier expansion and the reproducing formula (\lean{reproducing\_formula\_modKernel}) yields \lean{exists\_fNatural\_approx}: there exist a bounded function $K_0$ and $\varepsilon > 0$ with
+\[
+4\varepsilon(5b)^{7 n_*} + \varepsilon < |K_0(1)|
+\]
+such that every $g$ with first minimum $\lambda((W_j)_g) \ge (5b^{24})^{-1/2}$ admits coefficients $c_a(g)$ with $|\sum_a c_a(g) F_a^\natural(g(y,1)) - K_0(y)| \le \|y\|_{\max}^{6 n_*} \varepsilon$. If $F \neq 0$, choosing a near-maximum $g_0$ of $\bar{F}$ and transporting the vanishing global integrals via \lean{reproducing\_formula\_modKernel} to the archimedean integral $\int \overline{\bar{F}(x h)} K(h) \mathrm{holMinorsPi}_w(h)\,dh = 0$ for all $x$ with $|\bar{F}(x)| \ge |\bar{F}(g_0)|$, holomorphic isolation (\lean{isolation}, proved by diagonal torus circle-averaging and discrete-series formal-degree tail bounds \lean{integral\_mul\_holMinorsPi\_le}) forces $|K_0(1)| \le 4\varepsilon(5b)^{7n_*} + \varepsilon$, a contradiction. Thus $F = 0$.
+\end{proof}
+
+\subsection{Integral Tested Comparison Forms (Module~B)}
+
+Decompose $V_j = V'' \oplus V^\circ$ (\lean{splittingV}) with $|V''| = r + 9m + 1$ and $|V^\circ| = t - 9m - 1$, and set $\mathrm{Tables}_j := \ell^2(\mathrm{MemberIndex}\,j \times D.\mathrm{SmallClasses};\, \mathrm{SmallFormValues}\,j)$ and $\mathfrak{h} := \mathrm{smallHookNumber}(j)$. For each choice $i$, Hermite normal form over $\widehat{\OO}_E$ constructs a twist-independent glued lattice $L_i$ (\lean{glueLattice}, \lean{DividedSplitting.exists\_isGlued}) supported on $M \cup \bar{M}$ with $\varpi \gamma_{L_i}^{-1}$ integral, Weil scalar $\beta_{L_i} \neq 0$, indicator decomposition over $\Gamma = \{Y \in \GL_r(\OO_E/\varpi^2) : Y \equiv 1 \pmod{\varpi}\}$, and column clearing off $3m$ columns of $V''$. Using the uniform scaling $\beta_1 = \mathrm{lineScale}(j) \in \C^\times$ (\lean{lineMultiplier\_integral\_and\_small}), define $g_\vartheta = \mathrm{comparisonForm}(j, \vartheta) : \mathrm{Tables}_j \to (D.\mathrm{auxPair}\,\vartheta\,j).\mathrm{FormV}$ by
+\[
+g_\vartheta(\zeta) := g^{\mathrm{loss}} \sum_{(i,c)} \mathrm{stdClassSum}_{J_{i.1}}\!\Bigl(h \mapsto \mathrm{productForm}_{L_i}\bigl((h,c),\; \overline{\beta_1 y_{Q,i}(h)},\; \zeta(i,c)\bigr)\Bigr),
+\]
+where the row-fixing level $J_{i.1}$ lies in $\mathrm{chosenLevel}$ and therefore has trivial rational stabilizers (\lean{classAut\_rowFixingLevel\_eq\_bot}).
+
+\begin{theorem}[Integral Tested Comparison Forms; \lean{exists\_comparison\_forms}]\label{thm:comparison-forms}
+Let $u_\vartheta := D.\mathrm{goodLift}(\vartheta, j)$. There exist $\gamma_\vartheta \in \C^\times$ and a twist-independent linear surjection $A : \mathrm{Tables}_j \twoheadrightarrow D.\mathrm{goodForms}(W_j)$ such that:
+\begin{enumerate}[label=(\alph*)]
+\item $|\gamma_\vartheta / \gamma_1|^2 = \Gamma_j(\vartheta) / \Gamma_j(1)$ and $u_\vartheta^* g_\vartheta = \gamma_\vartheta A$ for every twist $\vartheta$;
+\item (\emph{Tested property}) $g_\vartheta(A^* y)$ satisfies \lean{AuxPair.IsTested} for $(D.e_0,\, (\im u_\vartheta)^\perp)$ for all $\vartheta, y$;
+\item (\emph{Cartan integrality}) for every prime $p \nmid \vartheta.\mathrm{levelNorm}$ and $p$-adic place $\phi$, if $\mathrm{weylGauge}_{\phi \circ \mathrm{conj}}(c, \overline{\zeta(i,c)}) \le 1$ for all $(i,c)$, then $g_\vartheta(\zeta) \in \mathrm{LevelForm.integralForms}(\phi)$;
+\item (\emph{Archimedean norm}) for all $\zeta \in \mathrm{Tables}_j$ and $\sigma \in \Aut(\C)$, $\mathfrak{h}\,\|g_1(\zeta)\|_\sigma^2 \le \exp(2 r B_0)\sum_a \|\sigma \circ \zeta_a\|_{\mathrm{Weyl}}^2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(c) By \lean{DividedSplitting.weylGauge\_cartanProduct\_le} (\lean{CartanIntegrality.lean}), the $3m$-column clearing of $L_i$ on $V''$ and $|V^\circ|$-column bound on $V^\circ$ give $\mathrm{weylGauge}_\phi((h_1 \oplus h_2)\gamma_{L_i}, \mathrm{cartanProduct}(y, \eta)) \le |g|_p^{-\mathrm{loss}}\,\mathrm{weylGauge}_\phi(h_1, y)\,\mathrm{weylGauge}_{\phi\circ\mathrm{conj}}(h_2, \bar{\eta})$, where the unitary adjoint on $V^\circ$ conjugates $\phi$ to $\phi \circ \mathrm{conj}$. Multiplying by $g^{\mathrm{loss}}$ cancels $|g|_p^{-\mathrm{loss}}$ identically, and $\mathrm{weylGauge}_\phi(h, \overline{\beta_1 y_{Q,i}(h)}) \le 1$ by \lean{lineScale}.
+
+(d) Pointwise bounds on each $\mathrm{productForm}$ via \lean{weylNormSq\_cartanProduct} and \lean{lineScale}'s untwisted bound $\exp(r B_0)$, combined with class-count, hook-number, and $\mathrm{loss}$ bounds absorbed into a second factor $\exp(r B_0)$ via \lean{D.le\_of\_hasLogBound}, yield $\mathfrak{h}\|g_1(\zeta)\|_\sigma^2 \le \exp(2rB_0)\sum_a \|\sigma\circ\zeta_a\|_{\mathrm{Weyl}}^2$ (\lean{normSqAt\_comparisonForm\_le}).
+
+(a) By glued-lattice theta descent (\lean{DividedSplitting.theta\_stdClassSum\_productForm}) and Haar invariance under $\Gamma \le \mathrm{chosenLevel}$, \lean{inner\_adjoint\_comparisonForm} yields
+\[
+\overline{\kappa_\vartheta}\langle F, u_\vartheta^* g_\vartheta(\zeta)\rangle = |\Gamma| g^{\mathrm{loss}} \overline{\beta_1}\sum_i \overline{\beta_{L_i}}\int_{[U(W_j)]} \overline{F F_i^\natural}\,\mathrm{tableTheta}_j(\zeta(i,\cdot))\,dg.
+\]
+If $\kappa_\vartheta = 0$, then $F_i^\natural \equiv 0$, forcing $D.\mathrm{goodForms}(W_j) = 0$ by Theorem~\ref{thm:separation}, contradicting $d_R > 0$. Hence $\kappa_\vartheta \neq 0$ (and $C \neq 0$) for all $\vartheta$. Setting $A := u_1^* g_1$ and $\gamma_\vartheta := \overline{\kappa_1 / \kappa_\vartheta} \neq 0$ gives $u_\vartheta^* g_\vartheta = \gamma_\vartheta A$ and $|\gamma_\vartheta/\gamma_1|^2 = \Gamma_j(\vartheta)/\Gamma_j(1)$; surjectivity of $A$ follows directly from Theorem~\ref{thm:separation}.
+
+(b) Let $\Xi \in \im(e_0) \cap \ker(H_w(O.\mathrm{testValue}\,w)) \cap (\im u_\vartheta)^\perp$. Then $\theta_j(\Xi) = 0$ and $\Xi$ is killed by all reflection sums at $M$ (\lean{reflectionSum\_mul\_e\_0}). Climbing the theta tower $W_j \to W_j \oplus \mathbb{H}^{|V''|}$ via \lean{descentsVanish\_add\_planes} (where vanishing constant terms force boundedness of the lift, split Hecke transfer preserves $H_w(X)$, and the $q$-binomial maximum principle \lean{eq\_zero\_of\_heckePolyOp\_eq\_zero} kills bounded forms with $q_w^{|m|+1}|X| \le 1$) establishes \lean{descentsVanish\_hypSum}. Unfolding the central Fourier coefficient via Witt's theorem (\lean{period\_eq\_zero}) yields \lean{DividedSplitting.stdClassSum\_inner\_productForm\_eq\_zero}, hence $\mathrm{tableTheta}_j(g_\vartheta^* \Xi(i, \cdot)) \equiv 0$ (\lean{tableTheta\_adjoint\_eq\_zero}). Substituting into the $\vartheta = 1$ pairing identity of (a) gives $\langle \Xi, g_\vartheta(A^* y) \rangle = 0$.
+\end{proof}
+
+\subsection{Sharp Rank-One $L$-Value Ratios and Hecke-Value Product Height (Modules~C \& D)}
+
+\begin{theorem}[Sharp Rank-One Ratio and Product Height; \lean{heightLe\_inv\_ratio}, \lean{heightLe\_inv\_heckeValueProd\_div}]\label{thm:heckeValueHeight}
+Let $\theta$ satisfy \lean{Data.IsFitFamily} and $1 \le j \le m$.
+\begin{enumerate}[label=(\alph*)]
+\item For every rank-one pair $p$ for $j$ (\lean{Data.Pair.IsRankOne}),
+\[
+\HeightLe\!\left(6 B_0 - \UU,\;\; \iota \mapsto \rho_p((\theta_\iota)^j)^{-1}\right), \qquad \UU := D.\mathrm{dirCost}.
+\]
+\item Consequently,
+\[
+\HeightLe\!\left(10 m x^{999} + k(6 B_0 - \UU),\;\; \iota \mapsto \frac{\Gamma_j(1)}{\Gamma_j((\theta_\iota)^j)}\right).
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Write $G := \mathrm{tameChars}(M)$. Pick flat pairs $q_1(\chi)$ of rank $2p.z - 20$, $q_3(\chi)$ of rank $4$ ($\chi \in G$), and one ramified flat pair $q_2$ of rank $4$ (\lean{exists\_isFlat}).
+\begin{enumerate}[label=\arabic*.]
+\item \emph{Sharp Katz divisibility via Behrend Frobenius packing (\lean{depth\_indicator\_jet}):} For $m_\tau = p.c(\tau) - p.z \in [w(\tau), w(\tau) + x^{42}]$, define $t := g^{24f}(\prod_\sigma \mathrm{depthLossInt}(m_\sigma))\mathrm{intVacuum}(y) \neq 0$, whose conjugates satisfy $|\sigma(t)| \le \exp((fm/k)b)$. At each prime $\ell$ and $\ell$-adic place $\phi$, a tight $\OO_K$-frame produces a theta product $\Theta$ carried by $1$ copy with $\Theta^{-1}$ carried by $5$ copies (via Lagrange's four-squares theorem in $\Z_\ell$ for $-2$). When $\chi_{-d}(\ell) \neq 1$, \lean{exists\_isFrobPacking} uses Behrend $3$-term avoidance (\lean{D.three\_term}) to construct a collision-free Frobenius packing $(i, y)$, and \lean{exists\_hasLargeSplit\_of\_pairs} differentiates the GAP-1 three-term log-theta normal form sequentially along the packing to produce a $6$-copy split; combining with \lean{katz\_divisibility\_limit} (sharpness of Katz divisibility via superadditivity and the formal-group Frobenius relation) yields a $12$-copy split realizing $(\alpha, x_0)$ on $\Hom(I_1, I_{12})$ with $\ell^{-D.\mathrm{forcedPart}(\ell)}$ lower bound.
+\item \emph{Three-factor integral test form (\lean{exists\_test\_form\_inner\_kernelForm}):} Split $\mathrm{RankOneIndex}(p.z)$ into blocks of ranks $12, 4, 4, 2p.z - 20$. Realizing $X^\alpha$ by an integer vector (\lean{exists\_int\_vector\_harmonicPoly\_eq}) and taking three nested integral auxiliary class sums \lean{Pair.xiSum} for $(q_2, \vartheta)$, $(q_3(\psi_3), 1)$, $(q_1(\psi_1), 1)$ produces $\Xi_\phi$ satisfying \lean{IsTestForm} (integrality from \lean{Pair.xiSum\_mem}, tested orthogonality from \lean{stdClassSum\_period\_eq\_zero} + elementary \lean{isApt\_rank\_one}) whose pairing with $X.\mathrm{kernelForm}(g)$ equals the product of the three $\mathrm{intAlgPart}$ factors and the rank-$12$ kernel of $X^\alpha$.
+\item \emph{Character averaging, pigeonhole, and global assembly:} Define $V \in \C^\times$ by $V^{|G|} = \prod_{\chi \in G} q_3(\chi).\mathrm{intAlgPart}(1)\, q_1(\chi).\mathrm{intAlgPart}(1)\, t\, q_2.\mathrm{intAlgPart}(1)$; then $|\sigma(V)| \le \exp(B_0)$ for all $\sigma$. At each $(\ell, \iota)$ and $\phi \in \{\iota, \iota\circ\mathrm{conj}\}$, character averaging on $U(1)$ (\lean{exists\_twisted\_classSum\_ge}) and prescribed-target multiplicative pigeonhole (\lean{exists\_factorisation\_le}) produce $\Xi_\phi$ with $|\phi(V)|_\ell \ell^{-D.\mathrm{forcedPart}(\ell)} \le |\phi(N^2\langle \Xi_\phi, p.\mathrm{trivialLift}(\vartheta)\rangle / q_2.\mathrm{ratio}(\vartheta))|_\ell$. Multiplying the two bounds for $\iota$ and $\iota\circ\mathrm{conj}$ and applying \lean{DenominatorLe.rank\_one\_bound} (from \lean{o.denominator\_le}) gives a \lean{HeightLe} bound with witness $V\bar{V}$ and prime sum $3 B_0 + \sum_\tau \mathrm{jetSize}(w_0(\tau)) - \UU$ (via GAP-1 \lean{primeSum\_eq\_sum\_localAsk}). Multiplying by \lean{heightLe\_norm\_trivialLift\_sq} (height $B_0 - \sum_\tau \mathrm{jetSize}(w_0(\tau))$, proved from \lean{log\_norm\_map\_norm\_sq\_trivialLift}) and the square of \lean{o.height\_le} for $q_2$ (height $2 x^{999} \le 2 B_0$) cancels $\sum_\tau \mathrm{jetSize}(w_0(\tau))$ identically and yields $6 B_0 - \UU$.
+\end{enumerate}
+
+(b) Expanding~\eqref{eq:heckeValueProd}, the $k/2$ indices $7(m/2) < z \le 7(m/2) + k/2$ of $p_{\mathrm{none}}$ are rank-one for $j$ and each contributes $6 B_0 - \UU$ by~(a), while the remaining $7(m/2) + m + m/2 = 5m$ indices across the three pairs are ramified and each contributes $x^{999}$ via \lean{o.height\_le}. Squaring gives $10 m x^{999} + k(6 B_0 - \UU)$, and the conductor factor $((\theta_\iota)^j.\mathrm{levelNorm})^{-\sum_i z_i^2}$ is removed at zero cost by \lean{IsFitFamily.heightLe\_of\_eq\_zpow\_mul} since $\ell \nmid (\theta_\iota)^j.\mathrm{levelNorm}$.
+\end{proof}
+
+\subsection{Compressed Gram Determinants, Single-Lift Volume Height, and Conditional Theorem~C (Modules~E--G)}
+
+For $u : U \to V$, $\mathrm{gl} : T \to V$, $L = \im(u)$, and $\mathfrak{h} \in \C$, define the \emph{compressed Gram operator} (\lean{Data.compressedGramOp})
+\begin{equation}\label{eq:compressedGramOp}
+\mathcal{C}_{\mathfrak{h}}(L, \mathrm{gl}) := \mathfrak{h}\cdot (\mathrm{pr}_L \circ \mathrm{gl}) \circ (\mathrm{gl}^*|_L) \in \End_\C(L).
+\end{equation}
+
+\begin{lemma}[Compressed Gram Determinant Identity; \lean{det\_compressedGramOp}]\label{lem:det-compressedGramOp}
+Let $u : U \to V$ be injective and $\mathrm{gl} : T \to V$ be linear, with $L = \im(u)$. Then
+\begin{equation}\label{eq:det-compressedGramOp}
+\mathrm{normDet}(u)^2 \cdot \det\mathcal{C}_{\mathfrak{h}}(L, \mathrm{gl}) = \mathfrak{h}^{\dim_\C L}\, \mathrm{normDet}(\mathrm{gl}^* \circ u)^2.
+\end{equation}
+In particular, for $u_\vartheta = D.\mathrm{goodLift}(\vartheta, j)$ and $(\gamma_\vartheta, A, g_\vartheta)$ from Theorem~\ref{thm:comparison-forms}, $\det\mathcal{C}_{\mathfrak{h}}(L_\vartheta, g_\vartheta) \neq 0$, $g_\vartheta^*|_{L_\vartheta}$ is injective, and
+\begin{equation}\label{eq:liftVolume-ratio-decomp}
+\frac{\lambda_j(1)}{\lambda_j(\theta_\iota)} = \frac{\det\mathcal{C}_{\mathfrak{h}}(L_{(\theta_\iota)^j}, g_{(\theta_\iota)^j})}{\det\mathcal{C}_{\mathfrak{h}}(L_1, g_1)} \cdot \left(\frac{\Gamma_j(1)}{\Gamma_j((\theta_\iota)^j)}\right)^{d_R}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Setting $P := \mathrm{pr}_L \circ \mathrm{gl}$ gives $P^* = \mathrm{gl}^*|_L$, $\det\mathcal{C}_{\mathfrak{h}}(L, \mathrm{gl}) = \mathfrak{h}^{\dim L}\mathrm{normDet}(P^*)^2$, and $\mathrm{gl}^* \circ u = P^* \circ \tilde{u}$, yielding~\eqref{eq:det-compressedGramOp}. Since $u_\vartheta$ is injective, $\dim_\C L_\vartheta = \dim_\C(D.\mathrm{goodForms}(W_j)) = d_R$ (by GAP-3/5 trace transfer). Since $u_\vartheta^* g_\vartheta = \gamma_\vartheta A$ with $\gamma_\vartheta \neq 0$ and $A$ surjective, $A^*$ is injective, so $\mathrm{normDet}(g_\vartheta^* u_\vartheta)^2 = |\gamma_\vartheta|^{2d_R}\mathrm{normDet}(A^*)^2 \neq 0$. Dividing~\eqref{eq:det-compressedGramOp} at $\vartheta = (\theta_\iota)^j$ by $\vartheta = 1$ cancels $\mathfrak{h}^{d_R}$ and $\mathrm{normDet}(A^*)^2$ identically, giving~\eqref{eq:liftVolume-ratio-decomp}.
+\end{proof}
+
+\begin{proposition}[Nonarchimedean and Archimedean Compressed Determinant Bounds; \lean{norm\_det\_compressedGramOp\_padic\_le}, \lean{norm\_det\_compressedGramOp\_arch\_le}]\label{prop:compressedGramOp-bounds}
+Let $L_\vartheta := \im(D.\mathrm{goodLift}(\vartheta, j))$ ($\dim_\C L_\vartheta = d_R$) and $g_\vartheta$ be from Theorem~\ref{thm:comparison-forms}.
+\begin{enumerate}[label=(\alph*)]
+\item If \lean{DenominatorLe} holds at $(\ell, \iota_\ell)$ for $(D.e_0, L_\vartheta, \beta_\ell)$ and $\ell \nmid \vartheta.\mathrm{levelNorm}$, then
+\[
+\bigl|\iota_\ell\bigl(\det\mathcal{C}_{\mathfrak{h}}(L_\vartheta, g_\vartheta)\bigr)\bigr|_\ell \le \exp(d_R\, r\, \beta_\ell).
+\]
+\item For every $\sigma \in \Aut(\C)$,
+\[
+\bigl|\sigma\bigl(\det\mathcal{C}_{\mathfrak{h}}(L_1, g_1)\bigr)\bigr| \le \exp(2 d_R\, r\, B_0).
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Using the integer Fock-pairing matrix $F_{\mathrm{Fock}}$ ($\mathrm{weylGram}\cdot F_{\mathrm{Fock}} = \mathfrak{h} I$) and $\ell$-integralizing scalars $\delta_c$, define dual tables $f_a \in \mathrm{Tables}_j$ satisfying $\langle f_a, \zeta \rangle = \mathfrak{h}\,\overline{(\mathrm{weightRep}(\delta_{a_1.2})\bar{\zeta}_{a_1})_{a_2}}$ and $g_\vartheta(f_a) \in \mathrm{integralForms}(\phi)$ for \emph{every} $\ell$-adic place $\phi$. Since $g_\vartheta^*|_{L_\vartheta}$ is injective, the ultrametric Auerbach basis lemma (\lean{exists\_auerbach}, maximizing $|\iota_\ell(\det(\ell_S(b)))|_\ell$) yields indices $c_1, \dots, c_{d_R}$ and a basis $z_1, \dots, z_{d_R}$ of $L_\vartheta$ dual to $\ell_{c_k}(v) = \langle f_{c_k}, g_\vartheta^* v\rangle$ with $|\iota_\ell(\ell_a(z_b))|_\ell \le 1$ for all $a, b$. Then $y_a := g_\vartheta(f_{c_a})$ is integral at every $\ell$-adic place, $y'_b := g_\vartheta(g_\vartheta^*(\mathfrak{h} z_b))$ is tested (Theorem~\ref{thm:comparison-forms}(b)) and integral at $\iota_\ell$ (Theorem~\ref{thm:comparison-forms}(c), since $|\iota_\ell(\ell_a(z_b))|_\ell \le 1$), and $\langle y_a, \mathrm{pr}_{L_\vartheta} y'_b \rangle = \ell_{c_a}(\mathcal{C}_{\mathfrak{h}}(L_\vartheta, g_\vartheta) z_b)$ is the $(a,b)$-entry of $\mathcal{C}_{\mathfrak{h}}(L_\vartheta, g_\vartheta)$ in the basis $(z_b)$. Applying \lean{DenominatorLe} yields~(a).
+
+(b) Factor $\det\mathcal{C}_{\mathfrak{h}}(L_1, g_1)$ into its $d_R$ eigenvalues $\alpha$ with eigenvectors $z \in L_1 \setminus \{0\}$. Set $\zeta := g_1^* z \neq 0$ and set $c$ to be coefficientwise conjugation, $\tau=c\sigma c$ and $\tilde\zeta=c\sigma^{-1}c\sigma\zeta$. Since $\sigma c\tilde\zeta=c\sigma\zeta$ and $\tau\tilde\zeta=\sigma\zeta$, the rational Weyl Gram form gives $\sigma\langle\tilde\zeta,\zeta\rangle=N_\sigma>0$, where $N_\sigma$ is the sum of squared Weyl norms of $\sigma\zeta$. Pair the eigenvector equation against $g_1(\tilde\zeta)$. The conjugate Cauchy--Schwarz inequality bounds $|\sigma(\alpha)|N_\sigma$ by $\mathfrak h\|g_1(\tilde\zeta)\|_\tau\|\mathrm{pr}_{L_1}g_1(\zeta)\|_\sigma$. The tested-vector projection bounds the last norm by $\|g_1(\zeta)\|_\sigma$. Apply the size estimate at $\tau$ and $\sigma$ to the respective vectors, using $\tau\tilde\zeta=\sigma\zeta$. This gives $|\sigma(\alpha)|\le\exp(2rB_0)$ and the product over all eigenvalues gives $|\sigma(\det C_1)|\le\exp(2d_RrB_0)$.
+\end{proof}
+
+\begin{theorem}[Single-Lift Volume Height and Conditional Theorem~C; \lean{heightLe\_liftVolume\_ratio}, \lean{Data.heightLe\_volume\_ratio\_sq}]\label{thm:liftVolume-ratio}
+Assume $\theta$ satisfies \lean{Data.IsFitFamily}. Then:
+\begin{enumerate}[label=(\alph*)]
+\item For every $j \in \{1, \dots, m\}$,
+\begin{equation}\label{eq:liftVolume-ratio}
+\HeightLe\!\left(d_R\, k\,(B_0 \log b - \UU),\;\; \iota \mapsto \frac{\lambda_j(1)}{\lambda_j(\theta_\iota)}\right), \qquad B_0 := \frac{\BB}{mk}.
+\end{equation}
+\item Globally for the $m$-step chain volume $\mathfrak{z}(\vartheta) = \mathrm{normDet}(D.\Theta\,\vartheta)^2$,
+\begin{equation}\label{eq:ch10-volume-ratio-sq}
+\HeightLe\!\left(2 d_R (2 \BB \log b - h_{\mathrm{main}}),\;\; \iota \mapsto \frac{\mathfrak{z}(1)^2}{\mathfrak{z}(\theta_\iota)^2}\right), \qquad h_{\mathrm{main}} = mk\UU.
+\end{equation}
+\item (\emph{Conditional Theorem~C}) For any linearly independent $y_1, \dots, y_n \in D.\mathrm{rows}$ with $n \ge (1 - 4/b^2)d_R$, \lean{D.IndexLe y $\delta$}, and $\mathrm{covolumeSq}(D.\Theta\,1 \circ y)_\sigma \le e^V$ for all $\sigma \in \Aut(\C)$,
+\[
+d_R(h_{\mathrm{main}} - 3 \BB \log b) \le V + 2\delta.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) With global witness $H := \det\mathcal{C}_{\mathfrak{h}}(L_1, g_1) \neq 0$, Proposition~\ref{prop:compressedGramOp-bounds} and \lean{o.denominator\_le j} ($\sum_{\ell \in T} \beta_\ell \le B_0$) yield $\HeightLe(3 d_R r B_0,\, \iota \mapsto \det\mathcal{C}_{\mathfrak{h}}(L_{(\theta_\iota)^j}, g_{(\theta_\iota)^j}) / \det\mathcal{C}_{\mathfrak{h}}(L_1, g_1))$. Multiplying by the $d_R$-th power of Theorem~\ref{thm:heckeValueHeight}(b) via~\eqref{eq:liftVolume-ratio-decomp} gives height $d_R(3 r B_0 + 10 m x^{999} + 6 k B_0 - k\UU) \le d_R k (B_0 \log b - \UU)$ by \lean{D.le\_of\_hasLogBound} (since $r < 2k$, $10 m x^{999} \le k B_0$, and $13 \le \log b$).
+
+(b) By the completed GAP-5 volume factorization $\mathfrak{z}(\vartheta) = |c(\vartheta)|^{d_R} \prod_{j=1}^m \lambda_j(\vartheta)$ with \lean{D.CostsSquares (m\^{}2) c} (Theorem~\ref{thm:chain-factorization}), multiplying~(a) over $j = 1, \dots, m$, squaring (height $2 d_R(\BB \log b - h_{\mathrm{main}})$), and multiplying by the $d_R$-th power of the scalar cost $2 m^2 t x^{999} \le 2 \BB \log b$ gives~\eqref{eq:ch10-volume-ratio-sq}.
+
+(c) Multiplying the square of the completed GAP-4 bound $\HeightLe(V + 2\delta + b d_R,\, \iota \mapsto \mathfrak{z}(\theta_\iota)/\mathfrak{z}(1))$ (Proposition~\ref{prop:heightLe-volume-rows}) by~\eqref{eq:ch10-volume-ratio-sq} yields $\HeightLe(2(V + 2\delta + b d_R) + 2 d_R(2 \BB \log b - h_{\mathrm{main}}),\, 1)$ since $\mathfrak{z}(\vartheta) \neq 0$. By \lean{HeightLe.nonneg} (product formula) and $b \le \BB \log b$, we conclude $d_R(h_{\mathrm{main}} - 3 \BB \log b) \le V + 2\delta$.
+\end{proof}
+
+\begin{remark}[Conditional Status and Verification Boundaries]
+Theorem~\ref{thm:liftVolume-ratio} is conditional on the stated hypothesis that a fit twist family $\theta$ (\lean{Data.IsFitFamily}) exists; no Galois representation, Selmer group, or Breuil--Kisin crystalline bound is used in Chapter~\ref{sec:katz-comparison}. The construction of a fit family (\lean{exists\_isFitFamily}) is treated in Chapters~\ref{sec:galois-reps}--\ref{sec:crystalline}. Under the current source-fidelity assessment, the archimedean compressed Gram estimate (using the conjugated embedding $c\sigma c$) has been repaired, while the completeness of the sharp single-lift height estimate and upstream volume-factorization inputs remains an undetermined verification interface (Appendix~\ref{app:background}).
+\end{remark}

@@ -1,0 +1,167 @@
+\section{Theorem A: Short Forms, Seesaw Duality, and Twisted Hecke Repair}\label{sec:short-forms}
+
+In this chapter we reconstruct Theorem~A (\lean{Data.short\_forms} in \lean{src/New/Endgame/ShortAndEnough.lean}), which produces a single positive rational rescaling factor $q \in \Q_{>0}$ turning the $p$-adic divisibility of Chapter~\ref{sec:cm-theta} and the split level $N$ into an archimedean upper bound on $\Theta_1(q\cdot P_s\varphi)$ while keeping $\ell$-adic denominators controlled uniformly across all twists $\vartheta$ coprime to $\ell$.
+
+\subsection{Columns, Ramified Columns, Projected Poincar\'e Maps, and Index}
+
+Fix an admissible datum $D : \lean{Data P}$. Let $C := \mathrm{Column}$ (\lean{Data.Column}) be the space of algebraic modular forms on the totally definite unitary group $\Ugp(X_0) = \Ugp(k)$ of weight $(\kappa, 0)$ and level $K(g) \cap K_0(\pi)$, where at each $\tau \in \Phi$ the Young diagram $\kappa_\tau$ has $a$ columns of height $1$ if $\tau \in \mathrm{tops}$ (and $0$ otherwise), $w_1(\tau) - \lfloor (k + t + 1)/2\rfloor$ columns of height $k$, and $h - (t + 1)$ columns of height $h' > k$ with $(t + 1) \mid (h' - k)$ (\lean{Data.kappa}).
+
+Let $\mathrm{ramifiedColumns} \subseteq C$ be the subspace cut out by the ramifying operator at the $f$ primes above $\pi$, and let $\mathrm{integralRamified} \subseteq \mathrm{ramifiedColumns}$ denote the elements that are $\iota$-integral at every prime $\ell$ and every $\ell$-adic place $\iota : \C \simeq \Qellbar$.
+
+Let $i_N := c \cdot \mathrm{incl} : \mathrm{ramifiedColumns} \hookrightarrow C$ be the inclusion scaled by the nonzero seesaw constant $c$ (\lean{Data.scaledInclusion}), and for each $s \in \GG$ let
+\[
+P_s := \mathrm{projectedPoincare}(s) = |\GG|\, e_0 \circ s \circ \PP \circ i_N : \mathrm{ramifiedColumns} \to \mathrm{rows}.
+\]
+
+\begin{definition}[Lattice Index Bound; \lean{Data.IndexLe}]\label{def:indexLe}
+Let $y = (y_1, \dots, y_n)$ be a finite tuple of elements of $\mathrm{rows}$ and let $\delta \in \R$. We say $y$ has \emph{index at most $\delta$}, written $\IndexLe(y, \delta)$, if there exists a function $e : \N \to \R$ such that:
+\begin{enumerate}[label=(\arabic*)]
+\item $\sum_{\ell \in U} e(\ell) \le \delta$ for every finite set $U$ of natural numbers;
+\item for every prime $\ell$, every $\ell$-adic place $\iota$ above $\ell$, and every $m$-fold twist $\vartheta$ of conductor coprime to $\ell$, there exists an $n \times n$ matrix $u$ over the valuation ring $\OO_\iota$ with $|\iota(\det u)|_\ell \ge e^{-e(\ell)}$ such that $\Theta_\vartheta(\sum_{j=1}^n u_{ij} y_j)$ is $\iota$-integral for every $i = 1, \dots, n$.
+\end{enumerate}
+\end{definition}
+
+\subsection{Allowed Losses, Level-$N$ Cancellation, and the Height Per Row}
+
+Define the per-direction cost $\UU$ (\lean{Data.dirCost}), main height $h_{\mathrm{main}}$, expected ask $\mathrm{mainAsk}$, remainder $\RR$, and height per row $h_0$ (\lean{Data.heightPerRow}):
+\begin{align}
+\UU &:= \sum_{\sigma \in \Phi} \bigl(\mathrm{jetSize}(w_0(\sigma)) - \mathrm{primeSum}(w(\sigma), \sigma)\bigr), \qquad h_{\mathrm{main}} := m k \UU, \label{eq:dirCost-def} \\
+\mathrm{mainAsk} &:= a\left(\log a - 1 - \ell_d - \frac{1}{f}\sum_{\tau \in \Phi}\log w(\tau)\right), \qquad \RR := \sum_{\tau \in \mathrm{tops}} \bigl(\mathrm{primeSum}(a, \tau) - \mathrm{mainAsk}\bigr), \label{eq:mainAsk-def} \\
+h_0 &:= m \left(\sum_{\tau \in \mathrm{tops}} \bigl(\mathrm{jetSize}(a) - \mathrm{primeSum}(a, \tau)\bigr) + k\UU\right) - \#\mathrm{tops}\cdot a \log N. \label{eq:heightPerRow-def}
+\end{align}
+
+\begin{proposition}[Level-$N$ Cancellation of Stirling Excess; \lean{Data.heightPerRow\_le}]\label{prop:heightPerRow}
+For any admissible datum $D : \lean{Data P}$,
+\begin{equation}\label{eq:heightPerRow-le}
+h_0 \le h_{\mathrm{main}} - m\RR + \BB, \qquad \text{where } \BB = f a (\log b)^3.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Set $\bar{w} := \frac{1}{f}\sum_{\tau \in \Phi} \log w(\tau)$ and $G := \log\bigl(\frac{g\,\rd_E}{2\pi}\bigr)$. By Stirling's upper bound $\log(a!) \le a\log a - a + 1 + \frac{1}{2}\log a$ and~\eqref{eq:bigOmega},
+\[
+\mathrm{jetSize}(a) - \mathrm{mainAsk} = \log(a!) + a(G - \ell_d) - a(\log a - 1 - \ell_d - \bar{w}) \le a(\bar{w} + G) + 1 + \tfrac{1}{2}\log a.
+\]
+Note that $\ell_d$ and $a(\log a - 1)$ cancel identically! By Definition~\ref{def:admissible-data}, $\log N \ge \lambda = m(\bar{w} + G) - (G + \frac{15}{2}\log b)$. Substituting into the algebraic identity $h_0 = h_{\mathrm{main}} - m\RR + \#\mathrm{tops}\cdot\bigl(m(\mathrm{jetSize}(a) - \mathrm{mainAsk}) - a\log N\bigr)$ cancels $m a (\bar{w} + G)$ identically and gives
+\[
+h_0 \le h_{\mathrm{main}} - m\RR + \#\mathrm{tops}\left(m\bigl(1 + \tfrac{1}{2}\log a\bigr) + a\left(G + \tfrac{15}{2}\log b\right)\right).
+\]
+Since $G = \log(g\,\rd_E / 2\pi) \le 23\log b$ and $m\log a \ll \sqrt{x}\log b \ll a$, the last term is at most $\#\mathrm{tops}\cdot 32 a\log b \le f a (\log b)^3 = \BB$.
+\end{proof}
+
+Next, call a prime $p$ \emph{short} (\lean{Data.IsShortPrime}) if $m \mid (p - 1)$ or $m \mid (p + 1)$. Define the local loss and allowed loss (\lean{Data.loss}, \lean{Data.allowedLoss}) by
+\begin{equation}\label{eq:allowedLoss}
+\mathrm{loss}(p) := f a (\log b)^2 \cdot \frac{\mathbf{1}_{\mathrm{short}(p)} m + \mathbf{1}_{\neg\mathrm{short}(p)}}{p}, \qquad
+\mathrm{err}(p) := \begin{cases}
+3\,\mathrm{loss}(p) & \text{if } p < x_1 \text{ prime},\ \chi_d(p) \neq 1, \\
+4 m f b & \text{if } p = N, \\
+0 & \text{otherwise.}
+\end{cases}
+\end{equation}
+
+\begin{proposition}[Global Budget for Allowed Losses; \lean{sum\_allowedLoss\_mul\_log\_le}]\label{prop:sum-allowedLoss}
+For every finite set $U \subset \N$,
+\begin{equation}\label{eq:sum-allowedLoss}
+\sum_{p \in U} \mathrm{err}(p) \log p \le \BB = f a (\log b)^3.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For each $1\le c\le\lfloor x_1\rfloor$ place the weight $6fa(\log b)^2\log(x_1)/c$ at each of $N,mc-1,c,mc+1$, counting repetitions. At an ordinary nonsplit prime use $c=p$. At a short prime write $p=mc\pm1$ and use $m/p\le 2/c$. In both cases $\log p\le\log x_1$. At $N$ the datum's level and scale inequalities give $4mfb\log N\le6fa(\log b)^2\log x_1$, which is covered by the $c=1$ weight. These nonnegative weights therefore majorize the allowed losses on any finite set $U$. The total majorant is bounded by
+\[
+24fa(\log b)^2\log(x_1)(1+\log x_1)\le\BB
+\]
+using the harmonic sum and the datum's scale hierarchy.
+\end{proof}
+
+\subsection{Seesaw Identity, Twisted Hecke Repair, and Assembly of Theorem~A}
+
+The proof of Theorem~A in \lean{ShortAndEnough.lean} combines Propositions~\ref{prop:heightPerRow}--\ref{prop:sum-allowedLoss} with four deep automorphic/local inputs from \lean{New/Seesaw/}, \lean{New/Columns/}, and \lean{New/TwistedHecke/}:
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Short integral basis (\lean{span\_short\_ramifiedColumns}):} Using short integral basis matrices at definite classes and Weyl evaluations on arrays of roots of unity, followed by the product of ramifying central differences, $\mathrm{ramifiedColumns}$ is spanned by integral elements $\varphi \in \mathrm{integralRamified}$ whose values satisfy the pointwise squared Weyl bound $e^{\BB}$ at every conjugate.
+\item \emph{$m$-stage Kudla seesaw identity (\lean{Data.seesaw}):} There exists one $c\in\C^\times$ such that for each twist $\vartheta$ there is a good datum $\Psi$ with $\iota_\vartheta(\PP(c\varphi))=B_\mu(\vartheta,\Psi)\varphi$ for every ramified column $\varphi$. The map on the left is the unprojected chain. The good projection is applied in the assembly.
+\item \emph{Archimedean norm bound (\lean{Data.weylNormSq\_Bmu\_le}):} For $\vartheta=1$, fix $\sigma$ and assume the squared Weyl norm of $\sigma\circ\varphi(g)$ is at most $e^B$ at every $g$. At every output point the squared Weyl norm satisfies
+\[
+\|\sigma(B_\mu^\Psi(1)\varphi)\|^2 \le \exp\!\left(B + h_0 + 2 \sum_{p \in \mathrm{nonsplitPrimes}} \mathrm{gain}(p)\log p + \BB\right).
+\]
+\item \emph{Local divisibility and index bound (\lean{Data.exists\_indexDvd\_Bmu\_divisible}):} For every prime $p$ and every integer $\beta < \mathbf{1}_{p \in \mathrm{nonsplitPrimes}}\,\mathrm{gain}(p) - \mathrm{err}(p) + 1$, there exists an $\OO_\iota$-submodule $S \subseteq \mathrm{integralColumns}$ with \lean{IndexDvd} divisor $p^l$, $l\le\mathrm{err}(p)\dim_\C C$. The same module works for every twist $\vartheta$ of level norm coprime to $p$ and every good datum $\Psi$ for that twist. For each $\varphi\in S\cap\mathrm{ramifiedColumns}$, the form $p^{-\beta}B_\mu(\vartheta,\Psi)\varphi$ is $\iota$-integral.
+\begin{itemize}
+\item At $p = N$, this uses the local Fourier operator on $\mathrm{ramifiedColumns}$ (\lean{gaugeLe\_Bmu\_at\_N}).
+\item At "served" inert primes $p < x_1$ (where $p$ is inert, non-short, and $o_0(p) = \ord(-p \bmod N_0)$ is odd and $\le \mathfrak{r}_p = \lceil \log_p m\rceil$), top-to-top collisions $(-p^e)\tau \in \mathrm{tops}$ are repaired by applying the Frobenius-twisted scaled split Hecke operator $Y = \prod_{l \in \Lambda} p^{A_l} T_{l, \mathfrak{r}_p}$ once per lift (\lean{exists\_hecke\_transfer}, \lean{gaugeLe\_Bmu\_of\_isMarked}), invoking the shared split Hecke transfer of Chapter~\ref{sec:cm-theta} with target-stage factor $q^{\binom{i}{2}}$ and clearing exponent $\delta_p = \mathfrak{r}_p f(n(m) + \mathfrak{r}_p)$, whose index on $Y^m \mathcal{M} + p^{j_p}\mathcal{M}$ is bounded by Schur--Weyl elementary divisor estimates (\lean{hasType\_twisted\_hecke}).
+\item At un-served non-split primes $p < x_1$, $m\cdot\mathrm{collisionSum}(p, \emptyset) \le \mathrm{loss}(p)$ directly (\lean{mul\_collisionSum\_le\_loss}).
+\end{itemize}
+\end{enumerate}
+
+\paragraph{Finite cuts and period normalization.}
+At stage $k$, write $S_k$ for the finite Bessel group and $J_k$ for the twist level. Choose one coset per $S_k$-orbit from the compact support set modulo $J_k$, and saturate this finite choice by $S_k\cap A_k$, where $A_k$ is the chosen compact open. At stage zero use the chosen level, and at positive stages use the maximal compact and the bounded differences of valuations of adapted line parameters at the twist places. For the orbit of $xJ_k$ the covering multiplicity is
+\[
+[S_k\cap xJ_kx^{-1}:S_k\cap xJ_kx^{-1}\cap A_k].
+\]
+In the finite quotient by the normal core, every element has order dividing a power of the twist level norm. This follows by raising local level elements to a common power that puts them inside the conjugation preimage of the compact. Hence the multiplicity divides a power of the level norm. Normalizing Haar measure to give $S_k\cap A_k$ mass one makes the weighted covering function $1_{T_k}/\mathrm{mult}$ integrate to one along each covered orbit. In the period formula the standard level index cancels the measure of a single finite coset.
+
+Unfold the outer lift by swapping it to the test form and applying the Bessel-period identity. Each step replaces an evaluation $S(y)$ by the sum of $S(y[k\leftarrow t])/\mathrm{mult}(t)$ over the cut. The base step is the integral against the Poincar\'e series. In the trivial twist the number of cosets per stage is bounded by $C_*=\mathrm{cutBound}=g_{\rm prod}^{f n(m)^2}$, using the principal-level relative index. Thus the cut combination has size at most $C_*^m$ and its coefficients are integral away from the twist level. The final-stage coefficient pairing supplies the archimedean argument to the unfolding. If $a_*$ denotes the resulting scalar and $C$ the common reduced-vacuum scalar with denominator $C_*^{2m}=\mathrm{cutBound}^{2m}$, the normalized scalar in the identity is $\mathrm{normUnit}(a_*C/C_*^{2m})$. Finite level invariance follows by permutation of the cut and invariance of its multiplicity. This lets the normalized data be expanded into the jointly invariant good datum. The terminal equality follows by testing all inner products on the last stage and applying the branching restriction.
+
+\paragraph{Squared chain norm.}
+Joint invariance and trivial class stabilizers give a sum over tuples of definite classes and the support of $\Psi$. Apply the triangle inequality for the square root of the squared Weyl norm, with class count at most $\exp(x^{30})$ per stage and coefficient sum at most $\exp(x^{60})$. For row length $d$ the squared jet estimate contributes $\log(d!)+d\log(g_{\rm prod}/\Omega)+d/(a+1)$, alongside the Gaussian normalization terms. The branching restriction contributes $x^{70}-\sum_\tau\mathrm{branchExp}(\tau)\log N$ to the logarithm of the squared bound. The row comparison with the initial short rows and the long first row on the tops uses $(r+e)!/r!\le(r+e+1)^e$. Expanding $\mathrm{primeSum}$ into prime powers gives the gain sum in (iii). For each stage and infinite place the sum of row increments is at most $b_1+b_2+n(m)h_2^2\le16b$. The logarithmic cost per increment is at most $\log(2a+1)+\log(g_{\rm prod}/\Omega)\le25\log b$. The branch error beyond $-|\mathrm{tops}|a\log N$ is at most $2fb\log N\le60mfb\log b$. The Gaussian terms over all stages cost at most $x^{55}$, using $N_1\le x^{13}$, $n(m)\le x^6$, and $f\le x^{12}$. With the class counts, coefficient sum, branching matrix cost, and terms $d/(a+1)\le2$, the remaining error is at most $x^{72}$. Therefore the entire excess is bounded by
+\[
+460mfb\log b+x^{72}\le 920fa(\log b)/\sqrt{x}+fa\le\BB.
+\]
+
+\paragraph{Truncated index bounds.}
+In the twisted Hecke argument, the lattice model is the tensor of symmetric powers for a cycle of alternating Frobenius-linked embeddings, with the inverse transpose action at odd letters. Two rectangular depth maps split the operator's diagonal $p^{\mathrm{depth}}$ using $w^2=p$. Each factors into a primitive matrix and a square determinant factor. Depth counting bounds the sum of the exponents of the latter. On the primitive image the generic-matrix projector pairs to a scalar times the identity modulo a power of $w$. The exceptional rank is bounded by the codimension available in the finite-field excess condition after counting parahoric cosets. In the lattice pairing argument the ordinary part costs a determinant factor, and each exceptional coordinate costs at most the truncation exponent. This yields a sum bound on truncated elementary-divisor exponents. For the columns the parahoric is the intersection obtained by conjugating the integral group by $\operatorname{diag}(pI_r,I_{k-r})$. Integral class representatives and the trivial class stabilizers give the required finite coset indexing. The resulting bounds add over the marks and their $m$ repetitions.
+
+At $N$, the paired translation sum converts to a residue last-column indicator and a last-row additive character. On the ramified columns only residue vectors primitive at all indicated places contribute. Changing basis to the last coordinate and moving the Fourier operator through successive last-column lifts gives the chain with data named by the last basis vector at the diagonal points, applied to $F^{\varrho+1}\varphi$. For the split local group let $D_j$ be the part of $\mathrm{diagN}$ on $\mathrm{piPlaces}$, $C_j$ its complementary part, and $J_j=C_jD_j$. At stage $j$ let $A_j(g)$ and $B_j(h)$ be the determinant characters for the source and target matrix in the naming law, including absolute-value exponents $-n(j+1)/2$ and $-n(j)/2$ respectively. Their character is the same base change of $\mathrm{chainChar}(\vartheta,j+1)$. The scalar of the chain is
+\[
+\prod_{i<\varrho+1}\left(A_{2i}(D_{2i})B_{2i+1}(C_{2i+2})\,o_i
+ \prod_{j<2i+2}\frac{A_j(J_j)}{B_j(J_{j+1})}\right),
+\qquad
+o_i=(N^{n(2i+1)}-1)^f.
+\]
+In each ratio the characters cancel, leaving a nonnegative power of $N$. The two outer determinant characters each cost at most $N^{2fb}$, giving $N^{2mfb}$ for the scalar. Each named datum costs at most $N^{fb}$, giving $N^{3mfb}$ for the restricted chain. The Fourier submodule has divisor $N^l$ with $l\le4mfb\dim_\C C$, from diagonal Schur matrices and the sum of last-coordinate tableau weights. Thus the level-prime construction clears a different denominator through the Fourier-power preimage.
+
+\paragraph{The root comparison and the finite arrow evaluation.}
+In the root lemma let $U$ be the auxiliary variable, $u_s,v_s$ the two root variables in letter $s$, and $\omega=(c(u_i)-c(v_i))/q_0$. Away from the distinguished letter, write $R_s=P_0^{(s-i)\bmod N_{\rm cyc}}$. The two corrected substitutions are
+\[
+X_{v_s}\mapsto X_{v_s}U^{q_0R_s}-\varepsilon_s X_{u_s}U^{R_s},
+\qquad
+X_{u_s}\mapsto X_{u_s}-\varepsilon_s X_{v_s}.
+\]
+In the negative Gauss filtration the corrections increase the weight by at least $2/25$ and $2/5$. In the positive filtration, compose the same substitution with the signed root action and Taylor translation at $t=\iota_i(r)$. The iterated Frobenius congruence turns the two binomial differences into pure $U$ powers modulo $w^2$, where $w^2=p$. The two coefficient units of filtration available in the error dominate the root weight difference, which is at most $8/5$. At $i$ the merged variable contributes $X_{v_i}((U+t)^{q_0}-t)$ with leading weight $c(v_i)+q_0\omega=c(u_i)$. Applying the composed substitution to the inverse translate of the input gives the Taylor transform of the original extracted polynomial. Its leading coefficient survives modulo $w^{l+1}$ and its degree is at most $M\cdot\alpha$. Its Taylor vanishing makes it divisible by the monic product of residue-root factors of total degree $q_0(E\cdot\alpha)$. This gives the excess inequality used in the two depth matrices and in the flag count.
+
+For each finite paired evaluation the neighbour construction adjusts the degree-zero frame to an integral matrix $B$. In the two finite frame coordinates the left inverse carries the additional flip scalar $t=s^{-1}$, and the source projection consists of the nonstring rows of the intermediate even lattice. The adjoint $B^*$ preserves the required weighted translations because off $N$ every nonzero matrix entry joins equal local weights. Also $B^*\mathrm{stackedTFin}=0$, since the source projection kills both string maps. The integral zero-term comparison therefore applies the shifted vacuum formula with argument $B^*y$. In a middle pair the left and right midpoint corrections, after dividing by their respective lattice scales, are $c-x_e/\pi$ and $\bar\epsilon c-x_{e'}/\pi$. In the terminal pair the extra right coordinate enters the left string through $z/\pi$. The right space is standard and the correction in the left string is
+\[
+(c-x_e/\pi)+\epsilon(\bar\epsilon c-x_{e'}/\pi),
+\qquad \epsilon\bar\epsilon=-1.
+\]
+The neighbour congruences give integrality in both cases. The pair combinations have denominators dividing $\mathrm{cutBound}^4$, hence the pure tensor has denominator $\mathrm{cutBound}^{2m}$. This gives the finite evaluation used in (ii). The full two filtration comparisons and entrywise arrow calculations are in the accompanying short forms notes.
+
+\begin{theorem}[Theorem A --- Short Forms; \lean{Data.short\_forms}]\label{thm:A-short-forms}
+There exists a rational number $q > 0$ such that, setting $B_s := q \cdot P_s : \mathrm{ramifiedColumns} \to \mathrm{rows}$:
+\begin{enumerate}[label=(\alph*)]
+\item the subset $S \subseteq \mathrm{integralRamified}$ of elements $\varphi$ satisfying
+\[
+\|\Theta_1(B_s \varphi)\|_\sigma^2 \le \exp\bigl(h_{\mathrm{main}} - m\RR + L\bigr) \qquad (\forall s \in \GG,\ \forall \sigma \in \Aut(\C),\ L := \BB\log b)
+\]
+spans $\mathrm{ramifiedColumns}$ over $\C$;
+\item for every finite $T \subseteq \GG$ and every finite tuple $y = (y_1, \dots, y_n)$ with $y_i \in \bigcup_{s \in T} B_s(\mathrm{integralRamified})$, one has $\IndexLe\bigl(y,\, |T|\dim_\C(C)\BB\bigr)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $U_0 := \mathrm{nonsplitPrimes} \cup \{N\}$, and for each prime $p \in U_0$ set $g_p := \lfloor \mathrm{err}(p) - \mathbf{1}_{p \in \mathrm{nonsplitPrimes}}\,\mathrm{gain}(p)\rfloor \in \Z$ (and $g_p = 0$ for $p \notin U_0$). Define the positive rational number (\lean{exists\_rat\_log\_eq\_and\_padic\_norm\_eq})
+\[
+q := \prod_{p \in U_0} p^{g_p} \in \Q_{>0},
+\]
+so $\log q = \sum_{p \in U_0} g_p \log p$ and $|q|_p = p^{-g_p}$ for every prime $p$.
+
+For~(a), let $S$ be the short spanning set of $\mathrm{ramifiedColumns}$ from~(i). For any $\varphi \in S$, $s \in \GG$, and $\sigma \in \Aut(\C)$, scaling by $q$ multiplies squared norms by $q^2 = e^{2\log q}$, so~(ii) and~(iii), followed by the good-projection norm estimate with cost $x^{99}$, give
+\[
+\|\Theta_1(B_s\varphi)\|_\sigma^2 \le \exp\!\left(x^{99}+2\log q + 2\BB + h_0 + 2\sum_{p \in \mathrm{nonsplitPrimes}}\mathrm{gain}(p)\log p\right).
+\]
+Using $g_p \le \mathrm{err}(p) - \mathbf{1}_{p \in \mathrm{nonsplitPrimes}}\mathrm{gain}(p)$, the terms $2\sum \mathrm{gain}(p)\log p$ cancel identically! Applying Propositions~\ref{prop:heightPerRow} and~\ref{prop:sum-allowedLoss} yields
+\[
+x^{99}+h_{\mathrm{main}}-m\RR+3\BB+2\sum_{p\in U_0}\mathrm{err}(p)\log p\le h_{\mathrm{main}}-m\RR+5\BB+x^{99}\le h_{\mathrm{main}}-m\RR+L.
+\]
+
+For~(b), define $e(p) := |T|\dim_\C(C)\,\mathrm{err}(p)\log p$. By Proposition~\ref{prop:sum-allowedLoss}, $\sum_{p \in U} e(p) \le |T|\dim_\C(C)\BB$ for every finite $U$. At any prime $p$, setting $\beta := -g_p = \lceil \mathbf{1}_{p \in \mathrm{nonsplitPrimes}}\mathrm{gain}(p) - \mathrm{err}(p)\rceil < \mathbf{1}_{p \in \mathrm{nonsplitPrimes}}\mathrm{gain}(p) - \mathrm{err}(p) + 1$, input~(iv) provides an $\OO_\iota$-submodule $S_p \subseteq \mathrm{integralColumns}$ of index dividing $p^{l_p}$ ($l_p \le \mathrm{err}(p)\dim_\C C$) on which $q \cdot B_\mu^\Psi(\vartheta)\varphi$ is $\iota$-integral for all $\varphi \in S_p \cap \mathrm{ramifiedColumns}$ and all $\vartheta$ coprime to $p$. The good projection preserves the local gauge. In the sum of the translate modules and the module of rows with integral lifts, process the translates in succession. At each step an integral matrix sends the current translate components into the integral-lift module and keeps each other component in its respective module. The product of these matrices has determinant dividing $p^{|T|l_p}$, producing an $\OO_\iota$-matrix $u$ with $|\iota(\det u)|_p \ge p^{-|T| l_p} \ge e^{-e(p)}$ clearing all denominators of $\Theta_\vartheta(y)$.
+\end{proof}

@@ -1,0 +1,45 @@
+\section{Parameters, Scales, Cancellation Ledger, and Error Budget}\label{app:scales}
+
+\subsection{Explicit Parameter Bounds (\lean{Magnitudes.lean}, \lean{IndexTypes.lean})}
+
+For fixed $P = (N_0, d)$ and admissible $D : \lean{Data P}$ satisfying~\eqref{eq:scale-hierarchy}:
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Symbol & Definition / Lean Name & Explicit Bounds \\
+\midrule
+$x, x_1, b$ & \lean{Data.x}, \lean{Data.x\_1}, \lean{Data.b} & $(\log b)^{100} \le x$, $x^{10^6} \le x_1$, $x_1^{10^6} \le b$, $(\log x_1)^6 \le \log b$ \\
+$m$ & \lean{Data.m} ($2^{e_m + 1}$) & $\sqrt{x} \le m \le 2\sqrt{x}$, $m \ge 10^4$ even \\
+$s$ & \lean{Data.s} ($22(e_m + 1)$) & $s \le 32\log x$, $2^s = m^{22}/2^{22} \asymp x^{11}$ \\
+$r, k, t$ & \lean{Data.r}, \lean{k}, \lean{t} & $r = 3^{e_r+1} \in [x^5, 3x^5]$, $k = r + 1 - m$ even, $t = 5r$ odd \\
+$h_2, h$ & \lean{Data.h\_2}, \lean{h} & $h_2 = r^8 \in [x^{40}, 3^8 x^{40}]$, $h = 2 h_2$ \\
+$f, \#\mathrm{tops}$ & \lean{Data.f}, \lean{\#Data.tops} & $\#\mathrm{tops} = D_{\mathrm{tow}}(s) \in [x^{11}, x^{11}(\log b)^{1/5}]$, $f = \varphi(N_0)\#\mathrm{tops}$ \\
+$\#\mathrm{thick}$ & \lean{\#Data.thick} & $\#\mathrm{thick} \ge \#\mathrm{tops}/\log b$ (in \lean{exists\_data}) \\
+$\rd_E$ & \lean{Data.rootDisc} & $x^{10} \le \rd_E \le x^{12}$ \\
+$a, b_1, b_2$ & \lean{Data.a}, \lean{b\_1}, \lean{b\_2} & $a \in [xb, xb + N_1]$, $b_1 \in [a/x, a/x + N_1]$, $b_2 \in [a/x_1, a/x_1 + N_1]$ \\
+$g_0, g_1, g$ & \lean{Data.g}, \lean{gProd} & $g_0 \neq g_1 \in [b^{10}, b^{11}]$, $g = g_0 g_1 \in [b^{20}, b^{22}]$ \\
+$N$ & \lean{Data.N} & $\log N \in [\lambda, \lambda + \sqrt{\log b}] \subset [m\log b, 30 m\log b]$ \\
+$\BB, L, B_0$ & \lean{budget}, $L$, \lean{B\_0} & $\BB = f a (\log b)^3$, $L = f a (\log b)^4$, $B_0 = \BB/(mk)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Master Main-Term Cancellation Ledger}
+
+Every large quantity cancelling in \lean{heightPerRow\_le}, \lean{remainder\_eq}, \lean{short\_forms}, \lean{integral\_forms\_long}, and \lean{star\_inequality} is accounted for below (see also \texttt{verification/cancellation\_ledger.md}):
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{$d_T h_{\mathrm{main}} = d_T m k \UU$ ($\asymp d_T x^{4.5} f a \log b$):} Cancels \emph{identically} between Theorem~A (upper bound) and Theorem~C (lower bound) in Theorem~\ref{thm:star}.
+\item \emph{$m \#\mathrm{tops}\cdot a(\bar{w} + G)$:} Cancels \emph{identically} against $-\#\mathrm{tops}\cdot a\log N$ via $\log N \ge \lambda$ in Proposition~\ref{prop:heightPerRow}, leaving residual $\le \#\mathrm{tops}(m(1 + \frac{1}{2}\log a) + a(G + \frac{15}{2}\log b)) \le \BB$.
+\item \emph{$m \#\mathrm{tops}\cdot a(\log a - 1)$ and $\ell_d$:} Cancel \emph{identically} between $\mathrm{jetSize}(a)$ and $\mathrm{mainAsk}$ in Proposition~\ref{prop:heightPerRow}; in Proposition~\ref{prop:remainder-eq}, $\ell_d$ cancels identically against $\RePart\MM_{d,1}(1) = -1 - \ell_d$.
+\item \emph{$\RePart\MM_{d, N_0}(1)$:} Cancels \emph{identically} between $R_{d, N_0}(x)$ and $R_{d, N_0}(x_1)$ in Proposition~\ref{prop:remainder-eq}.
+\item \emph{$2\sum_{p \in \mathrm{nonsplitPrimes}} \mathrm{gain}(p)\log p$:} Cancels \emph{identically} against $2\log q$ in Theorem~\ref{thm:A-short-forms}, leaving $2\sum \mathrm{err}(p)\log p \le 2\BB$.
+\item \emph{Transcendental Petersson norms on $\mathrm{rows}$ and $W_j$:} Cancel \emph{identically} in $\mathfrak{z}(\theta_\iota)/\mathfrak{z}(1)$ (Proposition~\ref{prop:one-determinant}) and in $\lambda_j(1)/\lambda_j(\theta_\iota)$ (Lemma~\ref{lem:det-compressedGramOp}).
+\end{enumerate}
+
+\subsection{Per-Dimension Error Budget in $(\star)$}
+
+Dividing by $d_T > 0$ in Theorem~\ref{thm:star}, the total error budget is:
+\[
+\underbrace{L}_{\text{Thm A(a)}} + \underbrace{3L}_{\text{Thm C}} + \underbrace{\frac{4}{b^2}\cdot(b^2 x^{99})}_{\text{Thm B defect}} + \underbrace{2 \cdot 5\log(1 + b^2)\BB}_{\text{Thm A(b)+B index}} = 4L + 4 x^{99} + 10\log(1 + b^2)\BB \le (\log b)^2 \BB = f a (\log b)^5.
+\]

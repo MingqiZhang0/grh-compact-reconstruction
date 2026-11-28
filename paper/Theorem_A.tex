@@ -1,0 +1,913 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,amsfonts,mathtools}
+\usepackage{bm}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[margin=1.1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+% Theorem environments
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{hypothesis}[theorem]{Hypothesis}
+\newtheorem{construction}[theorem]{Construction}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Standard mathematical macros
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\A}{\mathbb{A}}
+\newcommand{\Qp}{\mathbb{Q}_p}
+\newcommand{\Qell}{\mathbb{Q}_\ell}
+\newcommand{\Zp}{\mathbb{Z}_p}
+\newcommand{\Zell}{\mathbb{Z}_\ell}
+\newcommand{\Qbar}{\overline{\mathbb{Q}}}
+\newcommand{\Qellbar}{\overline{\mathbb{Q}}_\ell}
+\newcommand{\Qpbar}{\overline{\mathbb{Q}}_p}
+
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\EE}{\mathcal{E}}
+\newcommand{\PP}{\mathcal{P}}
+\newcommand{\BB}{\mathcal{B}}
+\newcommand{\RR}{\mathcal{R}}
+\newcommand{\MM}{\mathcal{M}}
+\newcommand{\UU}{\mathsf{U}}
+\newcommand{\GG}{\mathsf{G}}
+\newcommand{\lean}[1]{\texttt{#1}}
+
+\DeclareMathOperator{\RePart}{Re}
+\DeclareMathOperator{\ImPart}{Im}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\SL}{SL}
+\DeclareMathOperator{\Ugp}{U}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\Norm}{N}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\vol}{vol}
+\DeclareMathOperator{\rk}{rk}
+\DeclareMathOperator{\codim}{codim}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Ind}{Ind}
+\DeclareMathOperator{\Res}{Res}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator{\Frob}{Frob}
+\DeclareMathOperator{\id}{id}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rd}{rd}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\IndexLe}{IndexLe}
+\DeclareMathOperator{\IndexDvd}{IndexDvd}
+\DeclareMathOperator{\HasType}{HasType}
+\DeclareMathOperator{\normUnit}{normUnit}
+
+\title[Theorem A: Short Forms in \texttt{grh-compact}]{Theorem~A (Short Forms): A Conventional Mathematical Reconstruction from \texttt{grh-compact}}
+
+\author[]{GRH-Compact Mathematical Reconstruction Project (\texttt{MingqiZhang0/grh-compact-reconstruction})}
+
+\date{November 2026 --- Standalone Exposition of Theorem~A (\texttt{Data.short\_forms})}
+
+\subjclass[2020]{Primary 11F27, 11G15; Secondary 11F70, 11M26, 11S31, 14L05}
+\keywords{Short forms, complex multiplication, supersingular formal groups, Schur-jet valuation, Kudla seesaw, twisted Hecke operators, elementary divisors, Generalized Riemann Hypothesis}
+
+\begin{document}
+
+\begin{center}
+{\large\bfseries AI-Assisted Mathematical Reconstruction --- Standalone Exposition of Theorem~A}
+\end{center}
+\vspace{0.5em}
+
+\begin{abstract}
+This standalone exposition presents a conventional mathematical reconstruction of \emph{Theorem~A} (\emph{Short Forms}, formalized as \lean{Data.short\_forms} in \lean{src/New/Endgame/ShortAndEnough.lean} of \texttt{grh-compact}, frozen at commit \texttt{72fead102f663d5c7a407964a13dc0cf9d977207}). Theorem~A produces a single positive rational rescaling factor $q \in \Q_{>0}$ acting on the projected Poincar\'e maps $P_s : \mathrm{ramifiedColumns} \to \mathrm{rows}$ so that: (a) a $\C$-spanning set of integral ramified columns maps to forms whose archimedean theta evaluations at the trivial twist satisfy a sharp squared-norm bound governed by $h_{\mathrm{main}} - m\RR$, encoding the weighted non-split prime sum; and (b) every finite family of images across a finite translate set $T \subseteq \GG$ satisfies a uniform lattice-index bound $\IndexLe(y, |T|\dim_\C(C)\BB)$ across all primes $\ell$, all $\ell$-adic embeddings $\iota$, and all $m$-fold twists $\vartheta$ of conductor coprime to $\ell$.
+
+The exposition develops the \texttt{GAP-1} and \texttt{GAP-2} dependency chain: CM formal-group normal forms and three-term log-theta expansions, arithmetic tight $\OO_K$-frames, null-cone integrality, multivariable Schur-jet valuations via integral minor bases and null-coupling frames, finite Weil theta realization, split-place Hecke transfer, $m$-stage Kudla seesaw duality via orbit-saturated finite cuts and adjusted-frame pair evaluations, explicit archimedean chain-norm bounds, twisted Hecke elementary divisors via root-filtration Gauss comparisons and invariant class means, and split level-$N$ Fourier gauge estimates. Under the governing source-fidelity assessment (\texttt{verification/SOURCE\_FIDELITY\_COMPLETION\_REPORT.md}), the mathematical completeness of the full short-forms estimates remains undetermined; this exposition has not undergone local Lean build reproduction or independent human peer review.
+\end{abstract}
+
+\maketitle
+
+\tableofcontents
+
+\section{Statement of Theorem~A and Arithmetic Setup}\label{sec:setup}
+
+Throughout this document, all references to upstream formal declarations refer to the compact Lean~4 formalization \texttt{grh-compact} at frozen commit \texttt{72fead102f663d5c7a407964a13dc0cf9d977207} (Lean \texttt{v4.35.0}, Mathlib \texttt{56a00585}). We collect here the precise arithmetic hypotheses, spaces, and quantities entering Theorem~A.
+
+\subsection{Base Parameters, Cyclotomic CM Tower, and Admissible Data}
+
+\begin{definition}[Base Parameters; \lean{Parameters}]\label{def:parameters}
+A \emph{base parameter pair} $P = (N_0, d)$ consists of an integer $N_0 \ge 1$ and a rational prime $d$ satisfying
+\begin{equation}\label{eq:base-params}
+18480 \mid N_0 \quad (18480 = 2^5 \cdot 3 \cdot 5 \cdot 7 \cdot 11), \qquad d \equiv \frac{N_0}{2} - 1 \pmod{N_0}.
+\end{equation}
+Equivalently, $N_0 \mid 2(d+1)$ and $N_0 \nmid (d+1)$. Set $K := \Q(\sqrt{-d})$, let $\chi_d(n) := \left(\frac{n}{d}\right)$ be the Legendre symbol modulo $d$, and let $\ell_d := \gamma - \RePart\frac{L'}{L}(1, \chi_d)$ be the Chowla--Selberg constant of $K$.
+\end{definition}
+
+\begin{lemma}[Arithmetic Properties of $P = (N_0, d)$]\label{lem:base-props}
+For any base parameter pair $P = (N_0, d)$:
+\begin{enumerate}[label=(\alph*)]
+\item $d \equiv 15 \pmod{16}$ (so $d \equiv 7 \pmod 8$ and $d > 64$), $\gcd(N_0, d) = 1$, $K$ has fundamental discriminant $-d$, $\OO_K = \Z[c_0]$ with $c_0 := \frac{1 + \sqrt{-d}}{2}$, and $\OO_K^\times = \{\pm 1\}$.
+\item Every prime $p \mid 6N_0$ (in particular every $p \le 11$) splits in $K$: $\chi_d(p) = +1$. Hence every prime $p$ with $\chi_d(p) \neq 1$ satisfies $p \ge 13$.
+\item For every integer $n \ge 0$, $d^n \not\equiv -1 \pmod{N_0}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $32 \mid N_0$, $d \equiv N_0/2 - 1 \equiv 15 \pmod{16}$, and $\gcd(N_0, d) = 1$ since $N_0 \mid 2(d+1)$ and $d$ is odd. For $p = 2$, $d \equiv 7 \pmod 8$ gives $\chi_d(2) = 1$. For odd $p \mid 6N_0$, $p \mid \frac{d+1}{4} = c_0\bar{c}_0$, so $-d \equiv 1 \pmod p$ and quadratic reciprocity gives $\chi_d(p) = \left(\frac{-d}{p}\right) = +1$. Finally $(N_0/2 - 1)^2 \equiv 1 \pmod{N_0}$, so $d^n \bmod N_0 \in \{1, N_0/2 - 1\}$, neither of which is $-1 \pmod{N_0}$.
+\end{proof}
+
+For a positive integer $s$, set
+\[
+D_{\mathrm{tow}}(s) := 3^{\lfloor \log_3 s \rfloor + 5} \cdot 2^s, \qquad N_1 := N_0 \cdot D_{\mathrm{tow}}(s), \qquad M_\omega(s) := (N_0 d)^{s + 6},
+\]
+and define the abelian CM field $E := K(\zeta_{N_1})$. Since $\gcd(N_1, d) = 1$, $K \cap \Q(\zeta_{N_1}) = \Q$, and fixing a complex embedding of $K$ identifies the set $\Phi$ of complex places of $E$ extending it with $\Gal(E/K) \cong (\Z/N_1\Z)^\times$, of cardinality $f := |\Phi| = \varphi(N_1) = \varphi(N_0) D_{\mathrm{tow}}(s)$. For $\nu$ coprime to $N_1$, we write $\mathrm{placeOfInt}(\nu) \in \Phi$ for the element corresponding to $\nu \pmod{N_1}$. The \emph{top places} are
+\[
+\mathrm{tops} := \{\tau \in \Phi : \tau \equiv 1 \pmod{N_0}\}, \qquad \#\mathrm{tops} = D_{\mathrm{tow}}(s) = \frac{f}{\varphi(N_0)}.
+\]
+
+\begin{definition}[Admissible Data Package; \lean{Data P}]\label{def:admissible-data}
+Fix $P = (N_0, d)$ and the explicit constant $C_P \ge 64$ depending only on $P$ (bounding $N_0, d, |\ell_d|$, and cyclotomic constants). An \emph{admissible data package} $D : \lean{Data P}$ consists of real scales $x, x_1, b > 1$, integers $s, m, r \ge 1$, a subset $\mathrm{thick} \subseteq \Phi$ with $\sigma \equiv -1 \pmod{N_0 \cdot 3^{\lfloor \log_3 s\rfloor + 5}}$ for all $\sigma \in \mathrm{thick}$ (and satisfying the three-term-free condition on the $2$-primary quotient), distinct primes $g_0, g_1 \in [b^{10}, b^{11}]$ congruent to $1 \pmod{N_1 d}$ with $M_\omega(s)^2 \mid (g_i - 1)$, and $\pi_G \in \OO_K$ with $\pi_G \overline{\pi_G} = g_0 g_1 =: g \in [b^{20}, b^{22}]$, such that:
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Scale hierarchy:}
+\begin{equation}\label{eq:scale-hierarchy}
+10^{12} C_P \le \log\log b, \quad (\log b)^{100} \le x, \quad x^{10^6} \le x_1, \quad x_1^{10^6} \le b, \quad (\log x_1)^6 \le \log b.
+\end{equation}
+\item \emph{Ranks and chain length:} $m = 2^{e_m + 1} \in [\sqrt{x}, 2\sqrt{x}]$, $s = 22(e_m + 1) \le 32\log x$, $r = 3^{e_r + 1} \in [x^5, 3x^5]$, and
+\[
+k := r + 1 - m, \qquad t := 5r, \qquad n_j := k + j(t + 1) \quad (0 \le j \le m), \qquad \varrho := \frac{m}{2} - 1, \qquad h_2 := r^8, \qquad h := 2h_2.
+\]
+\item \emph{Weights:} Rounded weights $a := N_1 \lceil xb/N_1 \rceil$, $b_1 := N_1 \lceil (a/x)/N_1 \rceil$, $b_2 := N_1 \lceil (a/x_1)/N_1 \rceil$; nominal weights $w(\sigma) := a/x$ for $\sigma \in \mathrm{thick}$ and $w(\sigma) := a/x_1$ for $\sigma \notin \mathrm{thick}$; integer step weights $w_j(\sigma) := b_1 + jh + h_2$ ($\sigma \in \mathrm{thick}$) or $b_2 + jh + h_2$ ($\sigma \notin \mathrm{thick}$).
+\item \emph{Level prime $N$:} With $\rd_E = |\Delta_{E/\Q}|^{1/(2f)} \in [x^{10}, x^{12}]$ the root discriminant of $E$ and
+\begin{equation}\label{eq:logLevelTarget}
+\lambda := m\left(\frac{1}{f}\sum_{\sigma \in \Phi} \log w(\sigma)\right) + (m - 1)\log\!\left(\frac{g\,\rd_E}{2\pi}\right) - \frac{15}{2}\log b \in [m\log b, 29m\log b],
+\end{equation}
+there is a prime $N \equiv 1 \pmod{M_\omega(s)^2}$ with $\log N \in [\lambda, \lambda + \sqrt{\log b}] \subset [m\log b, 30m\log b]$, together with $\pi \in \OO_E$ satisfying $\pi\bar{\pi} = N$.
+\end{enumerate}
+\end{definition}
+
+\subsection{Hermitian Spaces, Columns, Projected Poincar\'e Maps, and Height Parameters}
+
+Attached to $D : \lean{Data P}$ are:
+\begin{itemize}
+\item \emph{Hermitian spaces and unitary groups:} Totally positive definite standard Hermitian spaces $X_j$ ($0 \le j \le m$) over $E$ of rank $n_j = k + j(t+1)$ (with $\rk X_0 = k$); Hermitian spaces $Y_j$ ($0 \le j \le m$) of rank $r + jt$, starting at $Y_0$ (which has $\varrho$ hyperbolic planes, $X_0$, and a middle vector, so $\rk Y_0 = k + 2\varrho + 1 = r$) and ending at totally definite $Y_m$ of rank $r + mt = n_m - 1$.
+\item \emph{Columns and ramified columns:} $C := \mathrm{Column}$ is the space of algebraic modular forms on $\Ugp(X_0)$ of weight $(\kappa, 0)$ and level $K(g) \cap K_0(\pi)$, where at each $\tau \in \Phi$ the column multiplicities $\kappa(\tau, h)$ are $a\,\mathbf{1}_{\tau \in \mathrm{tops}}$ at $h = 1$, $w_1(\tau) - \lfloor (k + t + 1)/2\rfloor$ at $h = k$, $h - (t+1)$ at $h' > k$ with $(t+1) \mid (h' - k)$, and $0$ otherwise. The subspace $\mathrm{ramifiedColumns} \subseteq C$ is the image of the ramifying operator $\prod_{w \mid \pi} (1 - \rho(z_w))$ at the $f$ primes above $\pi$, and $\mathrm{integralRamified} \subseteq \mathrm{ramifiedColumns}$ denotes the elements $\iota$-integral at every prime $\ell$ and every $\ell$-adic embedding $\iota : \C \simeq \Qellbar$.
+\item \emph{Finite level group $\GG$, good idempotent $e_0$, and projected Poincar\'e maps:} Above $\overline{\pi_G}$ lie $2f$ degree-$1$ primes of $\OO_E$ ($f$ above $g_0$, $f$ above $g_1$). Let $\GG := \prod_{i \in \{0,1\}} \prod_{w \in \mathrm{Chosen}_i} \GL_r(\F_w)$, and let $e_0 \in \C[\GG]$ be the central idempotent cutting out $\mathrm{rows}$ inside cusp forms on $\Ugp(Y_0)$ of level $K(g)$. Let $i_N := c \cdot \mathrm{incl} : \mathrm{ramifiedColumns} \hookrightarrow C$ be the inclusion scaled by the nonzero seesaw constant $c \in \C^\times$ from Theorem~\ref{thm:seesaw}, and for each $s \in \GG$ define
+\[
+P_s := |\GG|\, e_0 \circ s \circ \PP \circ i_N : \mathrm{ramifiedColumns} \to \mathrm{rows},
+\]
+where $\PP$ is the Poincar\'e series operator from $\Ugp(X_0)$ to $\Ugp(Y_0)$. For each $m$-fold anticyclotomic twist $\vartheta$, $\Theta_\vartheta$ denotes the $m$-stage theta-chain evaluation map on $\mathrm{rows}$.
+\end{itemize}
+
+\begin{definition}[Lattice Index Bound; \lean{Data.IndexLe}]\label{def:indexLe}
+Let $y = (y_1, \dots, y_n)$ be a finite tuple in $\mathrm{rows}$ and $\delta \in \R$. We write $\IndexLe(y, \delta)$ if there exists a function $e : \N \to \R$ such that:
+\begin{enumerate}[label=(\arabic*)]
+\item $\sum_{\ell \in U} e(\ell) \le \delta$ for every finite set $U \subset \N$;
+\item for every prime $\ell$, every $\ell$-adic place $\iota : \C \simeq \Qellbar$, and every $m$-fold twist $\vartheta$ of conductor coprime to $\ell$, there exists an $n \times n$ matrix $u$ over the valuation ring $\OO_\iota$ with $|\iota(\det u)|_\ell \ge e^{-e(\ell)}$ such that $\Theta_\vartheta(\sum_{j=1}^n u_{ij} y_j)$ is $\iota$-integral for every $i = 1, \dots, n$.
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[Fundamental Period, Jet Size, Prime Gains, and Height Per Row]\label{def:heights-gains}
+Set the fundamental period and jet size
+\begin{equation}\label{eq:bigOmega}
+\Omega := e^{\ell_d} \frac{2\pi}{\rd_E}, \qquad \mathrm{jetSize}(j) := \log(j!) - j\log\!\left(\frac{\Omega}{g}\right) \qquad (j \in \N).
+\end{equation}
+For a prime $p$, $y \in \R$, and $\sigma \in \Phi$, define the live exponent set $\mathrm{Live}(p) := \{1, 3, 5, \dots\}$ if $\chi_d(p) = -1$ and $\{1, 2, 3, \dots\}$ if $p = d$ (and $\emptyset$ if $\chi_d(p) = 1$), and set
+\begin{align*}
+\mathrm{localAsk}_p(y, \sigma) &:= \frac{1 - \chi_d(p)}{2} \sum_{e \in \mathrm{Live}(p)} \left(\frac{y}{p^e} - w\bigl((-p^e)\sigma\bigr)\right)_+, \\
+\mathrm{forcedPart}(p) &:= \sum_{\sigma \in \Phi} \mathrm{localAsk}_p\bigl(w(\sigma), \sigma\bigr), \qquad
+\mathrm{gain}(p) := m\left(\sum_{\tau \in \mathrm{tops}} \mathrm{localAsk}_p(a, \tau) + k\,\mathrm{forcedPart}(p)\right), \\
+\mathrm{primeSum}(y, \sigma) &:= \sum_{\nu = 1}^{a} \lambda_{d,1}(\nu) \left(\frac{y}{\nu} - w\bigl((-\nu)\sigma\bigr)\right)_+, \qquad \lambda_{d,1}(\nu) := \Lambda(\nu)\bigl(1 - \chi_d(\nu)\bigr).
+\end{align*}
+Define the budget $\BB := f a (\log b)^3$, per-direction cost $\UU$, main height $h_{\mathrm{main}}$, expected ask $\mathrm{mainAsk}$, remainder $\RR$, and height per row $h_0$ by
+\begin{align}
+\UU &:= \sum_{\sigma \in \Phi} \bigl(\mathrm{jetSize}(w_0(\sigma)) - \mathrm{primeSum}(w(\sigma), \sigma)\bigr), \qquad h_{\mathrm{main}} := m k \UU, \label{eq:dirCost-def} \\
+\mathrm{mainAsk} &:= a\left(\log a - 1 - \ell_d - \frac{1}{f}\sum_{\tau \in \Phi}\log w(\tau)\right), \qquad \RR := \sum_{\tau \in \mathrm{tops}} \bigl(\mathrm{primeSum}(a, \tau) - \mathrm{mainAsk}\bigr), \label{eq:mainAsk-def} \\
+h_0 &:= m\left(\sum_{\tau \in \mathrm{tops}} \bigl(\mathrm{jetSize}(a) - \mathrm{primeSum}(a, \tau)\bigr) + k\UU\right) - \#\mathrm{tops}\cdot a \log N. \label{eq:heightPerRow-def}
+\end{align}
+\end{definition}
+
+\subsection{Statement of Theorem~A and Proof Architecture}
+
+\begin{theorem}[Theorem~A --- Short Forms; \lean{Data.short\_forms}]\label{thm:A}
+Let $P = (N_0, d)$ be a base parameter pair and let $D : \lean{Data P}$ be an admissible data package. There exists a positive rational number $q \in \Q_{>0}$ such that, setting $B_s := q \cdot P_s : \mathrm{ramifiedColumns} \to \mathrm{rows}$:
+\begin{enumerate}[label=(\alph*)]
+\item the subset $S \subseteq \mathrm{integralRamified}$ of elements $\varphi$ satisfying
+\begin{equation}\label{eq:thmA-arch}
+\|\Theta_1(B_s \varphi)\|_\sigma^2 \le \exp\!\bigl(h_{\mathrm{main}} - m\RR + L\bigr) \qquad \bigl(\forall s \in \GG,\ \forall \sigma \in \Aut(\C),\ L := \BB \log b\bigr)
+\end{equation}
+spans $\mathrm{ramifiedColumns}$ over $\C$;
+\item for every finite subset $T \subseteq \GG$ and every finite tuple $y = (y_1, \dots, y_n)$ with $y_i \in \bigcup_{s \in T} B_s(\mathrm{integralRamified})$, one has
+\begin{equation}\label{eq:thmA-index}
+\IndexLe\bigl(y,\; |T|\dim_\C(C)\,\BB\bigr).
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Architecture of the proof.}
+The proof proceeds in five stages corresponding to Sections~\ref{sec:cm-formal}--\ref{sec:assembly}:
+\begin{enumerate}[label=\arabic*.]
+\item \emph{CM formal groups and null-cone integrality (Section~\ref{sec:cm-formal}):} At every nonsplit prime $p \ge 13$, the rescaled logarithm of translated CM theta functions has a three-term supersingular normal form. Tight $\OO_K$-frames turn products of these theta functions into multivariable series integral on the characteristic-$p$ Frobenius null cone.
+\item \emph{Schur-jet valuation, finite Weil realization, and split Hecke transfer (Section~\ref{sec:schur-jets}):} Combining an integral minor basis with null-coupling frames yields a sharp $p$-adic valuation bound for multivariable Schur jets. Realizing finite Weil theta data via vacuum expansion and transferring marked split Hecke operators across the chain gives local prime-gain bounds $2\mathrm{loss}(p) - \mathrm{gain}(p)$.
+\item \emph{$m$-stage Kudla seesaw and archimedean chain norm (Section~\ref{sec:seesaw}):} Orbit-saturated finite cuts, adjusted-frame pair evaluations with common denominator $\mathrm{cutBound}^{2m}$, and terminal branching establish $\iota_\vartheta(\PP(c\varphi)) = B_\mu(\vartheta, \Psi)\varphi$ with a single nonzero constant $c$ before $\vartheta, \Psi, \varphi$. Explicit jet-size accounting bounds $\|\sigma(B_\mu(1, \Psi)\varphi)\|^2$ by $\exp(B + h_0 + 2\sum \mathrm{gain}(p)\log p + \BB)$.
+\item \emph{Twisted Hecke elementary divisors and level-$N$ Fourier gauge (Section~\ref{sec:twisted-hecke}):} A Gauss-filtration root lemma, Smith pairing, depth factorization, invariant class means, and interlacing volume counts bound the truncated elementary-divisor index of marked Hecke operators by $3\mathrm{loss}(p)\dim_\C C$. At $p = N$, last-column Fourier transport gives gauge $N^{3mfb}$ on a submodule of index dividing $N^{4mfb\dim_\C C}$.
+\item \emph{Global assembly (Section~\ref{sec:assembly}):} Taking $q := \prod_{p \in \mathrm{nonsplitPrimes} \cup \{N\}} p^{\lfloor \mathrm{err}(p) - \mathbf{1}_{\mathrm{nonsplit}}(p)\mathrm{gain}(p) \rfloor}$ cancels $2\sum \mathrm{gain}(p)\log p$ identically in the archimedean bound and matches the local divisibility threshold $\beta_p = -g_p$ at every prime simultaneously.
+\end{enumerate}
+
+\section{CM Formal Groups, Tight Frames, and Null-Cone Integrality}\label{sec:cm-formal}
+
+In this section we establish the local $p$-adic analytic mechanism at primes $p$ not split in $K = \Q(\sqrt{-d})$: the three-term formal-group normal form for translated CM theta functions, the construction of arithmetic tight $\OO_K$-frames with prescribed scalar and local period unit, and multivariable null-cone integrality.
+
+\subsection{Live Exponents and the Supersingular Radius Identity}
+
+For any prime $p$ with $\chi_d(p) \neq 1$ (so $p \ge 13$ by Lemma~\ref{lem:base-props}(b)), define the nonsplit radius exponent $\rho_p$ (\lean{nonsplitWeight}) by
+\begin{equation}\label{eq:rho-p}
+\rho_p := \begin{cases}
+\dfrac{1}{p^2 - 1} & \text{if } \chi_d(p) = -1, \\[6pt]
+\dfrac{1}{2(p - 1)} & \text{if } p = d.
+\end{cases}
+\end{equation}
+
+\begin{lemma}[Live Geometric Series Identity; \lean{hasSum\_live\_inv\_pow}]\label{lem:live-sum}
+For every prime $p$ with $\chi_d(p) \neq 1$,
+\begin{equation}\label{eq:live-sum}
+\frac{1}{p - 1} - \rho_p = \frac{1 - \chi_d(p)}{2} \sum_{e \in \mathrm{Live}(p)} p^{-e}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+If $\chi_d(p) = -1$, then $\frac{1 - \chi_d(p)}{2} = 1$ and $\sum_{j=0}^\infty p^{-(2j+1)} = \frac{p}{p^2 - 1} = \frac{1}{p - 1} - \frac{1}{p^2 - 1}$. If $p = d$, then $\frac{1 - \chi_d(d)}{2} = \frac{1}{2}$ and $\frac{1}{2}\sum_{e=1}^\infty p^{-e} = \frac{1}{2(p - 1)} = \frac{1}{p - 1} - \frac{1}{2(p - 1)}$.
+\end{proof}
+
+\subsection{Normalized Formal Parameter and Three-Term Log-Theta Normal Form}
+
+Let $C$ be a CM lattice for $K = \Q(\sqrt{-d})$ ($d \equiv 7 \pmod 8$ prime), let $p$ be a rational prime, and let $\iota_p : \C \hookrightarrow \C_p$ be a $p$-adic embedding with valuation ring $\OO_p \subset \C_p$. Associated to $C$ is a compact Weierstrass cubic model over the Hilbert class field $H_K$ with integral coefficients and unit discriminant at every prime $p \ge 13$ (and bounded model coefficients in general, obtained from the half-period computation and the finite ideal-class cycle of $K$). Writing $\phi$ for the translated derivative coordinate and $\xi$ for the translated $x$-coordinate, the integral coordinate ring $C.\mathrm{phiSeriesRing}$ is the image of $\OO_p[[U]]$ under $U \mapsto \phi$. Expressing $\xi$ as an integral power series in $\phi$ via the compact cubic equation yields $\phi' = 1 + 3\xi^2 - a_1\phi$, which shows that $C.\mathrm{phiSeriesRing}$ is closed under formal differentiation.
+
+\begin{theorem}[Normalized Formal Parameter and Three-Term Log-Theta Normal Form; \lean{CMLattice.exists\_formal\_parameter}]\label{thm:formal-parameter}
+Let $C$ be a CM lattice for $K = \Q(\sqrt{-d})$ ($d \equiv 7 \pmod 8$ prime), let $p$ be any rational prime, and let $\iota_p : \C \hookrightarrow \C_p$ be a $p$-adic embedding. Then there exist an integer $e \ge 1$, $\varpi \in \C_p^\times$, $\pi \in \OO_p$, and integral formal power series $S, E \in \OO_p[[X]]$ with $S(0) = 0$ such that:
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{(Foundational normalized parameter, all primes $p$.)} $|\varpi|_p = p^{-\rho_p}$ (with $\rho_p = \mathrm{nonsplitWeight}(d, p)$), $p^{-1} \le |\pi|_p < 1$, and
+\begin{equation}\label{eq:formal-param}
+S - S^{p^e} = X + \pi E.
+\end{equation}
+The series $S$ arises from $T \in C.\mathrm{phiSeriesRing}$ via $T(\varpi X) = \varpi S(X)$.
+\item \emph{(Three-term theta normal form, nonsplit primes $\chi_d(p) \neq 1$ with $p \ge 13$.)} If $\chi_d(p) \neq 1$ and $p \ge 13$, then $|\pi|_p = p^{(\chi_d(p) - 1)/2}$ and there exist $u_0, u_1, u_2 \in \OO_p$, $R \in \OO_p[[X]]$, and $\psi \in \C_p[[X]]$ such that:
+\begin{itemize}
+\item either ($e = 1$ and $p = d$) [ramified case], or ($e = 2$, $u_0 = 0$, and $|u_1|_p = 1$) [inert case];
+\item $\psi(0) = 0$ and
+\begin{equation}\label{eq:three-term-psi}
+\psi = u_0 X^2 + u_1 S^{p+1} + u_2 S^{p+p^e} + \pi R;
+\end{equation}
+\item for every integer $n \ge 1$ coprime to $p$, there exist $N, \kappa \in \C_p$ with $|N|_p = 1$ and $|\kappa|_p = p^{(1 - \chi_d(p))/2 - 1/(p - 1)}$ such that for every $y \in \C$ with $n y \in C.\Lambda$, there exists $V \in \OO_p[[X]]$ satisfying
+\begin{equation}\label{eq:theta-factorization}
+\operatorname{rescale}_\varpi\!\bigl(\operatorname{taylorVia}_{\iota_p}(C.\mathrm{twistedTranslate}(1, y, C.\theta))\bigr) = \operatorname{rescale}_N\!\bigl(\exp(\kappa\,\psi) \cdot V\bigr).
+\end{equation}
+\end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof outline]
+For~(1), choose the CM endomorphism $\alpha_p \in \OO_K$ generating the formal Frobenius action at $p$: $\alpha_p = p$ of degree $p^2$ ($e = 2$, $|\pi|_p = p^{-1}$) when $p$ is inert, and $\alpha_p = \sqrt{-d}$ of degree $p$ ($e = 1$, $|\pi|_p = p^{-1/2}$) when $p = d$ is ramified (and the appropriate prime-power endomorphism at split primes). Because the model is supersingular at nonsplit $p \ge 13$, the multiplication-by-$\alpha_p$ formal series in $C.\mathrm{phiSeriesRing}$ has linear coefficient $\alpha_p$ (with $|\alpha_p|_p = |\pi|_p$) and first unit coefficient in degree $p^e$. Rescaling by $\varpi \in \C_p^\times$ chosen so that $|\varpi|_p^{p^e - 1} = |\pi|_p$ (whence $|\varpi|_p = p^{-\rho_p}$) turns the formal CM multiplication identity into $S - S^{p^e} = X + \pi E$ with $S, E \in \OO_p[[X]]$ and $S(0) = 0$.
+
+For~(2), the local height on the compact model satisfies exact squaring-twice under doubling. On $n$-torsion translates ($n y \in C.\Lambda$, $p \nmid n$), the section spanning theorem (by division at the theta zero) bounds the local height uniformly, and the doubling identity forces the supremum of the target-to-source height ratio to be at most $1$. Evaluating the section quotient on the two branches of the compact cubic at an integral argument where the discriminant is a unit proves coefficient integrality of the quotient in $\OO_p[[X]]$. Applying the isogeny factorization for $\alpha_p$, taking logarithmic derivatives, and using the derivative stability and coefficientwise closure of $C.\mathrm{phiSeriesRing}$ identifies the non-integral part of $\log\theta$: after rescaling by $\varpi$ and an outer unit $N \in \OO_p^\times$, the logarithm of $C.\mathrm{twistedTranslate}(1, y, C.\theta)$ decomposes as $\kappa\psi + \log V$ with $V \in \OO_p[[X]]$ and $|\kappa|_p = p^{(1 - \chi_d(p))/2 - 1/(p-1)}$ (so $|\kappa\pi|_p = p^{-1/(p-1)}$). Comparing coefficients in the formal-group equation $S - S^{p^e} = X + \pi E$ and using the Weierstrass differential equation modulo $\pi$ eliminates all terms of $\psi$ modulo $\pi$ except $u_0 X^2 + u_1 S^{p+1} + u_2 S^{p+p^e}$, with $u_0 = 0$ and $|u_1|_p = 1$ in the inert case $e = 2$.
+\end{proof}
+
+\subsection{Arithmetic Tight $\OO_K$-Frames and Period Normalization}
+
+Fix $P = (N_0, d)$, a tower stage $s \ge 1$, $N = N_1(s)$, $E = K(\zeta_N)$, and $\Phi = \Gal(E/K)$. Write $c = c_0 = \frac{1 + \sqrt{-d}}{2}$, $n = \frac{d + 1}{4} = c\bar{c}$, and $\delta := \Phi_N'(\zeta) \in \OO_E$, where $\Phi_N$ is the $N$-th cyclotomic polynomial. Since $\gcd(d, N) = 1$, $K \cap \Q(\zeta_N) = \Q$, and at every rational prime at least one of $\OO_K$ or $\Z[\zeta_N]$ is finite \'etale over $\Z_p$; hence $\OO_E = \OO_K[\zeta_N] = \Z[c, \zeta_N]$, and the relative codifferent of $E/K$ is $\delta^{-1}\OO_E$, with $\delta \mid N$.
+
+Define the finite idele $\alpha \in \A_{E, f}^\times$ to have component $\delta^{-1}$ at finite primes of $\OO_E$ containing $c$, and $1$ elsewhere. Since every prime dividing $\delta$ divides $N$, hence divides $n = c\bar{c}$, it contains exactly one of $c, \bar{c}$; thus $\alpha\bar{\alpha}\delta$ is a local unit at every finite prime, and $N\alpha \in \widehat{\OO}_E$. Consequently, for any $x, y \in E \cap \alpha\widehat{\OO}_E$, we have $x\bar{y} \in \delta^{-1}\OO_E$, so $\Tr_{E/K}(x\bar{y}) = \sum_{\tau \in \Phi} \tau(x\bar{y}) \in \OO_K$ (Hermitian integrality).
+
+Let $s_0 \in \C^\times$ satisfy $s_0^f = \chi_{\mathrm{fin}}(\alpha)^{-1}$ (where $\chi_{\mathrm{fin}}$ is the finite part of the Weil splitting character of $E$), let $u_0$ be the Chowla--Selberg unit, and set the period factor $s_1 := s_0 / u_0$.
+
+\begin{lemma}[Local Norm of the Period Factor]\label{lem:period-norm}
+For every prime $p$ and every $p$-adic embedding $\iota : \C \hookrightarrow \C_p$:
+\begin{enumerate}[label=(\alph*)]
+\item $|\iota(u_0)|_p = 1$;
+\item $|\iota(s_1)|_p = |\alpha|_{\iota\bar{\tau}}^{-1}$ for every $\tau \in \Phi$ (independent of $\tau$); in particular $|\iota(s_1\overline{\tau(y)})|_p \le 1$ for all $y \in E \cap \alpha\widehat{\OO}_E$, and $|\iota(s_1)|_p = 1$ whenever $p \nmid N$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(a), choose fractional ideals $\mathfrak{a}_c$ representing the ideal classes $c \in \mathrm{Cl}(K)$ and set $I_c := \mathfrak{a}_{c^2}/\mathfrak{a}_c$. Because $h_K = |\mathrm{Cl}(K)|$ is odd (as $-d$ is a prime fundamental discriminant), squaring permutes $\mathrm{Cl}(K)$, so $\prod_c I_c = \OO_K$. Choosing compact CM models $D_c$ and scalars $u_c$ with $\Lambda_{D_c} = u_c I_c \Lambda_C$, every element of $u_c I_c$ maps $\Lambda_C$ into $\Lambda_{D_c}$, so has $p$-adic norm at most $1$ by the local isogeny estimate. Multiplying over $c$ and reversing the lattice inclusions forces $|\iota(\prod_c u_c)|_p = 1$. Since the model discriminants $a_1(D_c)^4 - 64$ are local units at every prime, the positive-degree root $u_0$ of $\prod_c u_c^{12}(a_1(D_c)^4 - 64)$ satisfies $|\iota(u_0)|_p = 1$.
+
+For~(b), let $h_E := |\mathrm{Cl}(E)|$ and choose $y \in E^\times$ generating the $h_E$-th power of the fractional ideal of $\alpha$. Then $\alpha^{h_E}/y_f$ is a finite unit idele, on which $\chi_{\mathrm{fin}}$ and the idele norm are trivial. Triviality on principal ideles and the product formula give $\chi_{\mathrm{fin}}(\alpha)^{h_E} = \prod_{\tau \in \Phi} \tau(\bar{y})$, whence $|\iota(\chi_{\mathrm{fin}}(\alpha))|_p = \prod_{\tau \in \Phi} |\alpha|_{\iota\bar{\tau}}$. Since all embeddings $\iota\bar{\tau}$ agree on $K$ (so select the same branch of $c$) and Galois conjugates of $\delta$ generate the same relative different, all $f$ factors coincide. Taking $f$-th roots and using~(a) gives $|\iota(s_1)|_p = |\alpha|_{\iota\bar{\tau}}^{-1}$.
+\end{proof}
+
+\begin{proposition}[Existence of Prescribed-Scalar Tight $\OO_K$-Frames; \lean{Parameters.exists\_isTightFrame}]\label{prop:tight-frame}
+For every tower stage $s$, every prime $p$, every $p$-adic embedding $\iota : \C \hookrightarrow \C_p$, every $R \in \N$, and every integer $m \ge (d N)^6 (R + 1)$, there exist finitely many vectors $v_i \in E \cap \alpha\widehat{\OO}_E$ with positive integer multiplicities $c_i \ge R$ such that:
+\begin{enumerate}[label=(\arabic*)]
+\item $\sum_i c_i \sigma(v_i)\overline{\tau(v_i)} = m\,\delta_{\sigma, \tau}$ for all $\sigma, \tau \in \Phi$;
+\item there is a distinguished index $i_0$ such that $|\iota(s_1 \overline{\tau(v_{i_0})})|_p = 1$ for all $\tau \in \Phi$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Every root of unity $\zeta^j$ ($0 \le j < N$) lies in $\OO_E \subset E \cap \alpha\widehat{\OO}_E$, and $\sum_{j=0}^{N-1} \sigma(\zeta^j)\overline{\tau(\zeta^j)} = N\delta_{\sigma,\tau}$ by the geometric sum. To obtain a scalar coprime to $N$, observe that for each prime $\ell \mid N$, writing $N = \ell^{a+1} M_\ell$ ($\ell \nmid M_\ell$), $r_\ell = N/\ell$, and $u = \zeta^{\ell^a}$, differentiating $\Phi_N(X) = \Phi_{\ell M_\ell}(X^{\ell^a})$ and $\Phi_{M_\ell}(X^\ell) = \Phi_{\ell M_\ell}(X)\Phi_{M_\ell}(X)$ yields
+\[
+\delta(\zeta^{r_\ell} - 1) = \ell^{a+1} V_\ell, \qquad V_\ell \mid M_\ell \quad (\text{so } \ell \nmid V_\ell).
+\]
+Since every prime $\ell \mid N$ divides $n = (d+1)/4$, we have $N \mid n^N$. The map $z \mapsto nz^2 + z$ is injective on $\Z/N\Z$ (as $(z - z')(1 + n(z + z'))$ has unit second factor), so there exists $0 \le z < N$ with $1 + z + nz^2 = N e$ ($e \in \Z$). Set $t := 1 - c + nz$, so $t + \bar{t} = 1 + 2nz$ and $t\bar{t} = nNe$. With $a_\ell := \zeta^{r_\ell}$, define the $\ell$-correction block for $0 \le j < r_\ell$ and $0 \le k, i < \ell$ by
+\[
+u_{\ell, j, k, i} := \zeta^j\Bigl(\mathbf{1}_{k=0}\, a_\ell^i + t\frac{M_\ell}{N}(a_\ell^i - a_\ell^k)\Bigr).
+\]
+Since $(a_\ell - 1) \mid (a_\ell^i - a_\ell^k)$, at primes containing $c$ multiplying by $\delta$ clears $N$ via $\delta(\zeta^{r_\ell}-1)M_\ell = N V_\ell$; at primes not containing $c$, $c$ is a unit and $N \mid c^N t$ (as $(c + nz) = \bar{t}$ divides $c^N - (-nz)^N$ and $t\bar{t} = nNe$, $N \mid n^N$). Thus every $u_{\ell, j, k, i} \in E \cap \alpha\widehat{\OO}_E$. Expanding the Hermitian sum of this block kills unpaired sums of powers of $a_\ell$ and yields scalar $C_\ell = N + M_\ell(1 + 2n(z + \ell M_\ell e))$. Setting $C := \sum_{\ell \mid N} C_\ell$, we have $C \equiv M_\ell \not\equiv 0 \pmod{\ell}$ for every $\ell \mid N$, so $\gcd(C, N) = 1$, and $R(C + N) + (N - 1)(C - 1) \le (dN)^6(R + 1)$. Writing $m - R(C + N) = A C + B N$ with $A, B \ge 0$ and taking multiplicities $A + R$ on the correction blocks and $B + R$ on the roots of unity yields~(1).
+
+For~(2), if $|\iota(s_1)|_p = 1$, choose the root vector $1$. Otherwise $p \mid N$ and every prime induced by $\iota\bar{\tau}$ contains $c$; choosing $u_{p, 0, 1, 0} = -t(M_p/N)(1 - a_p)$ gives $\delta u_{p, 0, 1, 0} = -t V_p$, which is a unit at every such prime because $p \mid n$ implies $t \equiv 1$ modulo primes containing $c$ and $p \nmid M_p$ implies $p \nmid V_p$. Hence $|\iota(s_1 \overline{\tau(u_{p, 0, 1, 0})})|_p = 1$.
+\end{proof}
+
+\subsection{Frobenius Row Pairing and Null-Cone Integrality}
+
+Let $p$ be a nonsplit prime ($\chi_d(p) \neq 1$, so $p \ge 13$ and $p \nmid N_1$). For any integer $e \ge 0$, define the partner map $P_e : \Phi \to \Phi$ by $P_e \sigma := \mathrm{placeOfInt}(-p^e)\sigma$.
+
+\begin{lemma}[Frobenius Generator Test and Frame Row Pairing]\label{lem:frob-pairing}
+Let $g : \OO_p \to R$ be a ring homomorphism to a characteristic-$p$ ring $R$ annihilating all elements of norm $\le p^{(\chi_d(p)-1)/2}$. Let $(v_i, c_i)$ be a tight $\OO_K$-frame of scalar $M$ with $x_i := N v_i \in \OO_E$, and set $z_{\tau, i} := (\beta / N)\iota_p(\tau(\bar{x}_i)) \in \OO_p$ for $\beta \in \OO_p$. Then for every $e \ge 0$ with ($e$ odd, or $p = d$) and all $\tau, \tau' \in \Phi$:
+\begin{equation}\label{eq:frame-frob}
+\sum_i c_i\, g(z_{\tau, i})^{p^e} g(z_{\tau', i}) = g(\beta)^{p^e + 1} M\,\delta_{P_e\tau,\, \tau'}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Because $\OO_E = \Z[c, \zeta_N]$ and $p \neq 2$, two ring homomorphisms $\OO_E \to R$ agree iff they agree on $\zeta_N$ and $s := 2c - 1$ (which satisfies $s^2 = -d$). By Euler's criterion in $\F_p$, $g(\iota_p(s))^p = \chi_d(p) g(\iota_p(s))$ (including $p = d$, where $g(\iota_p(\sqrt{-d})) = 0$ since $|\sqrt{-d}|_d = d^{-1/2}$). Conjugation sends $s \mapsto -s$ and $\zeta_N \mapsto \zeta_N^{-1}$. For odd $e$ (inert $p$) the two minus signs cancel, while for $p = d$ both sides kill $s$; on $\zeta_N$, $(\zeta_N^{-1})^{p^e} = \zeta_N^{-p^e}$. Thus $g(\iota_p(\tau(\bar{x}_i)))^{p^e} = g(\iota_p((P_e\tau)(x_i)))$ in $R$. Applying the tight-frame identity $\sum_i c_i (P_e\tau)(x_i)\overline{\tau'(x_i)} = N^2 M \delta_{P_e\tau, \tau'}$ and cancelling $g(N)^2$ (since $p \nmid N$ and $g(N)^{p^e} = g(N)$) yields~\eqref{eq:frame-frob}.
+\end{proof}
+
+\begin{definition}[Null-Cone Integrality; \lean{IsIntegralOnNullCone}]\label{def:null-cone}
+Let $\Phi, A$ be finite sets, $S \subset \N$ a finite set of exponents, $P_e : \Phi \to \Phi$ maps, $E \subset \Phi$ an exceptional set, $B \in \N$, $\varpi \in \C_p^\times$, and $\theta \in \OO_p$. A formal power series $\Theta(U) \in \C_p[[U_{\tau, a}]]$ is \emph{integral on the null cone up to degree $B$} (with parameters $\varpi, \theta, S, P_e$) if for every family of zero-constant-term series $Z_{\tau, a} \in \OO_p[[x_1, \dots, x_r]]$ such that
+\[
+\sum_{\tau \in \Phi,\, a \in A} g(Z_{\tau, a})^{p^e} g(Z_{P_e\tau, a}) = 0 \qquad (\forall e \in S)
+\]
+for every ring homomorphism $g : \OO_p \to R$ to a characteristic-$p$ ring $R$ with $g(\theta) = 0$, every coefficient of $\Theta(\varpi Z)$ of total degree $\le B$ lies in $\OO_p$.
+\end{definition}
+
+\begin{theorem}[Null-Cone Integrality of Tight-Frame Theta Products; \lean{thetaProducts\_normal\_form}]\label{thm:null-cone-integrality}
+Let $p$ be a nonsplit prime ($\chi_d(p) \neq 1$, $p \ge 13$), let $\varpi, \pi$ be the parameters of Theorem~\ref{thm:formal-parameter} (so $|\varpi|_p = p^{-\rho_p}$ and $|\pi|_p = p^{(\chi_d(p)-1)/2}$), let $(v_i, c_i)$ be a tight $\OO_K$-frame of scalar $M$ with $p \nmid M$, and let $\Theta$ be the multivariable product of translated CM theta functions along the frame linear forms with integral scale $r$ ($|r|_p \le 1$) and $n$-torsion shifts ($p \nmid n$). Then for every $B \in \N$, $\Theta$ is integral on the null cone up to degree $B$ with parameters $\varpi$, $\theta = \pi$, $P_e\sigma = \mathrm{placeOfInt}(-p^e)\sigma$, and $S = \{e \le \lfloor \log_p B\rfloor : e \text{ odd or } p = d\}$.
+\end{theorem}
+
+\begin{proof}
+In the product $\Theta(\varpi Z)$, the rescaled logarithms of the individual translated theta factors add. By Theorem~\ref{thm:formal-parameter}(2), each factor contributes $\exp(\kappa \psi(N \cdot \ell_i(Z))) \cdot V_i(N \cdot \ell_i(Z))$ with $V_i \in \OO_p[[x]]$, $|N|_p = 1$, and $|\kappa\pi|_p = p^{-1/(p-1)}$. The $\pi R$ remainder inside $\kappa\psi$ has coefficients of valuation $\ge \frac{1}{p-1}$, so its exponential lies in $\OO_p[[x]]$ by the $p$-adic integrality of $\exp(p^{1/(p-1)} \OO_p[[x]])$. For the three principal terms $u_0 X^2 + u_1 S^{p+1} + u_2 S^{p+p^e}$, repeatedly substituting $S = X + S^{p^e} + \pi E$ expresses each term modulo $\pi$ as a $\OO_p$-linear combination of Frobenius monomials $X^{p^{e_1} + p^{e_2}}$ (and $X^2$ when $p = d$). Summing over the tight frame with weights $c_i$ and applying Lemma~\ref{lem:frob-pairing} (which reduces the bilinear Frobenius sums modulo any characteristic-$p$ map killing $\pi$ to $\sum_{\tau, a} Z_{\tau, a}^{p^e} Z_{P_e\tau, a}$) shows that on the null cone for $S = \{e \le \lfloor\log_p B\rfloor : e \text{ odd or } p = d\}$, every term of degree $\le B$ in the summed exponent $\sum_i c_i \kappa\psi$ has coefficient divisible by $\kappa\pi$, hence has $p$-adic valuation $\ge \frac{1}{p-1}$. Exponentiating therefore produces a series whose coefficients of total degree $\le B$ all lie in $\OO_p$.
+\end{proof}
+
+\begin{remark}
+At split primes $p$ (or general primes under its own translation and scaling hypotheses), the separate declaration \lean{CMLattice.jet\_theta\_prod\_integral} provides factorial-weighted jet integrality directly without the null-cone hypothesis.
+\end{remark}
+
+\section{Multivariable Schur-Jet Valuation, Finite Weil Realization, and Split Hecke Transfer}\label{sec:schur-jets}
+
+We now convert null-cone integrality into sharp $p$-adic valuation bounds for multivariable Schur jets, realize finite Weil theta data via vacuum expansion, and derive the specialized jet-exponent bound and split-place Hecke transfer.
+
+\subsection{Integral Minor Basis by Row Removal}
+
+Let $R$ be any commutative ring, $\Phi$ a finite set of colours, and $\kappa(\tau, h) \in \N$ column multiplicities for $h < N$. A polynomial in matrix entries $Y_{\tau, a, k}$ is a \emph{Borel semi-invariant} of weight $\lambda_{\tau, i} = \sum_{i < h < N} \kappa(\tau, h)$ if generic upper-triangular right multiplication at each colour scales it by $\prod_{\tau, i} b_{\tau, ii}^{\lambda_{\tau, i}}$.
+
+\begin{proposition}[Universal Integral Minor Basis; \lean{exists\_minorProduct\_basis}]\label{prop:minor-basis}
+There exists a finite set of tableau fillings (independent of $R$) whose products of initial-column minors form a free $R$-basis of the space of Borel semi-invariants of weight $\lambda$ over every commutative ring $R$.
+\end{proposition}
+
+\begin{proof}
+We proceed by induction on the number of rows. With no rows, the basis is $\{1\}$ if all heights vanish and $\emptyset$ otherwise. For the inductive step, pick a row $x$ of colour $\tau$ and expand a nonzero Borel semi-invariant $f$ in the variables of row $x$, ordered lexicographically from the largest column index. Let $\gamma$ be the leading row exponent and $f_\gamma$ its coefficient. Under upper-triangular right multiplication, replacing a variable by one from an earlier column strictly decreases the row exponent; taking the leading coefficient shows that $f_\gamma$ is a Borel semi-invariant on the remaining rows of weight $\lambda - \gamma$ at $\tau$.
+
+To prove the interlacing bound $\gamma_i \le \lambda_{\tau, i} - \lambda_{\tau, i+1}$ for each adjacent pair $(i, i+1)$, apply the upper-triangular block $\bigl(\begin{smallmatrix}s & -1 \\ 0 & t\end{smallmatrix}\bigr)$ in columns $(i, i+1)$ (identity elsewhere) after substituting $(A + tB, B)$ in the other rows of colour $\tau$ and $(tuv, uv)$ in row $x$. The transformed pairs are $(sA + stB, -A)$ and $(stuv, 0)$, so every monomial on the transformed side has $t$-degree at most its $s$-degree. Extracting the coefficient of $s^{\lambda_{\tau, i}} t^{\lambda_{\tau, i+1} + \gamma_i} u^{\gamma_i + \gamma_{i+1}} v^{\gamma_i + \gamma_{i+1}}$ on the semi-invariant side isolates $\gamma$ uniquely with coefficient $f_\gamma \neq 0$, forcing $\lambda_{\tau, i+1} + \gamma_i \le \lambda_{\tau, i}$.
+
+Hence we may choose $\gamma_i$ columns of colour $\tau$ and height $i+1$ (whose total count is $\lambda_{\tau, i} - \lambda_{\tau, i+1} \ge \gamma_i$) and shorten each by $1$. Bordering an inductive basis for the shortened diagram on the remaining rows by appending row $x$ to each selected column produces polynomials with leading term $x^\gamma$ times the shortened basis polynomial (coefficient $1$ by last-row Laplace expansion). Linear independence and spanning over any commutative ring $R$ follow immediately by well-founded leading-term elimination on $\gamma$.
+\end{proof}
+
+For input rank $r = |n| \le N = |n'|$ with $\kappa(\tau, h) = 0$ for $r < h < N$ (\lean{FitsRanks}), augmenting each input basis polynomial by the full input determinant $\det(Y_\tau)^{\kappa(\tau, r)}$ (when $r < N$) preserves $R$-linear independence over every commutative ring $R$ (translating the square submatrix by $I$ turns the determinant product into a unit in the formal power series ring). Applying Cauchy--Binet to each row-substituted minor gives the universal integral straightening identity
+\begin{equation}\label{eq:straightening}
+\sum_i s_{i' i}(U) P_i(Y) = \prod_{\tau, h, j} \det\!\left[\sum_a U_{\tau, i'_{\tau, h, j}(b), a}\, Y_{\tau, a, k}\right]_{b, k < h},
+\end{equation}
+defining the Schur matrix entries $s_{i' i}(U)$ over $\Z$.
+
+\subsection{Null-Coupling Frames and Multivariable Schur-Jet Valuation}
+
+Let $O := \OO_{\C_p}$ be the valuation ring of $\C_p$. Given submodules $U, V$ of an $O$-module and $z \in O$, we write $\IndexDvd(U, V, z)$ if for every finite tuple $(x_1, \dots, x_n)$ in $U$, there exists an $n \times n$ matrix $M \in M_n(O)$ with $\det M \mid z$ such that $\sum_j M_{ij} x_j \in V$ for all $i$.
+
+\begin{lemma}[Block-Hermite Determinant-Index Lemma; \lean{IndexDvd.of\_det\_dvd}]\label{lem:det-index}
+Let $F : O^h \to O^J$ be an $O$-linear map and $D = \diag(d_j)_{j \in J}$ with $d_j \in O$. There exists $M \in M_h(O)$ with $\det M \mid \prod_{j \in J} d_j$ such that every row of $MF$ lies in the image of $D$ (i.e.\ the $j$-th entry of each row lies in $(d_j)$).
+\end{lemma}
+
+\begin{proof}
+Form the $(h + |J|) \times (h + |J|)$ block matrix $\bigl(\begin{smallmatrix} I_h & -F \\ 0 & D \end{smallmatrix}\bigr)$ over the valuation domain $O$. By total divisibility in $O$, we may diagonalize the right block $\bigl(\begin{smallmatrix} -F \\ D \end{smallmatrix}\bigr)$ by invertible row and column operations (picking at each step a nonzero entry dividing all remaining entries in the active submatrix). Since the right block has at most $|J|$ pivots, at least $h$ rows of the transformed right block vanish; moving them to the top produces an invertible row-change matrix $T = \bigl(\begin{smallmatrix} M & T_{12} \\ T_{21} & T_{22} \end{smallmatrix}\bigr) \in \GL_{h+|J|}(O)$ such that $T \bigl(\begin{smallmatrix} -F \\ D \end{smallmatrix}\bigr) = \bigl(\begin{smallmatrix} 0 \\ R' \end{smallmatrix}\bigr)$, where $R'$ is $|J| \times |J|$. Thus $M F = T_{12} D$, and comparing determinants gives $\det(M)\det(R') = \det(T)\det(D) \in O^\times \cdot \prod_j d_j$, so $\det M \mid \prod_j d_j$ even when some $d_j = 0$.
+\end{proof}
+
+\begin{proposition}[Null-Coupling Frames; \lean{exists\_null\_coupling\_frames}]\label{prop:null-coupling}
+Let $\Phi, A$ be finite sets, $Y_{\sigma, a, k} \in O$, $S \subset \N$ a finite set of exponents, $P_e : \Phi \to \Phi$ maps, $E \subset \Phi$ an exempt set, $\kappa(\sigma, h) \in \N$, and $\theta \in O$. Set
+\[
+t_\sigma := \mathbf{1}_{\sigma \notin E}\,\kappa(\sigma, 1), \qquad
+r_\sigma := \sum_{\substack{h < N \\ h \neq 1}} \kappa(\sigma, h), \qquad
+B_\sigma := \sum_{\substack{h < N \\ h \neq 1}} h\,\kappa(\sigma, h),
+\]
+and for each $e \in S$ and $\sigma, \tau \in \Phi$ define the directed coupling cost
+\begin{equation}\label{eq:coupling-cost}
+C_e(\sigma, \tau) := \min\!\left(\frac{t_\sigma}{p^e},\; r_\tau + t_\tau\right) + \frac{r_\sigma}{p^e} + \min\!\left(\frac{B_\sigma}{p^e},\; B_\tau\right).
+\end{equation}
+Then there exist matrices $M_{\sigma, h} \in M_h(O)$ ($\sigma \in \Phi$, $h \ge 0$) such that:
+\begin{enumerate}[label=(\arabic*)]
+\item $|\theta|_p^{\sum_{e \in S,\, \sigma \in \Phi} C_e(\sigma, P_e\sigma)} \le \prod_{\sigma \in \Phi,\, 0 \le h < N} |\det M_{\sigma, h}|_p^{\kappa(\sigma, h)}$;
+\item for every characteristic-$p$ ring $R$ and ring homomorphism $g : O \to R$ with $g(\theta) = 0$, every $e \in S$, $\tau = P_e\sigma$, and all rows $u = (M_{\sigma, h} Y_\sigma)_i$ and $v = (M_{\tau, h'} Y_\tau)_{i'}$, one has $\sum_{a \in A} g(u_a)^{p^e} g(v_a) = 0$, except possibly when $h = 1$ and either $\sigma \in E$ or ($h' = 1$ and $\tau \in E$).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For each $e \in S$, write $q = p^e$ and choose $q$-th roots $\rho_e(x) \in O$ with $\rho_e(x)^q = x$; set $\eta := \rho_e(\theta)$. For each directed pair $(\sigma, \tau = P_e\sigma)$, impose linear constraints on the rows $u = (M_{\sigma, h} Y_\sigma)_i$ and $v = (M_{\tau, h'} Y_\tau)_{i'}$ according to three families:
+\begin{itemize}
+\item \emph{($h \neq 1$, $h' = 1$):} Every left row satisfies $\sum_a u_a \rho_e(Y_{\tau, a, 0}) \in (\eta)$. Raising to the $q$-th power in $R$ kills $\sum_a g(u_a)^q g(v_a)$ since $v$ is a scalar multiple of $Y_{\tau, \cdot, 0}$. Each matrix of height $h \neq 1$ at $\sigma$ pays one scalar slot of $\eta$, contributing $r_\sigma/q$ to the exponent of $|\theta|_p$.
+\item \emph{($h = 1$, $\sigma \notin E$, and admissible $h'$ with $h' \neq 1$ or $\tau \notin E$):} If $t_\sigma / q \le r_\tau + t_\tau$, impose that all entries of $M_{\sigma, 1}$ lie in $(\eta)$ (cost $t_\sigma/q$). Otherwise impose that every admissible right row satisfies $\sum_a Y_{\sigma, a, 0}^q v_a \in (\theta)$ (cost $r_\tau + t_\tau$). Both kill $\sum_a g(u_a)^q g(v_a)$ in $R$.
+\item \emph{($h \neq 1$, $h' \neq 1$):} If $B_\sigma / q \le B_\tau$, impose that all $h$ coordinates of each row of $M_{\sigma, h}$ lie in $(\eta)$ (cost $B_\sigma/q$). Otherwise impose that all $h'$ coordinates of each row of $M_{\tau, h'}$ lie in $(\theta)$ (cost $B_\tau$).
+\end{itemize}
+For each fixed $(\sigma, h)$, assemble all active constraints as an $O$-linear map $F : O^h \to O^J$ with target ideals $(d_j)$ ($d_j \in \{\eta, \theta, 1\}$) and apply Lemma~\ref{lem:det-index} to obtain $M_{\sigma, h} \in M_h(O)$ with $\det M_{\sigma, h} \mid \prod_j d_j$. Weighting by $\kappa(\sigma, h)$ and multiplying over all $(\sigma, h)$ gives~(1) with exponent $\sum_{e, \sigma} C_e(\sigma, P_e\sigma)$, and the constraints directly yield~(2).
+\end{proof}
+
+\begin{theorem}[Multivariable Schur-Jet Valuation Bound; \lean{norm\_schurJet\_le}]\label{thm:schur-jet}
+Under the hypotheses of Proposition~\ref{prop:null-coupling} with $B := \sum_{\tau, h < N} h\kappa(\tau, h)$, let $\Theta(U)$ be integral on the null cone up to degree $B$ with $|\varpi|_p = p^{-\rho}$ and $|\theta|_p = p^\omega > 0$ ($\omega \le 0$). Let $g(\tau, h, b) \in \N$ ($b \in n'$) be charges such that $g(\sigma, 1, b) > 0$ or $g(P_e\sigma, h, b) > 0$ whenever $\sigma \in E$ or ($h = 1$ and $P_e\sigma \in E$). For any output tableau $i'$ with charge sum $m_{\mathrm{charge}} := \sum_{\tau, h, j, b} g(\tau, h, i'_{\tau, h, j}(b))$ and any input tableau $i$, the Schur jet $J := L(s_{i' i})$ (where $L(U^d) = d![U^d]\Theta$) satisfies
+\begin{equation}\label{eq:schur-jet-bound}
+v_p(J) \ge \left(\frac{1}{p - 1} - \rho\right) B + \omega \sum_{e \in S,\, \sigma \in \Phi} C_e(\sigma, P_e\sigma) - |\Phi| N^3 (\lfloor \log_p B\rfloor + 1) - m_{\mathrm{charge}},
+\end{equation}
+where $\lfloor \log_p 0 \rfloor := 0$.
+\end{theorem}
+
+\begin{proof}
+Apply $L$ to the $U$-coefficients of the straightening identity~\eqref{eq:straightening} to form $F(Y) = \sum_i L(s_{i' i}) P_i(Y)$. Because the residue field of $\C_p$ is infinite, dividing $F$ by a coefficient of maximal norm and lifting a non-zero point modulo the maximal ideal yields $y$ over $O$ with $\max_d |[Y^d]F|_p \le |F(y)|_p$. By universal $R$-linear independence of the augmented basis $P_i$ (Proposition~\ref{prop:minor-basis}, applied to the square-zero ring built from the additive quotient $O/\{|x|_p \le |F(y)|_p\}$), every coordinate satisfies $|J|_p = |L(s_{i' i})|_p \le |F(y)|_p$.
+
+Apply Proposition~\ref{prop:null-coupling} to $Y = y$ to obtain matrices $M_{\tau, h} \in M_h(O)$. Introduce formal variables $x_o$ indexed by $o = (h, k, \sigma, b)$ ($h < N$, $k < h$, $\sigma \in \Phi$, $b \in n'$) and set
+\[
+Z_{\tau, a, b} := \sum_{h < N,\, k < h} p^{g(\tau, h, b)} (M_{\tau, h} y_\tau)_{k, a}\, x_{h, k, \tau, b}.
+\]
+In any characteristic-$p$ ring $R$ with $g(\theta) = 0$, the Frobenius expansion of $\sum_{\tau, a, b} g(Z_{\tau, a, b})^{p^e} g(Z_{P_e\tau, a, b})$ vanishes: the charges $p^{g(\cdot)}$ kill all exempt pairs (which share the same $b$), and Proposition~\ref{prop:null-coupling}(2) kills all non-exempt pairs. Hence $\Theta(\varpi Z)$ has all coefficients of total degree $\le B$ in $O$.
+
+Let $Q(x)$ be the product over $(\tau, h, j)$ of the $h \times h$ determinants $\det[x_{h, k, \tau, i'_{\tau, h, j}(b)}]_{b, k < h}$. By the jet chain rule for linear substitutions,
+\[
+Q(\partial_x)\Theta(\varpi Z)(0) = \varpi^B p^{m_{\mathrm{charge}}} \left(\prod_{\tau, h < N} (\det M_{\tau, h})^{\kappa(\tau, h)}\right) F(y).
+\]
+Every monomial $x^d$ in the expansion of $Q$ has total degree $B$, signed integer coefficient, and support contained in at most $|\Phi| N \sum_{h < N} h \le |\Phi| N^3$ variables. By Legendre's formula,
+\[
+v_p(d!) = \frac{B - \sum_o s_p(d_o)}{p - 1} \ge \frac{B}{p - 1} - |\Phi| N^3 (\lfloor \log_p B\rfloor + 1),
+\]
+since each nonzero $d_o \le B$ has at most $\lfloor \log_p B\rfloor + 1$ base-$p$ digits. Since $[x^d]\Theta(\varpi Z) \in O$, the ultrametric triangle inequality gives $v_p(Q(\partial_x)\Theta(\varpi Z)(0)) \ge \frac{B}{p-1} - |\Phi|N^3(\lfloor \log_p B\rfloor + 1)$. Dividing by the lower norm bound $|\varpi^B p^{m_{\mathrm{charge}}} \prod (\det M_{\tau, h})^{\kappa(\tau, h)}|_p \ge p^{-\rho B - m_{\mathrm{charge}} + \omega \sum C_e}$ from Proposition~\ref{prop:null-coupling}(1) yields~\eqref{eq:schur-jet-bound}.
+\end{proof}
+
+\subsection{Finite Weil Theta Realization and Specialized Prime Gains}
+
+To apply Theorem~\ref{thm:schur-jet} to the actual finite Weil data of $D : \lean{Data P}$, we establish the finite Weil theta realization (\lean{Space.exists\_entireTheta\_eq}, \lean{norm\_jetSeries\_le}).
+
+\begin{proposition}[Finite Weil Theta Realization and Vacuum Expansion]\label{prop:finite-weil}
+Let $V$ be a standard Hermitian space over $E$ with standard Hermitian form $B$, period lattice $L = \{-r(\bar{d}\eta) : A(\eta) \in K_0\}$ (where $d\bar{d} = N > 0$, $A(\gamma) = \alpha^{-1}\gamma$, $K_0 = \widehat{\OO}_E^n$), alternating Riemann form $E_B$, and dual lattice $L^\#$. Then:
+\begin{enumerate}[label=(\arabic*)]
+\item Every $u \in L^\#$ is realized as $u = -r(\gamma_u)$ with $d A(\gamma_u) \in K_0$, and $N L^\# \subset L$.
+\item Setting $J := L^\# / N L^\#$ (so $|J| = N^{2g}$ with $g = |\Phi \times n|$), $x_j := A(\gamma_{u_j})$, and $\mu := [L^\# : L]^{1/2}$, any entire theta section $S = T(F)$ fixed by the normalized lattice shifts satisfies the finite vacuum expansion
+\begin{equation}\label{eq:vacuum-expansion}
+\sum_{j \in J} \mu\, \ell\bigl(\varrho(\mathrm{finVec}(x_j)) F_0\bigr)\, \varrho(\mathrm{finVec}(-x_j)) F = |J|\, \ell(F) F_0
+\end{equation}
+for every finite linear functional $\ell$, where $F_0$ is the vacuum vector.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By the rational product formula for the Heisenberg bicharacter, the normalized finite Heisenberg operator $H_{A(\gamma)} = \mathrm{semichar}(A(\gamma))\varrho(\mathrm{finVec}(A(\gamma)))$ intertwines under the injective entire-theta map $T$ with $\chi(-r(\gamma))^{-1} D_{-r(\gamma)}$, where $D_u f(z) = e^{-B(u,z)-B(u,u)/2}f(z+u)$. Given $u \in L^\#$, pick $M \in \Z_{>0}$ with $Mu = -r(\bar{d}\eta)$ ($A(\eta) \in K_0$) and set $\gamma_u := \bar{d}\eta/M$. For any rational $\zeta$ with $A(\zeta) \in K_0$ and $l = -r(\bar{d}\zeta) \in L$, the finite commutator is
+\[
+H_{A(\gamma_u)} H_{A(\bar{d}\zeta)} = \psi_0\!\left(\sum_i \overline{A(\zeta)_i}\, d A(\gamma_u)_i\right) H_{A(\bar{d}\zeta)} H_{A(\gamma_u)}.
+\]
+Applying $T$ cancels the normalization factors and leaves the theta commutator $e^{2\pi i E_B(u, l)} = 1$. Since $T(F_0) \neq 0$, the finite additive character evaluates to $1$; by density of rational finite images in $K_0$ and lattice duality, $d A(\gamma_u) \in K_0$. Taking $\eta = d\gamma_u$ then gives $-r(\bar{d}\eta) = Nu \in L$, so $NL^\# \subset L$.
+
+Since translates by $L^\#$ span the positive-theta space, $S = T(F)$ lies in the finite part. Averaging the rank-one operators $D_{u_j}T(F_0) \otimes D_{-u_j}T(F)$ over $J = L^\#/NL^\#$ commutes with all dual translations, hence is a scalar multiple of the identity determined by taking the trace; applying the raw intertwining $T(\varrho(\mathrm{finVec}(\pm x_j))(-)) = D_{\mp u_j} T(-)$ and injectivity of $T$ yields~\eqref{eq:vacuum-expansion}.
+\end{proof}
+
+Applying Proposition~\ref{prop:finite-weil} with a tight frame of scalar $M^2$ ($M := p(dN_1)^6 + 1$, coprime to $p$) makes $|J|$ a $p$-adic unit. Approximating finite translates by rational points and clearing only prime-to-$p$ denominators expresses every generator of $\mathrm{standardData}$ as an integral combination of torsion-shifted tight-frame theta products. By weak approximation and local integral changes of basis, the Schur-jet bound (Theorem~\ref{thm:schur-jet}) transfers to the local gauge of the actual finite Weil datum (\lean{norm\_jetSeries\_le}, \lean{mem\_raises\_of\_jet\_bound}).
+
+At lift stage $j < m$, set $n := n_{j+1}$, $r_\sigma := \sum_{h < n,\, h \neq 1} \kappa(\sigma, h)$, and $L_\sigma := \sum_{h < n,\, h \neq 1} h\kappa(\sigma, h)$. By the definition of $\kappa$ and the scale hierarchy, $k w(\sigma) \le L_\sigma \le k w(\sigma) + x^{60}$ and $r_\sigma \le w(\sigma) + x^{60}$. Define the jet exponent
+\[
+\mathrm{jetExponent}(p, j, E) := \left(\frac{1}{p - 1} - \rho_p\right) B - \alpha_p \sum_{e \in S,\, \sigma \in \Phi} C_e(\sigma, P_e\sigma) - f n^3 (\lfloor \log_p B\rfloor + 1), \qquad \alpha_p := \frac{1 - \chi_d(p)}{2},
+\]
+and the collision sum $\mathrm{coll}_p(E) := \sum_{\sigma \in \mathrm{tops} \setminus E} \sum_{e \in \mathrm{Live}(p),\, P_e\sigma \in \mathrm{tops} \setminus E} a/p^e$.
+
+\begin{proposition}[Specialized Jet Exponent and Prime-Sum Decomposition; \lean{Data.le\_jetExponent}, \lean{primeSum\_eq\_sum\_localAsk}]\label{prop:jet-exp-and-primesum}
+\begin{enumerate}[label=(\alph*)]
+\item For every nonsplit prime $p < x_1$, every $j < m$, and every exceptional set $E \subset \Phi$,
+\begin{equation}\label{eq:jet-exponent}
+\mathrm{jetExponent}(p, j, E) \ge \frac{\mathrm{gain}(p)}{m} - \mathrm{coll}_p(E) + \alpha_p |\mathrm{tops} \cap E| \frac{a}{x_1} - \frac{f(\log b)^2 a}{p m}.
+\end{equation}
+\item For every $y \le a$, $\sigma \in \Phi$, and integer $U \ge \lceil x_1 \rceil$,
+\begin{equation}\label{eq:primeSum-localAsk}
+\mathrm{primeSum}(y, \sigma) = \sum_{\substack{p < U \\ p \text{ prime}}} 2\,\mathrm{localAsk}_p(y, \sigma)\,\log p.
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(a), expand $(1/(p-1) - \rho_p) B = \alpha_p \sum_{e \in \mathrm{Live}(p)} B/p^e$ by Lemma~\ref{lem:live-sum} with $B = a|\mathrm{tops}| + \sum_\sigma L_\sigma$. Set $u := a/(pm)$ and $H := \lfloor \log_p B\rfloor + 1$; the scale bounds give $x^{60}, n^3, r_\sigma/p \le u$ and $5H \le (\log b)^2$. For each live $e \in S$ and $\tau = P_e\sigma$:
+\begin{itemize}
+\item on higher columns, $L_\sigma/p^e - \min(L_\sigma/p^e, L_\tau) = (L_\sigma/p^e - L_\tau)_+ \ge k(w(\sigma)/p^e - w(\tau))_+ - u$, and $r_\sigma/p^e \le u$;
+\item on a top $\sigma \notin E$ with $\tau \notin \mathrm{tops} \setminus E$, $a/p^e - \min(a/p^e, r_\tau) \ge (a/p^e - w(\tau))_+ - u$; if both $\sigma, \tau \in \mathrm{tops} \setminus E$, deducting $a/p^e$ into $\mathrm{coll}_p(E)$ covers the collision;
+\item on a top $\sigma \in E$, there is no height-$1$ cost, and at $e = 1$ the surplus over $(a/p - w(\tau))_+$ is $\min(a/p, w(\tau)) \ge a/x_1$.
+\end{itemize}
+For $e > \lfloor \log_p B\rfloor$, all asks vanish since $B \ge a \ge x_1$. For $e = 0$ at $p = d$, $P_0$ is multiplication by $-1 \pmod{N_1}$, so neither two tops nor two thick places can pair; hence the $e = 0$ coupling cost is bounded by $3u$. Summing over $e \in S$ and $\sigma \in \Phi$ and using $4f u H + f n^3 H \le f(\log b)^2 u$ gives~\eqref{eq:jet-exponent}.
+
+For~(b), since $w(\tau) \ge a/x_1$ for all $\tau$ and $y \le a$, any $\nu \ge \lceil x_1\rceil$ gives $(y/\nu - w((-\nu)\sigma))_+ = 0$. Grouping prime powers $\nu = p^e < U$ by $p$ and matching $1 - \chi_d(p^e)$ with $2\alpha_p \mathbf{1}_{e \in \mathrm{Live}(p)}$ gives~\eqref{eq:primeSum-localAsk}.
+\end{proof}
+
+\subsection{Full Marks and the Shared Split-Place Hecke Transfer}
+
+Call a prime $p$ \emph{short} if $m \mid (p - 1)$ or $m \mid (p + 1)$, and set $\mathfrak{r}_p := \lceil \log_p m \rceil$. Define
+\begin{equation}\label{eq:loss-def}
+\mathrm{loss}(p) := f a (\log b)^2 \cdot \frac{\mathbf{1}_{\mathrm{short}(p)}\, m + \mathbf{1}_{\neg\mathrm{short}(p)}}{p}.
+\end{equation}
+Call a nonsplit prime $p < x_1$ \emph{served} if $p$ is inert, non-short, and $o_0(p) := \ord_{N_0}(-p)$ is odd with $o_0(p) \le \mathfrak{r}_p$.
+\begin{itemize}
+\item At any \emph{non-served} nonsplit prime $p < x_1$, either $p = d$ (no collisions exist by Lemma~\ref{lem:base-props}(c)), or $p$ is short (all collisions have $e \ge 1$), or every collision has $e \ge \mathfrak{r}_p + 1$ (since $p^{\mathfrak{r}_p} \ge m$). Summing the geometric majorant gives $m\,\mathrm{coll}_p(\emptyset) \le \mathrm{loss}(p)$.
+\item At any \emph{served} prime $p < x_1$, $P_e$ for odd $e$ sends each prime of $\OO_E$ above $p$ to its complex conjugate, and $2$-adic order analysis ($m = 2^{e_m+1}$ with $m^2 \mid N_1$ and non-shortness) forces $m \mid \ord_{N_1}(-p)$, so the induced primes are distinct from their conjugates. Choosing one prime from each conjugate pair induced by $\mathrm{tops}$ produces a \emph{full mark} $\Lambda$ whose exempt set $E := \{\sigma \in \Phi : \text{induced prime at }\sigma \in \Lambda\}$ satisfies $\mathrm{coll}_p(E) = 0$.
+\end{itemize}
+
+\begin{proposition}[Split-Place Hecke Transfer and Marked Local Gauge; \lean{exists\_hecke\_transfer}, \lean{gaugeLe\_Bmu\_of\_isMarked}]\label{prop:hecke-transfer}
+Let $p < x_1$ be a served inert prime with full mark $\Lambda$, let $\vartheta$ be an $m$-fold twist of level norm coprime to $p$, and let $\Psi$ be a good datum for $\vartheta$.
+\begin{enumerate}[label=(\arabic*)]
+\item For each $l \in \Lambda$ of residue cardinality $q_l = p^{2h}$ ($h \le f$), let $T_{l, i}$ denote the spherical Hecke operator of index $i$ at $l$, and set $r := \mathfrak{r}_p = \lceil \log_p m\rceil$, $y(e, i) := p^{hi(n_{j+1} - n_e)} q_l^{\binom{i}{2}}$, and $\delta_p := r f (n_m + r)$. At each lift stage $j < m$, the one-stage vacuum action satisfies $B(U) = Q(U) A(U)$ where $Q(U) \in \OO_p[U]$ has constant term $1$. Inverting $Q(U)$ and extracting $[U^r]$ yields integral transfer coefficients
+\begin{equation}\label{eq:hecke-transfer-coeff}
+c_i := \frac{p^{\delta_p}\, y(j+1, i)}{y(0, r)}\, [U^{r-i}] Q(U)^{-1} \in \OO_p \qquad (0 \le i \le r), \qquad y(j+1, i) = q_l^{\binom{i}{2}},
+\end{equation}
+expressing $p^{\delta_p} T_{l, r}$ on the input in terms of $\sum_{i=0}^r c_i T_{l, i}$ on the target datum.
+\item Let $Y := \prod_{l \in \Lambda} p^{A_l} T_{l, r}$ be the scaled marked Hecke operator (where $A_l = a\cdot \#\{\tau \in \mathrm{tops} : l(\tau) = l\}$). For every $\varphi \in \mathrm{integralColumns}$ spherical at $\Lambda$, the chain image $B_\mu(\vartheta, \Psi)(Y^m \varphi)$ has local $p$-adic gauge bounded by $p^{2\mathrm{loss}(p) - \mathrm{gain}(p)}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(1), at a split prime $l$ above $p$ with unramified characters and local vacuum, each $i$-dimensional residue subspace contributes one coset in $T_{l, i}$ with polynomial weight $(-X)^i q_l^{\binom{i}{2}}$. Testing against the integral box counts $i$-dimensional subspaces of the residue kernels of the source and target matrices, which have dimensions $n - a$ and $n + (t+1) - a$ for a residue matrix of rank $a$. By the finite-field Gaussian-binomial identity, their generating functions are $\prod_{k=0}^{D-1} (1 - q_l^k \nu X)$ with $\nu_S = \chi_S(\varpi) q_l^{n/2}$ on the target side and $\nu_T = \chi_T(\varpi) q_l^{n'/2}$ on the conjugate-source side. Factoring out the degree-$(t+1)$ trivial factor yields the one-stage polynomial identity, and equivariance with bilinear adjunction transfers it across the pairing. Composing across $j + 1$ stages in the rescaled variable $U$ via $y(e, i)$ gives $B(U) = Q(U) A(U)$ with $Q(0) = 1$ and $Q(U) \in \OO_p[U]$ (the character values on marked orbits have $p$-adic norm $1$). Multiplying by $Q(U)^{-1}$ and clearing $y(0, r)$ by $p^{\delta_p}$ (since $v_p(y(0, r)) \le h r (n_{j+1} - n_0) + 2h \binom{r}{2} \le \delta_p$ for $j < m$ and $h \le f$) gives~\eqref{eq:hecke-transfer-coeff} with target-stage factor $y(j+1, i) = q_l^{\binom{i}{2}}$.
+
+For~(2), applying the Cartan charge specialization of Theorem~\ref{thm:schur-jet} along the mark $\Lambda$ (with charges $1$ at $(\sigma, 1, b)$ for $l(\sigma) \in \Lambda, b \notin J_l$ and at $(\sigma, h, b)$ for $\bar{l}(\sigma) \in \Lambda, b \in J_{\bar{l}}$) and using~(1) iteratively over $l \in \Lambda$ across all $m$ stages produces total gauge exponent $\sum_{j < m} (|\Lambda|\delta_p + r \sum_{\sigma \in E} r_\sigma - \mathrm{jetExponent}(p, j, E))$. Every $\sigma \in E$ lies in the $(-p)$-orbit of a top (hence is thin), and the scale bounds give $|\Lambda|\delta_p + r \sum_{\sigma \in E} r_\sigma \le \mathrm{loss}(p)/m + |\mathrm{tops} \cap E| a / x_1$. Substituting~\eqref{eq:jet-exponent} with $\alpha_p = 1$ and $\mathrm{coll}_p(E) = 0$ cancels $|\mathrm{tops} \cap E| a / x_1$ identically and leaves $2\mathrm{loss}(p) - \mathrm{gain}(p)$.
+\end{proof}
+
+\section{The $m$-Stage Kudla Seesaw Identity and Archimedean Chain Norm}\label{sec:seesaw}
+
+In this section we prove the $m$-stage Kudla seesaw identity (\lean{Data.seesaw}) relating the unprojected theta chain on $\PP(c\varphi)$ to the definite chain $B_\mu(\vartheta, \Psi)\varphi$ on $\mathrm{ramifiedColumns}$, and establish the explicit archimedean squared-Weyl-norm bound (\lean{Data.weylNormSq\_Bmu\_le}) together with the short spanning set and good-projection interface.
+
+\subsection{Orbit-Saturated Finite Cuts and Near-Line Unfolding}
+
+At stage $k \in \{0, \dots, m - 1\}$, write $S_k := Y_k.\mathrm{besselFin}$ for the finite Bessel group, $J_k := \mathrm{levelY}(\vartheta, k)$ for the twist level of norm $n_\vartheta := \vartheta.\mathrm{levelNorm}$, and $C_* := \mathrm{cutBound} := g^{f n_m^2}$. Let $A_0 := \mathrm{chosenLevel}$ at stage $0$ and $A_k := K_f$ at stages $k \ge 1$.
+
+\begin{lemma}[Orbit-Saturated Finite Cut and Stabilizer Multiplicity; \lean{exists\_cut\_coverMultiplicity\_dvd}, \lean{exists\_stage\_cut}]\label{lem:finite-cut}
+For each stage $k$, let $D_k$ be a compact set of finite representatives meeting every relevant $S_k$-orbit in $G_f / J_k$. Choosing one coset per $S_k$-orbit in the image of $D_k$ and saturating by $S_k \cap A_k$ produces a finite set $T_k \subset G_f / J_k$ such that:
+\begin{enumerate}[label=(\arabic*)]
+\item For each representative $x J_k \in T_k$, the orbit covering multiplicity is
+\[
+\mathrm{mult}(x J_k) = [S_k \cap x J_k x^{-1} : S_k \cap x J_k x^{-1} \cap A_k],
+\]
+and if every $u \in J_k$ satisfies $(x u x^{-1})^{n_\vartheta^h} \in A_k$ for a uniform $h$, then $\mathrm{mult}(x J_k)$ divides a power of $n_\vartheta$.
+\item Normalizing Haar measure $\eta$ on $S_k$ by $\eta(S_k \cap A_k) = 1$, the weighted indicator $\psi(t) := \mathbf{1}_{T_k}(t)/\mathrm{mult}(t)$ integrates to $1$ over every covered $S_k$-orbit. Consequently, unfolding a stage product against a cutoff $\gamma$ with $\alpha(g_\infty) = \int_{S_k} \gamma(g_\infty, s)\,d\eta(s)$ converts the quotient integral of a period $\mathrm{stdLevelIndex}(J_k)\,a(t_\infty) b(t_f)$ into
+\[
+\mathbb{E}_\alpha[a] \sum_{t \in T_k} \frac{b(t)}{\mathrm{mult}(t)}.
+\]
+\item For the trivial twist ($Q = \emptyset$), $|T_k| \le C_*$ and every $\mathrm{mult}(t) = 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Finiteness of $T_k$ follows from compactness of $A_k D_k$ and discreteness of $G_f / J_k$. Because the initial orbit choices meet each $S_k$-orbit once, two elements of $S_k$ carrying $x J_k$ into $T_k$ differ by an element of $S_k \cap x J_k x^{-1}$, while saturation by $S_k \cap A_k$ identifies cosets modulo $S_k \cap x J_k x^{-1} \cap A_k$; this gives the index formula for $\mathrm{mult}(x J_k)$. Passing to the finite quotient by the normal core in $S_k \cap x J_k x^{-1}$, the power hypothesis implies that every element has order dividing $n_\vartheta^h$, so by Cauchy's theorem its order (and hence $\mathrm{mult}(x J_k)$) divides a power of $n_\vartheta$. Property~(2) follows directly from $\eta(S_k \cap A_k) = 1$ and the cancellation of $\mathrm{stdLevelIndex}(J_k)$ against the probability measure of a single $J_k$-coset. For $Q = \emptyset$, $T_k$ injects into the quotient of $K_f$ by the principal level for $\overline{\pi_G}$, whose index is at most $g^{f n_m^2} = C_*$.
+\end{proof}
+
+To construct the compact support sets $D_k$ ($k \ge 1$) for an arbitrary twist $\vartheta$ with ramified prime set $Q$, we verify the near-line support condition (\lean{hasNearLines\_of\_unfoldStage\_ne\_zero}) by induction on the unfolding stage $k$. Using the log-valuation $L_w$ ($L_w \le 0$ on integers), $A := \mathrm{ideleA}$, $\rho_w := L_w(A/\bar{A})$, and $\epsilon_w := \mathbf{1}_{w \in Q \cup \bar{Q}}$, an adapted frame at stage $k$ has string parameters $\gamma_i$ whose valuations are centered at $M\rho_w$ (for odd string length $s$) or $M\rho_w - L_w(A)$ on the early half and $M\rho_w + L_w(\bar{A})$ on the late half (for even $s$).
+
+\begin{lemma}[Near-Line Support and Ramified Exclusion]\label{lem:near-lines}
+Every finite point in the support of the $k$-th unfolded stage for a ramified column $\varphi \in \mathrm{ramifiedColumns}$ satisfies the near-line bound $|L_w(\gamma_i) - \mathrm{center}(i, w)| \le k\,\epsilon_w$ for all finite places $w$ and string indices $i$. Moreover, any two points with equal adapted-line valuations at $Q \cup \bar{Q}$ lie in the same $S_k \cdot K_f$-orbit.
+\end{lemma}
+
+\begin{proof}
+At $k = 0$, the Poincar\'e series support moves into $A_0 = \mathrm{chosenLevel}$ by $S_0$, giving the centers with error $0$. In the inductive step from string length $s$ to $s' = s - 1$, picking a nonzero integrand value and applying the finite zero-term support condition modulo the twist modulus $b_{\mathrm{mod}}$ in the two inverse adapted triangular frames isolates the single $(i, i^{\mathrm{rev}} + 1)$ entry $c_Y^{\delta_i} \overline{b_{\mathrm{mod}}/\gamma_j}/(\alpha \gamma'_i)$ ($\delta_i = \mathbf{1}_{\mathrm{Odd}(s') \Leftrightarrow i \le i^{\mathrm{rev}}}$, $j = i^{\mathrm{rev}} + 1$), giving
+\[
+L_w(\gamma'_i) \ge \delta_i L_w(c_Y) + L_w(\overline{b_{\mathrm{mod}}}) - L_w(\overline{\gamma_j}) - L_w(\alpha).
+\]
+Substituting $L_w(\overline{b_{\mathrm{mod}}}) - L_w(\alpha) \ge -L_w(A) - \mathbf{1}_{\bar{w} \in Q}$ and the inductive upper bound on $L_{\bar{w}}(\gamma_j)$ gives the lower bound $\mathrm{center}'(i, w) - (k + 1)\epsilon_w$ in both parities. The upper bound follows from the lower bound at $(i^{\mathrm{rev}}, \bar{w})$ combined with $L_w(\gamma'_i) + L_{\bar{w}}(\gamma'_{i^{\mathrm{rev}}}) \le 0$.
+
+The only exception to $L_w(\gamma'_i) + L_{\bar{w}}(\gamma'_{i^{\mathrm{rev}}}) \le 0$ is the middle index of an odd string at a split level place $w \mid N$ (or $\bar{w}$). In that exceptional case, rescaling the later string parameters to conjugate inverses of the earlier ones yields a Bessel translate $n x'$ with $(n x')^{-1}\mathrm{inclXFin}(K_w(X))(n x') \subset K_w(Y')$. Writing the ramified column as $\varphi = (1 - \rho(z_w))\psi$ (with $z_w$ the central generator at $w$) and passing to the succeeding even paired stage, the unipotent factor of $n$ has grade $\ge 2$ (so its character is unchanged), while moving $z_w$ through the two-kernel chain uses unramifiedness of the determinant characters at $N$ and lands $z_w$ inside the right level $K_w(Y')$. Hence the two terms of $(1 - \rho(z_w))\psi$ yield identical coefficient values, forcing the unfolded function to vanish---a contradiction.
+
+Finally, given two adapted frames with equal early string valuations at $Q \cup \bar{Q}$, multiplying the second frame's early columns by integral unit ratios $\beta_i/\beta'_i$ matches their parameters and Gram matrices; integral Witt extension over $\widehat{\OO}_E$ produces $g \in K_f$ identifying these columns, and the triangular block conditions put $x' g x^{-1} \in S_k$. Taking one representative per attainable integer vector in $[-k, k]$ at $Q \cup \bar{Q}$ defines the compact set $D_k$, and local congruence subgroups give the power condition of Lemma~\ref{lem:finite-cut}(1).
+\end{proof}
+
+\subsection{Finite Pair Evaluation in the Adjusted Lattice Frame}
+
+At each pair index $i \in \{0, \dots, \varrho\}$, write $\beta := \overline{\pi_G}$ in $\A_{E, f}$, $g_* := \mathrm{chosenIdele}$, $\delta := g_*/\bar{g}_*$, $A := \alpha/\bar{g}_*$, and $\epsilon := \mathrm{normNegOne}$ ($\epsilon\bar{\epsilon} = -1$). On the pair space $T = X \oplus X''$ with distinguished coordinates $e, e'$, set diagonal weights $\kappa \in \{1, \delta\}^T$ (with $\kappa \equiv 1$ in middle pairs $i < \varrho$, and $\kappa = \delta$ only at $e'$ in the terminal pair $i = \varrho$). Let $j := \mathbf{1}_P$ (indicator on the $\pi$-places above $N$), $l := \epsilon j$, $d_* := \bar{\pi}(j\pi - j - \bar{j}) + \bar{j}$, $a_* := \bar{\pi}^{-1} d_*$, and $\rho := e + \bar{l} e'$. Define the neighbour matrix $\gamma$, shifts $b_h$, and moved frame $k$:
+\begin{equation}\label{eq:neighbour-matrix}
+\gamma := I + a_* \rho (e^{\mathsf{T}} + l {e'}^{\mathsf{T}}), \qquad b_h := a_* \pi^{-1}(l\,\mathbf{1}_{h = e'} + \bar{j}\,\mathbf{1}_{h = e}), \qquad k := (\diag(\kappa)\gamma) \otimes I.
+\end{equation}
+On $P$ (resp.\ $\bar{P}$), the exceptional $2 \times 2$ block of $\gamma$ is $\bigl(\begin{smallmatrix}\pi & (\pi - 1)\epsilon \\ 0 & 1\end{smallmatrix}\bigr)$ (resp.\ $\bigl(\begin{smallmatrix}\bar{\pi}^{-1} & 0 \\ (\bar{\pi}^{-1} - 1)\bar{\epsilon} & 1\end{smallmatrix}\bigr)$), which are inverse adjoints for the flipped form; off $P \cup \bar{P}$, $\gamma = I$ and $b_h = 0$.
+
+\begin{proposition}[Adjusted-Frame Finite Pair Evaluation; \lean{isAdmissibleEval\_finEval}, \lean{Data.isAdmissibleEval\_pairEvalY}]\label{prop:pair-eval}
+Let $F, V'_f, F''$ be the three finite frame matrices of pair $i \le \varrho$, $I_0$ the finite zero-part inclusion, $s := \bar{\epsilon}\bar{\alpha}/\alpha$, $t := s^{-1}$, and $J$ the non-string inclusion matrix of the intermediate even lattice $Y'_{2i+1}$. Put $c_h := s u b_h$ (with $u = (A/\bar{A})^{\varrho + 1 - i}$ the odd-lattice scale), $M_h := (0, c_h, ((s\mathbf{1}_X) \oplus \mathbf{1})\kappa\gamma_h)$, and
+\begin{equation}\label{eq:adjusted-B}
+B := \bigl(\diag(t F^{-1}, (F'')^{-1})\, I_0 M\bigr) \otimes (J^{\mathsf{T}} V'_f)^{\mathsf{T}}.
+\end{equation}
+Then for every $i \in \{0, \dots, \varrho\}$:
+\begin{enumerate}[label=(\arabic*)]
+\item $B$ is entrywise integral, $B^*$ preserves weighted translations away from $n_\vartheta$, and $B^*\mathrm{stackedTFin} = 0$;
+\item the finite zero-term evaluation of pair $i$ reduces via the moved-vacuum expansion to an admissible combination of translated reduced vacua with denominator $\#(\widehat{\OO}_E/(\beta))^{(n_{2i} + n_{2i+2}) n_{2i+1}} \mid C_*^4$, coefficient sum $\le 1$ when $Q = \emptyset$, and shifts integral after multiplication by $\bar{\beta}$ away from $n_\vartheta$.
+\end{enumerate}
+Consequently, tensoring over all $\varrho + 1$ pairs gives a reduced-vacuum comparison with common scalar $C$ and exact common denominator $C_*^{4(\varrho + 1)} = C_*^{2m}$.
+\end{proposition}
+
+\begin{proof}
+In the intermediate even lattice $Y'_{2i+1}$, the non-string rows of the graded lattice basis are the identity, so $J^{\mathsf{T}} V'_f$ is integral. For the first Kronecker factor of $B$, we check the two odd-to-odd lattice inclusions using the neighbour congruences $c - x_e/\pi \in \widehat{\OO}_E$ and $\bar{\epsilon} c - x_{e'}/\pi \in \widehat{\OO}_E$ (satisfied by each column of $\gamma$ and $b_h$):
+\begin{itemize}
+\item \emph{Middle pair ($i < \varrho$):} The non-hyperbolic columns of $I_0$ stay on their own sides, while the lower hyperbolic column is $z + z'$, giving midpoint contributions $uc$ on the left (after undoing the flip) and $suc = u'\bar{\epsilon}\delta c = u'\bar{\epsilon} c$ on the right (where $u' = (A/\bar{A})^{\varrho - i}$). Since an odd lattice has exceptional basis column $e/\bar{\pi} + uz/N$, a vector with non-string part $x_L$ and midpoint $u(x_e/\pi + d_L)$ lies in the lattice whenever $\bar{\pi} x_e$ and $d_L$ are integral. Taking $d_L := c - x_e/\pi$ on the left and $d_R := \bar{\epsilon} c - x_{e'}/\pi$ on the right proves integrality of both halves of $\diag(t F^{-1}, (F'')^{-1}) I_0 M$.
+\item \emph{Terminal pair ($i = \varrho$):} There are no hyperbolic coordinates, and $I_0$ maps the last right coordinate $e'$ to $z/\pi$ in the left middle string. On the left, $u = A/\bar{A}$ and $t\delta = u/\bar{\epsilon} = -\epsilon u$, so the midpoint correction is
+\[
+-\epsilon \frac{x_{e'}}{\pi} - \frac{x_e}{\pi} = \left(c - \frac{x_e}{\pi}\right) + \epsilon\left(\bar{\epsilon} c - \frac{x_{e'}}{\pi}\right) \in \widehat{\OO}_E.
+\]
+The right terminal space is standard with finite frame $I$ and coordinates $x_R$ (excluding $e'$), all integral.
+\end{itemize}
+Off $N$, $\gamma = I$ and $b_h = 0$, so every nonzero entry of $I_0 M$ connects equal local weights (using $|\bar{\beta}\delta|_v = |\beta|_v$ on the cross-column at $i = \varrho$), whence $B^*$ preserves weighted translations away from $n_\vartheta$. Under vectorization, $B^*\mathrm{stackedTFin}$ factors through $\mathrm{stackedT}\cdot J = 0$ because both string maps vanish on non-string columns of $J$.
+
+For~(2), because $B = i_D k + k_D c_D$ is integral and $k$ is unitary, the Heisenberg commutator test on any translated zero term $y + \mathrm{stackedTFin}$ yields $C_3 \zeta(y)\omega(1, k)\varrho(B^* y)\mathrm{vac}$ with $\zeta(y)$ either $0$ or a root of unity (using $B^*\mathrm{stackedTFin} = 0$). Applying the left inverse of $\mathrm{arrowTensor}$ and the moved-vacuum box expansion at $\bar{P}$ (whose lattice index divides $\#(\widehat{\OO}_E/(\beta))^{(n_{2i}+n_{2i+2})n_{2i+1}} = g^{f(n_{2i}+n_{2i+2})n_{2i+1}} \mid g^{4f n_m^2} = C_*^4$) proves~(2). Tensoring over $0 \le i \le \varrho$ gives denominator $C_*^{4(\varrho + 1)} = C_*^{2m}$.
+\end{proof}
+
+\subsection{The $m$-Stage Kudla Seesaw Theorem}
+
+\begin{theorem}[$m$-Stage Kudla Seesaw Identity; \lean{Data.seesaw}]\label{thm:seesaw}
+There exists a single nonzero complex scalar $c \in \C^\times$ such that for every $m$-fold twist $\vartheta$, there exists a good datum $\Psi$ for $\vartheta$ satisfying
+\begin{equation}\label{eq:seesaw}
+\iota_\vartheta\bigl(\PP(c\varphi)\bigr) = B_\mu(\vartheta, \Psi)\varphi \qquad (\forall \varphi \in \mathrm{ramifiedColumns}).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Unfold the $m$-stage theta chain $\iota_\vartheta(\PP(-))$ inductively from stage $m$ down to stage $0$ using Lemma~\ref{lem:finite-cut}(2) and Lemma~\ref{lem:near-lines}: at each step $k$, swapping the outer theta lift to the test form and applying the Bessel-period identity replaces an evaluation $S(y)$ by $\sum_{t \in T_k} \mathrm{mult}(t)^{-1} S(\mathrm{update}(y, k, t))$, with base step $\int \PP$ at $k = 0$. At the terminal stage $m = 2\varrho + 2$, let $R$ be the conversion of the branching restriction $r_{\mathrm{br}} A_{\mathrm{br}}$ ($r_{\mathrm{br}} := \prod_\tau \Phi_\tau(\bar{\pi})^{-\mathrm{branchExp}(\tau)}$) to automorphic forms on the totally definite terminal space $Y_m$ (of Weyl dimension $d_Y$). Averaging the rank-$1$ coefficient map over the compact real group yields $C_{\mathrm{br}}(t) A_{\mathrm{br}}$, so converting the terminal period into the inner product against $R\psi$ introduces the exact scalar
+\[
+c_{\mathrm{last}}(t) = C_{\mathrm{br}}(t)\, d_Y\, r_{\mathrm{br}}^{-1} = C_{\mathrm{br}}(t)\, d_Y \prod_{\tau \in \Phi} \Phi_\tau(\bar{\pi})^{\mathrm{branchExp}(\tau)}.
+\]
+Feeding $a_{\mathrm{top}} = c_{\mathrm{last}} \circ T$ into the iterated unfolding produces an archimedean scalar $a_*$ (independent of $\vartheta$ and $\varphi$). Binding the cut combination (of size $\le C_*^m$ when $Q = \emptyset$) to the reduced-vacuum comparison of Proposition~\ref{prop:pair-eval} (with common scalar $C$ and denominator $d := C_*^{2m}$) and setting
+\[
+c := \normUnit\!\left(\frac{a_* C}{C_*^{2m}}\right) \in \C^\times
+\]
+(which equals $(a_* C / C_*^{2m})^{-1}$ when $a_* C \neq 0$, and $1$ when $a_* C = 0$) clears the denominator $d$ away from $n_\vartheta$ and gives coefficient sum $\le d C_*^m \le \exp(x^{60})$ when $Q = \emptyset$. Permuting each cut $T_k$ by the $k$-th level action preserves $\mathrm{mult}(t)$, so the resulting combination is jointly level-invariant and expands into the finite translates defining a good datum $\Psi$ for $\vartheta$. Testing the inner product $\langle \Xi, R\,\mathrm{lift}(-)\rangle$ against every last-stage form $\Xi$ equates both sides of~\eqref{eq:seesaw} by inner-product separation.
+\end{proof}
+
+\subsection{Short Spanning Set, Good-Projection Interface, and Archimedean Chain Norm}
+
+\begin{proposition}[Short Integral Spanning Set and Good-Projection Interface; \lean{span\_short\_ramifiedColumns}]\label{prop:short-span}
+\begin{enumerate}[label=(\arabic*)]
+\item The subspace $\mathrm{ramifiedColumns}$ is spanned over $\C$ by integral elements $\varphi \in \mathrm{integralRamified}$ satisfying the pointwise squared Weyl bound $\|\sigma(\varphi(g))\|^2 \le e^{\BB}$ for every $g$ and every $\sigma \in \Aut(\C)$.
+\item For every $s \in \GG$, every twist $\vartheta$, and every $z$, the projected translate $|\GG| e_0 s z$ satisfies: (i) for every prime $p$ and $p$-adic embedding $\iota$, the map $z \mapsto |\GG| e_0 s z$ preserves $\iota$-integrality of $\Theta_\vartheta$; and (ii) at $\vartheta = 1$, $\|\Theta_1(|\GG| e_0 s z)\|_\sigma^2 \le e^{x^{99}} \sup \|\sigma(\iota_1(z))\|^2$ for every $\sigma \in \Aut(\C)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(1), at each definite class of $\Ugp(X_0)$, choose a short integral basis matrix and transport the Weyl evaluation vectors of arrays of roots of unity by its Weyl matrix and determinant factors. Zariski density of roots of unity on the torus gives spanning; integrality of Weyl polynomials at roots of unity gives all-place integrality, and the short-basis estimates give squared Weyl norm $\le \mathrm{shortBasisConst}^{6M} \le e^{\BB}/4^f$ (where $kf + \mathrm{boxes} \le M$). Applying the ramifying operator $\prod_{w \mid \pi} (1 - \rho(z_w))$ preserves integrality, surjects onto $\mathrm{ramifiedColumns}$, and multiplies squared norms by at most $4^f$, yielding the bound $e^{\BB}$.
+
+For~(2), $|\GG| e_0 s$ acts on $\iota_\vartheta(z)$ as a sum of right translates by integral level lifts with integral character coefficients; the ultrametric triangle inequality preserves $\iota$-integrality, while at $\vartheta = 1$ the archimedean triangle inequality, character-coefficient convolution bound, and target class-count bound contribute at most $x^{99}$ to the logarithm of the squared norm.
+\end{proof}
+
+\begin{theorem}[Pointwise Squared Weyl Norm Bound; \lean{Data.weylNormSq\_Bmu\_le}]\label{thm:arch-norm}
+Let $\Psi$ be a good datum for the trivial twist $\vartheta = 1$, fix $\sigma \in \Aut(\C)$, and let $\varphi \in \mathrm{ramifiedColumns}$ satisfy $\|\sigma(\varphi(g))\|^2 \le e^B$ for all $g$. Then at every output point,
+\begin{equation}\label{eq:arch-norm}
+\|\sigma(B_\mu(1, \Psi)\varphi)\|^2 \le \exp\!\left(B + h_0 + 2 \sum_{p \in \mathrm{nonsplitPrimes}} \mathrm{gain}(p)\log p + \BB\right).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Joint invariance and trivial class stabilizers at the column levels express the chain before restriction as a plain sum over tuples of definite classes (at most $C_j \le \exp(x^{30})$ per stage $j < m$) and the support of $\Psi$ (coefficient sum $\le \exp(x^{60})$). Writing $d_j(\tau, i)$ for the $i$-th row length of the diagram at stage $j$ and $u := \log(g/\Omega)$, the conjugate jet bound for a single translated integral vacuum (with input $L_0 = a + 1$ and scale $c = \overline{\pi_G}$ of squared norm $g$) gives per-stage log-norm cost
+\[
+R_j = C_P (N_1 n_{j+1} n_j + 1)^2 + f n_{j+1} n_j \log(2a + 4) + \frac{1}{2} \sum_{\tau, i < n_j} \left(\frac{d_j(\tau, i)}{a + 1} + \log(d_j(\tau, i)!) + u\, d_j(\tau, i)\right).
+\]
+Branching restriction adds at most $x^{70} - \sum_{\tau \in \Phi} \mathrm{branchExp}(\tau)\log N$ to the logarithm of the squared norm, where $\mathrm{branchExp}(\tau) \ge \kappa_\tau(1) - 2b$ (so the excess beyond $-|\mathrm{tops}| a \log N$ is at most $2fb\log N \le 60mfb\log b$).
+
+Compare $d_j(\tau, i)$ to the reference row $r_{\tau, 0} = \kappa_\tau(1) = a\mathbf{1}_{\tau \in \mathrm{tops}}$, $r_{\tau, i} = w_0(\tau)$ ($0 < i < k$), $r_{\tau, i} = 0$ ($i \ge k$): we have $d_j(\tau, i) \le r_{\tau, i} + \mathbf{1}_{i=0}(b_1 + b_2) + h_2^2 \le 2a$. Using $(r + e)!/r! \le (r + e + 1)^e$, the factorial and $u$-increment per place and stage is bounded by $(b_1 + b_2 + n_m h_2^2)(\log(2a + 1) + u) \le (16b)(25\log b) = 400 b \log b$, contributing at most $400mfb\log b$ across all $m$ stages and $f$ places. Meanwhile, the reference row sum is at most $m\sum_{\tau \in \mathrm{tops}} \mathrm{jetSize}(a) + mk\sum_{\tau \in \Phi} \mathrm{jetSize}(w_0(\tau))$. Combined with $-|\mathrm{tops}|a\log N$, applying~\eqref{eq:heightPerRow-def} and Proposition~\ref{prop:jet-exp-and-primesum}(b) identifies these main terms identically with $h_0 + 2\sum_{p \in \mathrm{nonsplitPrimes}} \mathrm{gain}(p)\log p$.
+
+For the remaining errors, using $C_P \le x$, $N_1 \le x^{13}$, $n_m \le x^6$, $f \le x^{12}$, the Gaussian terms over all stages contribute at most $x^{55}$; together with $2m f n_m$ (from $d_j/(a+1) \le 2$), $2m x^{30}$ (class counts), $2x^{60}$ (good datum), and $x^{70}$ (branching matrix), these sum to at most $x^{72}$. Hence the total excess is bounded by
+\[
+460 m f b \log b + x^{72} \le \frac{920 f a \log b}{\sqrt{x}} + f a \le f a (\log b)^3 = \BB,
+\]
+establishing~\eqref{eq:arch-norm}.
+\end{proof}
+
+\section{Twisted Hecke Elementary Divisors and Level-$N$ Fourier Gauge}\label{sec:twisted-hecke}
+
+In this section we establish the local $p$-adic index and divisibility theorem (\lean{Data.exists\_indexDvd\_Bmu\_divisible}) uniformly across all primes $p$, all $m$-fold twists $\vartheta$ coprime to $p$, and all good data $\Psi$.
+
+\subsection{The Root-Filtration Lemma}
+
+Let $N_{\mathrm{cyc}} = 2\ell$ be an even cycle length, $P_0 = p^{o_0}$, $q_0 = P_0^{N_{\mathrm{cyc}}}$, $O$ a valuation ring with $w^2 = p$, and $W$ a local ring with residue field $k_W$ of cardinality $q_0$. Let $\iota_s : W \to O$ ($s \in \Z/N_{\mathrm{cyc}}\Z$) satisfy $\iota_{s+1}(x) \equiv \iota_s(x)^{P_0} \pmod p$, with parity alternating at each step. On the polynomial ring in variables $X_{b, s}$ ($b \in \{0, \dots, k - 1\}$, $s \in \Z/N_{\mathrm{cyc}}\Z$), define the alternating action $\rho(g)$ via $\iota_s(g)$ on even letters $s$ and $\iota_s(g^{-\mathsf{T}})$ on odd letters $s$. Fix a root pair $(a, a')$ ($a \neq a'$), set $y_s := (a', s)$ on even $s$ and $(a, s)$ on odd $s$, and let $x_s$ be the other index of the root pair at letter $s$. Define the excess at letter $i$ of a monomial exponent $\beta$ by
+\begin{equation}\label{eq:excess-def}
+E_i(\beta) := q_0^{-1} \sum_{s \in \Z/N_{\mathrm{cyc}}\Z} \left(P_0^{1 + ((s - 1 - i) \bmod N_{\mathrm{cyc}})}\, \beta(y_s) - P_0^{(s - i) \bmod N_{\mathrm{cyc}}}\, \beta(x_s)\right).
+\end{equation}
+Given variable weights $c(z)$ with $\Delta_s := c(y_s) - c(x_s) \in [2/5, 8/5]$, set $d_s := (s - i) \bmod N_{\mathrm{cyc}}$, $R_s := P_0^{d_s}$ ($s \neq i$), $\omega := \Delta_i / q_0 > 0$, $M(x_s) := q_0 P_0^{d_s}$, and $E(y_s) := P_0^{1 + ((s - 1 - i) \bmod N_{\mathrm{cyc}})}$ (all other weights $0$).
+
+\begin{lemma}[Root-Filtration Lemma; \lean{TwistingData.root\_lemma}]\label{lem:root-lemma}
+Suppose $f$ is a polynomial over $O$ whose $w$-adic coefficient order plus $c$-weight is bounded below by $l$ in every two-block Levi frame of the root pair $(a, a')$, and suppose a monomial $\alpha$ achieves a least weighted coefficient $f_\alpha \not\equiv 0 \pmod{w^{l+1}}$ at the identity frame. Then $E_i(\alpha) \le 0$.
+\end{lemma}
+
+\begin{proof}
+Let $\pi$ identify $y_i$ with $x_i$ and fix all other variables, and let $\varepsilon_s := -1$ if $s \equiv i \pmod 2$ and $+1$ otherwise. Define the substitution $\psi$ into $O[X][U]$ by fixing all non-root variables, setting $\psi(X_{x_i}) = X_{x_i} U^{q_0}$ and $\psi(X_{y_i}) = X_{x_i}$, and for $s \neq i$:
+\begin{equation}\label{eq:root-subst}
+\psi(X_{x_s}) := X_{x_s} U^{q_0 R_s} - \varepsilon_s X_{y_s} U^{R_s}, \qquad \psi(X_{y_s}) := X_{y_s} - \varepsilon_s X_{x_s}.
+\end{equation}
+Let $H(U) \in (O/(w^{l+1}))[U]$ be the coefficient of $X^{\pi_*\alpha}$ in $\psi(f)$ reduced modulo $w^{l+1}$.
+
+In the nested Gauss filtration $G(t, V)$ (giving $U$ weight $t$ and $X_z$ weight $c(z) - t V(z)$), note that $c(z) - t V(z)$ is constant on the fibers of $\pi$ for both $(t, V) = (-\omega, M)$ and $(+\omega, E)$. In $G(-\omega, M)$, the main terms of $\psi$ preserve the input weights $c(z)$, while for $s \neq i$ the two correction terms gain $\Delta_s - \omega R_s \ge 2/25$ and $\omega q_0 R_s - \Delta_s \ge 2/5$ (since $5 \le R_s \le q_0 / 5$). Telescoping products of generators gives both the Gauss lower bound and a strict $1/20$ gain on all correction terms. Because $\pi_*\beta = \pi_*\alpha$ together with $M\cdot\beta = M\cdot\alpha$ determines $\beta = \alpha$ uniquely, we obtain $\deg H \le M \cdot \alpha$ and $[U^{M\cdot\alpha}] H(U) \equiv f_\alpha \not\equiv 0 \pmod{w^{l+1}}$; in particular $H \neq 0$.
+
+Now fix any $r \in W$, set $t := \iota_i(r)$, and let $g(r)$ be the swap-times-signed-transvection sending $x_s \mapsto y_s$ and $y_s \mapsto x_s + \varepsilon_s \iota_s(r) y_s$. Composing $g(r)$ with $\psi$ and the Taylor shift $U \mapsto U + t$ sends $X_{x_s} \mapsto X_{y_s} - \varepsilon_s X_{x_s}$ and
+\[
+X_{y_s} \longmapsto X_{x_s}\bigl((U + t)^{q_0 R_s} - \iota_s(r)\bigr) + \varepsilon_s X_{y_s}\bigl(\iota_s(r) - (U + t)^{R_s}\bigr) \qquad (s \neq i),
+\]
+while at $i$ it sends $X_{x_i} \mapsto X_{x_i}$ and $X_{y_i} \mapsto X_{x_i}((U + t)^{q_0} - t)$. By the iterated Frobenius congruence $\iota_{s+1}(r) \equiv \iota_s(r)^{P_0} \pmod{w^2}$, modulo $w^2$ the parenthesized differences become pure powers $U^{q_0 R_s}$, $-U^{R_s}$, and $U^{q_0}$, whose $G(+\omega, E)$-weights are $\ge c(y_s)$ (and $\ge c(y_i)$ at $i$). Every error term carries $w^2$, giving $2$ units of filtration that strictly dominate $\Delta_s \le 8/5$. Applying this composed substitution to $\rho(g(r)^{-1})f$ (which satisfies the same Gauss bound by hypothesis) cancels $g(r)$ and yields the Taylor translate of $\psi(f)$ at $U + t$. Extracting the coefficient of $X^{\pi_*\alpha}$ shows that every Taylor coefficient of $H(U + t)$ of degree $< E \cdot \alpha$ vanishes modulo $w^{l+1}$.
+
+Choosing a system of $q_0$ representatives $r \in W$ for $k_W$, the differences $\iota_i(r) - \iota_i(r')$ are units in $O$, so the monic factors $(U - \iota_i(r))^{E\cdot\alpha}$ are pairwise comaximal in $(O/(w^{l+1}))[U]$. Their product of degree $q_0(E \cdot \alpha)$ divides the nonzero polynomial $H(U)$, forcing $q_0(E \cdot \alpha) \le \deg H \le M \cdot \alpha$. Dividing by $q_0$ yields $E_i(\alpha) \le 0$.
+\end{proof}
+
+\subsection{Twisted Hecke Elementary Divisors}
+
+Let $V = O^{\mathcal{I}}$ where $\mathcal{I} = (\mathrm{Monomials}(\mathrm{Fin}\,k, n))^{\Z/N_{\mathrm{cyc}}\Z}$ with depth defined as total degree in rows $b \ge r$ on even letters and $b < r$ on odd letters. Let $\mathcal{P} \subset \GL_k(W)$ be the parahoric subgroup stabilizing the $(r, k - r)$ block decomposition, and let $D_V := \binom{n + k - 1}{k - 1}^{N_{\mathrm{cyc}}}$. Given a finite class set $X$, an auxiliary index set $H$, a bijection $J : I \simeq \mathcal{I} \times H$, invertible integral auxiliary blocks $u_e$, and a bijection of coset indices $e = (x, b) \in X \times (\GL_k(W)/\mathcal{P})$, consider the twisted Hecke operator
+\[
+(AF)_{x, i} := \sum_{b, j} u_e\bigl((Ji)_H, (Jj)_H\bigr)\, \bigl[\rho(g_e)\diag(p^{\mathrm{depth}})\rho(b_{\mathrm{out}}^{-1})\bigr]_{(Jj)_{\mathcal{I}}, (Ji)_{\mathcal{I}}}\, F_{\mathrm{src}(e), j}.
+\]
+We write $\HasType(p, M, m_{\mathrm{tr}}, Y, C)$ if $\IndexDvd(M, Y(M) + p^{m_{\mathrm{tr}}} M, p^l)$ for some $l \le C$.
+
+\begin{theorem}[Truncated Elementary-Divisor Bound for Twisted Hecke Operators; \lean{hasType\_twisted\_hecke}]\label{thm:twisted-hecke}
+Assume $0 < r$, $2r \le k$, $\kappa \le 1 \le y$, $2\ell = N_{\mathrm{cyc}}$, $c := 2(k + k^2) o_0 N_{\mathrm{cyc}}^2 + 2$, and the size inequalities
+\[
+N_{\mathrm{cyc}} n k (\ell + 2) + n + k < P_0^\ell, \qquad 6c + 2 \le y, \qquad \frac{2(N_{\mathrm{cyc}} + 2) k}{y} \le \kappa,
+\]
+\[
+\bigl(y + N_{\mathrm{cyc}}(k + 1)\bigr) k P_0^{3r} + k + 2 \le \frac{n}{y}, \qquad N_{\mathrm{cyc}} n\bigl(P_0^{-2r} + r^2/(k P_0)\bigr) \le z.
+\]
+If $Y f = f A$ for an $O$-linear map $f$ into a module with image $\im f$, then for every truncation exponent $m_{\mathrm{tr}} \in \N$,
+\begin{equation}\label{eq:has-type}
+\HasType\bigl(p,\; \im f,\; m_{\mathrm{tr}},\; Y,\; (z + \kappa m_{\mathrm{tr}} + y)|X|\,|I|\bigr).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+The proof combines five ingredients:
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Smith pairing lemma (\lean{of\_pairing}):} Let $Q$ be a primitive matrix ($R Q = I$) over $O$ on domain $E_0$, suppose $\beta M \equiv a I \pmod{aw}$ ($w$ a nonunit), and suppose every solution to $Q u - M v = aw F$ forces $F$ into an exceptional space of residue dimension $\le |E_0| + \lambda$. Taking the Smith decomposition $D = (QR - I)MR = U \diag(t_i) G$, the columns $Q_j$ and the columns $U_i$ with $0 \neq t_i \mid aw$ are linearly independent modulo the maximal ideal, so at most $\lambda$ indices satisfy $0 \neq t_i \mid aw$. Setting $A := \beta U \diag(aw s_i - t_i)$ (where $aw s_i = t_i$ if $aw \mid t_i$ and $0$ otherwise) gives $A G Q + \beta Q R M = a(I + w W')$ with determinant associated to $a^{|E_0|}$, and scaling the at most $\lambda$ exceptional input coordinates by $z_{\mathrm{tr}} = p^{m_{\mathrm{tr}}}$ yields $\IndexDvd$ with divisor $a^{|E_0|} z_{\mathrm{tr}}^\lambda$.
+\item \emph{Depth factorization (\lean{exists\_depth\_factorization}):} Factor the rectangular map $J : (F_x) \mapsto (w^{\mathrm{depth}} \rho(g_e) F_{s(e)})_e$ by Hermite decomposition as $J = Q d$ with $R Q = I$. Because conjugation by $w^{\mathrm{depth}}$ makes $\mathcal{P}$-transitions integral, the Smith diagonal entries $t_i$ of $d$ satisfy $\det d \mid w^{\sum_{\tau < x_0} \dim(X \to \mathrm{DeepForms}(\tau))}$ (where $\mathrm{DeepForms}(\tau)$ requires all monomials of depth $< \tau$ to vanish in every full group frame). For the primitive factor $Q$, applying Lemma~\ref{lem:root-lemma} with the cross-boundary root $(r - 1, r)$ and weight $\mathrm{deepIndicator} - E_i/2$ shows that every $QF$ satisfies the excess condition $\mathrm{ExcessCond}(2c)$ modulo $w^c$ in every two-block Levi frame.
+\item \emph{Generic-matrix projector and invariant class means (\lean{exists\_projector}, \lean{ClassMeans.lean}):} Form the generic Frobenius-factor operator in matrix variables $X_s$ of length $\ell + \mathrm{deepIndicator}(b, s)$ (transposed adjugate on odd letters). A weighted $w$-adic filtration bound (using $N_{\mathrm{cyc}} n k (\ell + 2) + n + k < P_0^\ell$) shows that when all other letters have equal row and column weights and $|E_{i+\ell}(\beta) - \mathrm{rowWt}_i(\nu)| > 2c + 1$, the coefficient is divisible by $w^c$. Invariant class means $\kappa_{\mathrm{all}}, \kappa_{\mathrm{high}}$ on degree-$\le D$ polynomials over $W$ (constructed without dividing by the Levi group order via traces on finite-free tensor-image modules $M$ with multinomial multiplier $p^{k^2 o_0 N_{\mathrm{cyc}}}$) tensor to a projector $Z$ whose image lies in $\mathrm{ExcessCond}(\theta)$ and whose pairing with the transpose-invariant diagonal form $b$ agrees modulo $w^c$ with $p^{(k+k^2)o_0 N_{\mathrm{cyc}}^2} I$ on tighter test vectors.
+\item \emph{Counting via interlacing volume and effective depth cost (\lean{Counting.lean}):}
+\begin{itemize}
+\item For $\mathrm{ExcessCond}(y)$, amplifying by $q_0^t$ and evaluating at grid points in one frame per Levi flag (applying Lemma~\ref{lem:root-lemma} to roots inside the two blocks) reduces the dimension to the volume of the zero-excess cone $\Omega_{\mathrm{exc}}$ intersected with the simplex slab $\Sigma$. By the signed permutation decomposition of the interlacing indicator, $\vol(\Omega_{\mathrm{exc}} \cap \Sigma)$ equals $\vol(\Sigma)$ divided by the full flag factor $\prod_{b=0}^{k-1} (q_0^{b+1} - 1)/(q_0 - 1)$, cancelling $[\GL_k(W) : \mathcal{P}]$ times the Levi flag count and yielding $[\GL_k(W) : \mathcal{P}]\dim\mathrm{ExcessCond}(y) \le (1 + \kappa) D_V$.
+\item For $\mathrm{DeepForms}(\tau)$, using the upper-right nilpotent block $A$ ($A^2 = 0$, $r(k - 2r + 1)$ free residue entries) separates $(P_0^{N_{\mathrm{cyc}}})^{r(k-2r+1)}$ vanishing points; the weighted vanishing-degree lemma and cyclic row averaging give $\sum_{\tau < x_0} \dim\mathrm{DeepForms}(\tau) \le (1 + z) D_V$.
+\end{itemize}
+\item \emph{Assembly:} Apply depth factorization to both rectangular halves of $A$ (using $w^{2\,\mathrm{depth}} = p^{\mathrm{depth}}$) and apply~(1) to the two primitive factors with projector $Z$ and $a = w^{c-2}$. Writing $d := |X| D_V |H| = |X||I|$, the exceptional rank satisfies $\lambda \le \kappa d$, the two depth determinants cost at most $(1 + z) d$ in $p$-exponent, and the primitive scalar costs $(c - 2) d / 2$, with $(1 + z) + (c - 2)/2 \le z + y$. Composing the three index bounds and pushing forward along $f$ gives~\eqref{eq:has-type}.
+\end{enumerate}
+\end{proof}
+
+\subsection{Column Specialization, Level-$N$ Fourier Gauge, and Local Index Theorem}
+
+For a served inert prime $p < x_1$ with full mark $\Lambda$, at each $l \in \Lambda$ set $r := \mathfrak{r}_p = \lceil \log_p m\rceil$, $d_0 := o_0(p)$, $N_{\mathrm{cyc}} := \ord((-p)^{d_0})$, $P_0 := p^{d_0}$, and $W := \OO_{E, l}$. Conjugating $K_l$ by $d = \diag(p I_r, I_{k-r})$ yields the parahoric $\mathcal{P}$; trivial class stabilizers at the column level identify $\mathrm{integralColumns}$ with a free Weyl coordinate module on which the scaled marked operator $p^{A_l} T_{l, r}$ matches the abstract operator $A$ of Theorem~\ref{thm:twisted-hecke} (with $p \iota_s(\gamma)^{-1}$ on even top letters and $\iota_s(\gamma)^{\mathsf{T}}$ on odd top letters). Taking $\kappa = x^{-14}$, $y = x^{40}$, $z = 128 A_l \log b / (mp)$ verifies all hypotheses of Theorem~\ref{thm:twisted-hecke} (using $m \mid d_0 N_{\mathrm{cyc}}$ so $P_0^\ell \ge p^{m/2} > b^2$). Repeating $m$ times and summing over $l \in \Lambda$ at truncation $j_p := \lceil 2mfa/p \rceil$ gives
+\begin{equation}\label{eq:marked-index-sum}
+m \dim_\C(C) \sum_{l \in \Lambda} \left(\frac{128 A_l \log b}{mp} + \frac{j_p}{x^{14}} + x^{40}\right) \le 3\,\mathrm{loss}(p)\dim_\C(C).
+\end{equation}
+
+At the split level prime $p = N$, let $P_N := \mathrm{nonInducedPlaces}$, $S := \mathrm{piPlaces}$, $D_j := \mathrm{diagN}_j(S)$, $C_j := \mathrm{diagN}_j(P_N \setminus S)$, $J_j := C_j D_j$, and $U_j := J_j^{-1}$. Let $F$ be the split finite Fourier operator at $P_N$, and let $A_j(g) = \mathrm{detCharAt}(\chi_j, n_{j+1})(g)$, $B_j(h) = \mathrm{detCharAt}(\chi_j, n_j)(h)$ for $\chi_j = \mathrm{chainChar}(\vartheta, j+1)^{\mathrm{BC}}$.
+
+\begin{proposition}[Level-$N$ Fourier Transport, Gauge, and Submodule Index; \lean{gaugeLe\_Bmu\_at\_N}, \lean{exists\_indexDvd\_fourierOp\_pow}]\label{prop:level-N}
+\begin{enumerate}[label=(\arabic*)]
+\item On $\mathrm{ramifiedColumns}$, the paired translation sum kills all zero residue vectors (by the ramified central difference) and transports $F^{\varrho + 1}$ to the input via the last-column indicator at diagonal points $d_j = \mathrm{diagPointN}(j)$ with exact chain scalar
+\begin{equation}\label{eq:level-N-scalar}
+t = \prod_{i < \varrho + 1} \left(A_{2i}(D_{2i}) B_{2i+1}(C_{2i+2})\, o_i \prod_{j < 2i+2} \frac{A_j(J_j)}{B_j(J_{j+1})}\right), \qquad o_i = (N^{n_{2i+1}} - 1)^{|P_N|}.
+\end{equation}
+In every ratio $A_j(J_j)/B_j(J_{j+1})$ the character $\chi_j$ cancels, leaving $N^{|P_N|(n_{j+1}-n_j)/2}$ (of $N$-adic norm $\le 1$), while $|A_{2i}(D_{2i})|_N, |B_{2i+1}(C_{2i+2})|_N \le N^{2fb}$, giving $|t|_N \le N^{2mfb}$.
+\item Naming the last-column indicator modulo $\mathfrak{n} = \prod_{w \in P_N} \mathfrak{p}_w$ with denominator $N^{2f n_j n_{j+1}} \le N^{fb}$ commutes with the diagonal-conjugated mirabolic level action and yields pointwise $N$-adic gauge $\le N^{3mfb}$ for $B_\mu(\vartheta, \Psi)\varphi$ whenever $F^{\varrho+1}\varphi$ is integral at $d_0$.
+\item The pullback submodule $S_N := \{\varphi \in \mathrm{integralColumns} : F^{\varrho+1}\varphi \text{ is integral at } d_0\}$ satisfies $\IndexDvd(\mathrm{integralColumns}, S_N, N^l)$ with $l \le 4 m f b \dim_\C(C)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Property~(1) follows by residue naming of the paired translates, integral basis changes sending primitive last columns to $e_{\mathrm{last}}$, and moving $F$ through $2i+2$ stages via the diagonal shift law $\gamma_j = A_j(U_j)^{-1} B_j(U_{j+1}) = A_j(J_j)/B_j(J_{j+1})$. For~(2), choosing $a_0 = c_0 - c$ vanishing at induced places with $|\iota(\bar{a}_0 d)|_N = 1$ puts $N^{2f n_j n_{j+1}} \mathrm{name}(\mathbf{1}_{\mathrm{lastcol}=e_{\mathrm{last}}}) v_j$ into $\mathrm{standardData}(a_0)$ (standard gauge $\le 1$); mirabolic invariance at $P_N$ preserves the last-column indicator, so the $m$ stages contribute $N^{mfb}$, combining with $|t|_N \le N^{2mfb}$ to give $N^{3mfb}$. For~(3), changing the integral base point in the free-level Weyl model contributes $N^{\mathrm{tableauWeight}(\tau, \mathrm{last})}$ per coordinate; by coordinate-permutation symmetry the sum $T_{\mathrm{last}}$ equals total tableau weight divided by $k$, and iterating $\varrho + 2$ times gives $l = (\varrho + 2) T_{\mathrm{last}} \le 4 m f b \dim_\C(C)$.
+\end{proof}
+
+Combining Proposition~\ref{prop:hecke-transfer}, \eqref{eq:marked-index-sum}, and Proposition~\ref{prop:level-N} yields the unified local theorem. Define the allowed loss (\lean{Data.allowedLoss}) by
+\begin{equation}\label{eq:allowedLoss}
+\mathrm{err}(p) := \begin{cases}
+3\,\mathrm{loss}(p) & \text{if } p < x_1 \text{ prime},\ \chi_d(p) \neq 1, \\
+4 m f b & \text{if } p = N, \\
+0 & \text{otherwise.}
+\end{cases}
+\end{equation}
+
+\begin{theorem}[Unified Local Divisibility and Index Bound; \lean{Data.exists\_indexDvd\_Bmu\_divisible}]\label{thm:local-div}
+Fix any prime $p$, any $p$-adic embedding $\iota : \C \simeq \Qpbar$, and any integer $\beta < \mathbf{1}_{p \in \mathrm{nonsplitPrimes}}\,\mathrm{gain}(p) - \mathrm{err}(p) + 1$. There exist an $\OO_\iota$-submodule $S \subseteq \mathrm{integralColumns}$ and an integer $l \le \mathrm{err}(p)\dim_\C(C)$ such that $\IndexDvd(\mathrm{integralColumns}, S, p^l)$ and, for every $m$-fold twist $\vartheta$ of level norm coprime to $p$, every good datum $\Psi$ for $\vartheta$, and every $\varphi \in S \cap \mathrm{ramifiedColumns}$, the form $p^{-\beta} B_\mu(\vartheta, \Psi)\varphi$ is $\iota$-integral.
+\end{theorem}
+
+\begin{proof}
+Set $M := \mathrm{integralColumns}$ and $G_p := \mathbf{1}_{p \in \mathrm{nonsplitPrimes}}\,\mathrm{gain}(p)$. It suffices to exhibit $S \subseteq M$ with $\IndexDvd(M, S, p^l)$ ($l \le \mathrm{err}(p)\dim_\C C$) on which $B_\mu(\vartheta, \Psi)$ has gauge $\le p^c$ with $c \le -\beta$:
+\begin{itemize}
+\item \emph{Case $p = N$:} Take $S = S_N$ from Proposition~\ref{prop:level-N}(3), with $l \le 4mfb\dim_\C C = \mathrm{err}(N)\dim_\C C$ and gauge exponent $3mfb \le 4mfb - 1 \le -\beta$ (since $\beta < 1 - 4mfb$).
+\item \emph{Case $p < x_1$ served inert:} Take $S := Y^m M + p^{j_p} M$ with $j_p = \lceil 2mfa/p\rceil$. By~\eqref{eq:marked-index-sum} and composition of truncated index bounds ($Y(p^s M) \subseteq p^s M$), $\IndexDvd(M, S, p^l)$ holds with $l \le 3\mathrm{loss}(p)\dim_\C C = \mathrm{err}(p)\dim_\C C$. On $Y^m M$, Proposition~\ref{prop:hecke-transfer}(2) gives gauge exponent $2\mathrm{loss}(p) - G_p$; on $p^{j_p} M$, the empty-mark collision bound gives gauge exponent $\mathrm{loss}(p) - G_p$. Both are at most $3\mathrm{loss}(p) - 1 - G_p \le -\beta$.
+\item \emph{Case $p < x_1$ non-served nonsplit:} Take $S = M$, $l = 0$; since $m\,\mathrm{coll}_p(\emptyset) \le \mathrm{loss}(p)$, the empty-mark gauge exponent is at most $2\mathrm{loss}(p) - G_p \le -\beta$.
+\item \emph{All other primes $p$:} Here $\beta \le 0$ and $p \notin \{N, d\}$; take $S = M$, $l = 0$, where the standard-data gauge is $1 \le p^{-\beta}$.
+\end{itemize}
+In every case, $S$ and $l$ are chosen before $\vartheta$ and $\Psi$.
+\end{proof}
+
+\section{Global Assembly of Theorem~A}\label{sec:assembly}
+
+We now combine the level-$N$ Stirling cancellation, the global allowed-loss budget, and the theorems of Sections~\ref{sec:cm-formal}--\ref{sec:twisted-hecke} to complete the proof of Theorem~\ref{thm:A}.
+
+\begin{proposition}[Level-$N$ Cancellation of Stirling Excess; \lean{Data.heightPerRow\_le}]\label{prop:heightPerRow}
+For any admissible data package $D : \lean{Data P}$,
+\begin{equation}\label{eq:heightPerRow-le}
+h_0 \le h_{\mathrm{main}} - m\RR + \BB, \qquad \text{where } \BB = f a (\log b)^3.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Set $\bar{w} := \frac{1}{f} \sum_{\tau \in \Phi} \log w(\tau)$ and $G := \log\bigl(\frac{g\,\rd_E}{2\pi}\bigr)$. By Stirling's upper bound $\log(a!) \le a\log a - a + 1 + \frac{1}{2}\log a$ and~\eqref{eq:bigOmega},
+\[
+\mathrm{jetSize}(a) - \mathrm{mainAsk} = \log(a!) + a(G - \ell_d) - a(\log a - 1 - \ell_d - \bar{w}) \le a(\bar{w} + G) + 1 + \tfrac{1}{2}\log a,
+\]
+where both $\ell_d$ and $a(\log a - 1)$ cancel identically. By Definition~\ref{def:admissible-data}(4), $\log N \ge \lambda = m(\bar{w} + G) - (G + \frac{15}{2}\log b)$. Substituting into the identity
+\[
+h_0 = h_{\mathrm{main}} - m\RR + \#\mathrm{tops}\cdot\bigl(m(\mathrm{jetSize}(a) - \mathrm{mainAsk}) - a\log N\bigr)
+\]
+cancels $m a (\bar{w} + G)$ identically and yields
+\[
+h_0 \le h_{\mathrm{main}} - m\RR + \#\mathrm{tops}\cdot\left(m\bigl(1 + \tfrac{1}{2}\log a\bigr) + a\left(G + \tfrac{15}{2}\log b\right)\right).
+\]
+Since $G \le 23\log b$ and $m\log a \ll \sqrt{x}\log b \ll a$, the error term is at most $\#\mathrm{tops}\cdot 32 a\log b \le f a (\log b)^3 = \BB$.
+\end{proof}
+
+\begin{proposition}[Global Budget for Allowed Losses; \lean{sum\_allowedLoss\_mul\_log\_le}]\label{prop:sum-allowedLoss}
+For every finite set $U \subset \N$,
+\begin{equation}\label{eq:sum-allowedLoss}
+\sum_{p \in U} \mathrm{err}(p)\log p \le \BB = f a (\log b)^3.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For each integer $1 \le c \le \lfloor x_1 \rfloor$, place the nonnegative weight $6 f a (\log b)^2 \log(x_1) / c$ at each of the four integers $N, mc - 1, c, mc + 1$ (counting multiplicities).
+\begin{itemize}
+\item At a non-short nonsplit prime $p < x_1$, taking $c = p$ gives weight $6 f a (\log b)^2 \log(x_1) / p \ge 3\,\mathrm{loss}(p)\log p$.
+\item At a short nonsplit prime $p < x_1$, writing $p = mc \pm 1$ with $1 \le c \le \lfloor x_1 \rfloor$ gives $m/p \le 2/c$, so the weight at $mc \pm 1$ is at least $3\,\mathrm{loss}(p)\log p$.
+\item At $p = N$, the scale hierarchy gives $4 m f b \log N \le 6 f a (\log b)^2 \log x_1$, which is covered by the $c = 1$ weight at $N$.
+\end{itemize}
+Thus these nonnegative weights majorize $\mathrm{err}(p)\log p$ pointwise on any finite set $U \subset \N$. Summing the majorant over all $1 \le c \le \lfloor x_1 \rfloor$ and using the harmonic bound $H_{\lfloor x_1 \rfloor} \le 1 + \log x_1$ together with $(\log x_1)^6 \le \log b$ gives
+\[
+\sum_{p \in U} \mathrm{err}(p)\log p \le 24 f a (\log b)^2 \log(x_1)(1 + \log x_1) \le f a (\log b)^3 = \BB. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}]
+Let $U_0 := \mathrm{nonsplitPrimes} \cup \{N\}$, and for each prime $p \in U_0$ define the integer
+\[
+g_p := \left\lfloor \mathrm{err}(p) - \mathbf{1}_{p \in \mathrm{nonsplitPrimes}}\,\mathrm{gain}(p) \right\rfloor \in \Z,
+\]
+setting $g_p := 0$ for $p \notin U_0$. Define the positive rational rescaling factor
+\begin{equation}\label{eq:q-def}
+q := \prod_{p \in U_0} p^{g_p} \in \Q_{>0},
+\end{equation}
+so that $\log q = \sum_{p \in U_0} g_p \log p$ and $|q|_p = p^{-g_p}$ for every rational prime $p$. Set $B_s := q \cdot P_s : \mathrm{ramifiedColumns} \to \mathrm{rows}$ for each $s \in \GG$.
+
+\medskip
+\noindent\textbf{Proof of~(a) (Archimedean bound and spanning).}
+Let $S \subseteq \mathrm{integralRamified}$ be the $\C$-spanning set of $\mathrm{ramifiedColumns}$ provided by Proposition~\ref{prop:short-span}(1), whose elements satisfy $\|\sigma(\varphi(g))\|^2 \le e^{\BB}$ for all $g$ and all $\sigma \in \Aut(\C)$. Fix $\varphi \in S$, $s \in \GG$, and $\sigma \in \Aut(\C)$. By Theorem~\ref{thm:seesaw} (at $\vartheta = 1$, producing a good datum $\Psi$ with $\iota_1(\PP(c\varphi)) = B_\mu(1, \Psi)\varphi$), Theorem~\ref{thm:arch-norm} (with $B = \BB$), and Proposition~\ref{prop:short-span}(2)(ii) (adding $x^{99}$ for the good projection $|\GG| e_0 s$), scaling by $q$ multiplies squared norms by $q^2 = e^{2\log q}$ and gives
+\[
+\|\Theta_1(B_s\varphi)\|_\sigma^2 \le \exp\!\left(x^{99} + 2\log q + 2\BB + h_0 + 2 \sum_{p \in \mathrm{nonsplitPrimes}} \mathrm{gain}(p)\log p\right).
+\]
+Since $g_p \le \mathrm{err}(p) - \mathbf{1}_{p \in \mathrm{nonsplitPrimes}}\,\mathrm{gain}(p)$ for every $p \in U_0$, substituting $2\log q = 2\sum_{p \in U_0} g_p \log p$ cancels $2\sum_{p \in \mathrm{nonsplitPrimes}} \mathrm{gain}(p)\log p$ identically! Applying Propositions~\ref{prop:heightPerRow} and~\ref{prop:sum-allowedLoss} yields
+\[
+x^{99} + 2\log q + 2\BB + h_0 + 2\sum_{p \in \mathrm{nonsplitPrimes}} \mathrm{gain}(p)\log p
+\le h_{\mathrm{main}} - m\RR + 3\BB + 2\sum_{p \in U_0} \mathrm{err}(p)\log p + x^{99}
+\le h_{\mathrm{main}} - m\RR + 5\BB + x^{99}.
+\]
+By the scale hierarchy~\eqref{eq:scale-hierarchy}, $5\BB + x^{99} \le \BB\log b = L$, establishing~\eqref{eq:thmA-arch}.
+
+\medskip
+\noindent\textbf{Proof of~(b) (Uniform lattice-index bound).}
+Fix a finite subset $T \subseteq \GG$ and a finite tuple $y = (y_1, \dots, y_n)$ with $y_i \in \bigcup_{s \in T} B_s(\mathrm{integralRamified})$. Define $e : \N \to \R$ by
+\[
+e(p) := |T|\dim_\C(C)\,\mathrm{err}(p)\log p.
+\]
+By Proposition~\ref{prop:sum-allowedLoss}, $\sum_{p \in U} e(p) \le |T|\dim_\C(C)\BB$ for every finite set $U \subset \N$, verifying Definition~\ref{def:indexLe}(1).
+
+Now fix any prime $p$, any $p$-adic embedding $\iota : \C \simeq \Qpbar$, and any $m$-fold twist $\vartheta$ of conductor coprime to $p$. Set
+\[
+\beta_p := -g_p = \left\lceil \mathbf{1}_{p \in \mathrm{nonsplitPrimes}}\,\mathrm{gain}(p) - \mathrm{err}(p) \right\rceil < \mathbf{1}_{p \in \mathrm{nonsplitPrimes}}\,\mathrm{gain}(p) - \mathrm{err}(p) + 1.
+\]
+By Theorem~\ref{thm:local-div}, there exist an $\OO_\iota$-submodule $S_p \subseteq \mathrm{integralColumns}$ and an integer $l_p \le \mathrm{err}(p)\dim_\C(C)$ such that $\IndexDvd(\mathrm{integralColumns}, S_p, p^{l_p})$ and, for every good datum $\Psi$ for $\vartheta$ and every $\varphi \in S_p \cap \mathrm{ramifiedColumns}$, the form $p^{-\beta_p} B_\mu(\vartheta, \Psi)\varphi$ is $\iota$-integral. Since $q / p^{-\beta_p} = q p^{-g_p} \in \OO_\iota^\times$, Theorem~\ref{thm:seesaw} and Proposition~\ref{prop:short-span}(2)(i) imply that for every $s \in T$,
+\[
+B_s(S_p \cap \mathrm{ramifiedColumns}) \subseteq J := \bigl\{z \in \mathrm{rows} : \Theta_\vartheta(z) \text{ is } \iota\text{-integral}\bigr\}.
+\]
+For each $s \in T$, write $M_s := B_s(\mathrm{integralRamified}) \subseteq \mathrm{rows}$; pulling back the $\IndexDvd(\mathrm{integralColumns}, S_p, p^{l_p})$ property along $B_s$ gives $\IndexDvd(M_s, J, p^{l_p})$. We process the elements $s \in T$ successively: at each step, writing each element of the current tuple as a sum of a component in $M_s$ and a component in $J + \sum_{s' \neq s} M_{s'}$, applying an $n \times n$ matrix over $\OO_\iota$ of determinant dividing $p^{l_p}$ sends all $M_s$-components into $J$ while keeping all remaining components in their respective modules. Multiplying these $|T|$ matrices over $s \in T$ produces a single matrix $u \in M_n(\OO_\iota)$ with $\det u \mid p^{|T| l_p}$ such that $\sum_{j=1}^n u_{ij} y_j \in J$ for all $i = 1, \dots, n$. Because divisibility in $\OO_\iota$ implies
+\[
+|\iota(\det u)|_p \ge p^{-|T| l_p} \ge \exp\!\bigl(-|T|\dim_\C(C)\,\mathrm{err}(p)\log p\bigr) = e^{-e(p)},
+\]
+this verifies Definition~\ref{def:indexLe}(2) and completes the proof of Theorem~\ref{thm:A}.
+\end{proof}
+
+\end{document}

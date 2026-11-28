@@ -1,0 +1,175 @@
+\section{Completion of Theorem C, the Spine Inequality $(\star)$, and the Endgame}\label{sec:endgame}
+
+The deductions in this chapter use the conventional statements of Theorems~A, B and C as inputs. The arithmetic and geometric inputs to Theorem~C are used at the interfaces described in Chapters~8--13.
+
+
+In this chapter we reconstruct in full the final logical chain of \texttt{grh-compact}: assembling Theorem~C (\lean{Data.integral\_forms\_long}), combining Theorems~A and~B (\lean{Data.exists\_family\_covolumeSq\_le}), proving the exact two-scale remainder identity (\lean{Data.remainder\_eq}), deriving the principal inequality $(\star)$ (\lean{star\_inequality}), eliminating the second scale $x_1$ to obtain $R_{d, N_0}(x) \le x^{8\varepsilon - 1/2}$ (\lean{eventually\_primeError\_le\_rpow}), and deducing Theorem~\ref{thm:grh-halfplane} (\lean{New.grh}). Every proof in this chapter is reconstructed directly from \lean{src/New/Endgame/LongForms.lean}, \lean{src/New/Endgame/ShortAndEnough.lean}, and \lean{src/New/Main.lean}.
+
+\subsection{Assembly of Theorem C (\lean{Data.integral\_forms\_long})}
+
+\begin{proposition}[Lower-Side Squared Volume Ratio Height; \lean{Data.heightLe\_volume\_ratio\_sq}]\label{prop:heightLe-volume-ratio-sq}
+For any fit family $\theta$ (\lean{Data.IsFitFamily}, whose construction is treated in Chapters~\ref{sec:galois-reps}--\ref{sec:crystalline} subject to the verification boundaries summarized in Appendix~\ref{app:background}),
+\begin{equation}\label{eq:volume-ratio-sq}
+\HeightLe\!\left(2 d_T\bigl(2 L - h_{\mathrm{main}}\bigr),\; \iota \mapsto \frac{\mathfrak{z}(1)^2}{\mathfrak{z}(\theta_\iota)^2}\right), \qquad L := \BB\log b = f a (\log b)^4.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+By Theorem~\ref{thm:chain-factorization}, $\mathfrak{z}(\vartheta) = |c(\vartheta)|^{d_T}\prod_{j=1}^m \lambda_j(\vartheta) \neq 0$, where $\HeightLe(2 m^2 t x^{999}, \iota \mapsto |c(\theta_\iota)/c(1)|^{-2})$. Since $2 m^2 t x^{999} \ll x^{1006} \ll 2 L$, monotonicity gives $\HeightLe(2L, \iota \mapsto |c(\theta_\iota)/c(1)|^{-2})$, and taking the $d_T$-th power (Proposition~\ref{prop:heightLe-props}(b)) gives $\HeightLe(2 d_T L, \iota \mapsto |c(1)/c(\theta_\iota)|^{2 d_T})$.
+
+On the other hand, multiplying the $m$ single-lift bounds of Theorem~\ref{thm:liftVolume-ratio} via Proposition~\ref{prop:heightLe-props}(b) and using $m k B_0 = \BB$ and $m k \UU = h_{\mathrm{main}}$ gives
+\[
+\HeightLe\!\left(d_T(L - h_{\mathrm{main}}),\; \iota \mapsto \prod_{j=1}^m \frac{\lambda_j(1)}{\lambda_j(\theta_\iota)}\right).
+\]
+Squaring this bound gives $\HeightLe(2 d_T(L - h_{\mathrm{main}}), \iota \mapsto \prod_{j=1}^m \lambda_j(1)^2 / \lambda_j(\theta_\iota)^2)$. Multiplying by the constant-factor bound $\HeightLe(2 d_T L, \iota \mapsto |c(1)/c(\theta_\iota)|^{2 d_T})$ yields~\eqref{eq:volume-ratio-sq}.
+\end{proof}
+
+\begin{theorem}[Theorem C --- Integral Forms Are Long; \lean{Data.integral\_forms\_long}]\label{thm:C-long-forms}
+Let $y = (y_1, \dots, y_n)$ be linearly independent in $\mathrm{rows}$ with $n \ge (1 - 4/b^2)d_T$, $\IndexLe(y, \delta)$, and $\covol^2(\Theta_1 \circ y)_\sigma \le e^V$ for all $\sigma \in \Aut(\C)$. Then
+\begin{equation}\label{eq:thmC}
+d_T\bigl(h_{\mathrm{main}} - 3 L\bigr) \le V + 2\delta.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Let $\theta$ be a fit family (Theorem~\ref{thm:fit-family}). Squaring Proposition~\ref{prop:heightLe-volume-rows} gives $\HeightLe(2(V + 2\delta + d_T b), \iota \mapsto \mathfrak{z}(\theta_\iota)^2/\mathfrak{z}(1)^2)$. Multiplying by Proposition~\ref{prop:heightLe-volume-ratio-sq} yields the constant family $1 = \frac{\mathfrak{z}(\theta_\iota)^2}{\mathfrak{z}(1)^2}\cdot\frac{\mathfrak{z}(1)^2}{\mathfrak{z}(\theta_\iota)^2}$ (since $\mathfrak{z}(\vartheta) \neq 0$), so by Proposition~\ref{prop:heightLe-props}(b),(c) (\lean{HeightLe.nonneg}):
+\[
+0 \le 2(V + 2\delta + d_T b) + 2 d_T(2L - h_{\mathrm{main}}).
+\]
+Dividing by $2$ and using $b \le f a (\log b)^4 = L$ gives $d_T(h_{\mathrm{main}} - 3L) \le V + 2\delta$.
+\end{proof}
+
+\subsection{Combining Theorems A and B (\lean{Data.exists\_family\_covolumeSq\_le})}
+
+\begin{proposition}[Existence of a Nearly Spanning Short Low-Index Family]\label{prop:family-AB}
+From Theorems~\ref{thm:A-short-forms} and~\ref{thm:B-enough-forms}, there exist $n \in \N$ and linearly independent rows $y_1, \dots, y_n \in \mathrm{rows}$ such that:
+\begin{enumerate}[label=(\arabic*)]
+\item $(1 - 4/b^2)d_T \le n \le d_T$;
+\item there exists $\delta \le 5\, d_T \log(1 + b^2)\,\BB$ with $\IndexLe(y, \delta)$;
+\item for every $\sigma \in \Aut(\C)$, $\covol^2(\Theta_1 \circ y)_\sigma \le \exp\bigl(n(h_{\mathrm{main}} - m\RR + L)\bigr)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Let $q > 0$, $B_s = q P_s$, and $S \subseteq \mathrm{integralRamified}$ be given by Theorem~\ref{thm:A-short-forms}, and let $T \subseteq \GG$ be given by Theorem~\ref{thm:B-enough-forms}. Since $\mathrm{span}_\C(S) = \mathrm{ramifiedColumns}$ and $q \neq 0$, the set $Y := \bigcup_{s \in T} B_s(S)$ spans $\sum_{s \in T} \im P_s$, which has dimension $n \ge (1 - 4/b^2)d_T$. Choose a basis $y_1, \dots, y_n$ of $\mathrm{span}_\C(Y)$ from $Y$. By Theorem~\ref{thm:A-short-forms}(b) and Theorem~\ref{thm:B-enough-forms}, $y$ has index $\delta := |T|\dim_\C(C)\BB \le 5 d_T \log(1 + b^2)\BB$. By Hadamard's determinant inequality ($\det G(v_1, \dots, v_n) \le \prod_{i=1}^n \|v_i\|^2$) and Theorem~\ref{thm:A-short-forms}(a), $\covol^2(\Theta_1 \circ y)_\sigma \le \exp(n(h_{\mathrm{main}} - m\RR + L))$ for all $\sigma \in \Aut(\C)$.
+\end{proof}
+
+\subsection{The Exact Two-Scale Remainder Identity (\lean{Data.remainder\_eq})}
+
+\begin{proposition}[Exact Remainder Identity; \lean{Data.remainder\_eq}]\label{prop:remainder-eq}
+For any admissible datum $D : \lean{Data P}$,
+\begin{equation}\label{eq:remainder-eq}
+\RR = a\Bigl(\#\mathrm{thick}\cdot\bigl(R_{d, N_0}(x) - R_{d, N_0}(x_1)\bigr) + \#\mathrm{tops}\cdot R_{d, 1}(x_1)\Bigr).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Recall $\RR = \sum_{\tau \in \mathrm{tops}}(\mathrm{primeSum}(a, \tau) - \mathrm{mainAsk})$ from~\eqref{eq:mainAsk-def}, where $\mathrm{primeSum}(a, \tau) = \sum_{\nu = 1}^a \lambda_{d,1}(\nu)(a/\nu - w((-\nu)\tau))_+$. Fix $\nu \in \{1, \dots, a\}$ with $\gcd(\nu, N_1) = 1$ (if $\gcd(\nu, N_1) > 1$ then every prime factor of $\nu$ divides $6N_0$, hence splits in $K$ by Lemma~\ref{lem:base-param-props}(b), so $\lambda_{d,1}(\nu) = 0$). As $\tau$ ranges over $\mathrm{tops} = \{\tau \equiv 1 \pmod{N_0}\}$:
+\begin{itemize}
+\item if $\nu \not\equiv 1 \pmod{N_0}$, then $(-\nu)\tau \equiv -\nu \not\equiv -1 \pmod{N_0}$ never lies in $\mathrm{thick} \subseteq \{\equiv -1 \pmod{N_0}\}$, so $w((-\nu)\tau) = a/x_1$ for all $\#\mathrm{tops}$ values of $\tau$;
+\item if $\nu \equiv 1 \pmod{N_0}$, then $\tau \mapsto (-\nu)\tau$ is a bijection from $\mathrm{tops}$ onto $\{\equiv -1 \pmod{N_0}\}$, hitting $\mathrm{thick}$ exactly $\#\mathrm{thick}$ times (where $w = a/x$) and missing $\mathrm{thick}$ exactly $\#\mathrm{tops} - \#\mathrm{thick}$ times (where $w = a/x_1$).
+\end{itemize}
+Consequently, for every $\nu \in \{1, \dots, a\}$,
+\[
+\sum_{\tau \in \mathrm{tops}} \lambda_{d,1}(\nu)\left(\frac{a}{\nu} - w((-\nu)\tau)\right)_+ = \#\mathrm{thick}\,\lambda_{d, N_0}(\nu)\left[\left(\frac{a}{\nu} - \frac{a}{x}\right)_+ - \left(\frac{a}{\nu} - \frac{a}{x_1}\right)_+\right] + \#\mathrm{tops}\,\lambda_{d,1}(\nu)\left(\frac{a}{\nu} - \frac{a}{x_1}\right)_+.
+\]
+Summing over $1 \le \nu \le a$ and substituting Lemma~\ref{lem:primeError-identities}(a) at $z = x$ and $z = x_1$ (both $\le a$) together with Lemma~\ref{lem:primeError-identities}(b) ($\RePart\MM_{d,1}(1) = -1 - \ell_d$) cancels $\RePart\MM_{d, N_0}(1)$ identically between $x$ and $x_1$ and gives
+\[
+\sum_{\tau \in \mathrm{tops}} \mathrm{primeSum}(a, \tau) = a\Bigl(\#\mathrm{thick}\bigl(R_{d, N_0}(x) - R_{d, N_0}(x_1)\bigr) + \#\mathrm{tops}\, R_{d, 1}(x_1) + \#\mathrm{thick}\frac{\log x - \log x_1}{\varphi(N_0)} + \#\mathrm{tops}(\log x_1 - 1 - \ell_d)\Bigr).
+\]
+On the other hand, since $w(\sigma) = a/x$ on $\mathrm{thick}$ and $a/x_1$ on $\Phi \setminus \mathrm{thick}$, and $f = \varphi(N_0)\#\mathrm{tops}$, we have
+\[
+\log a - \frac{1}{f}\sum_{\sigma \in \Phi} \log w(\sigma) = \frac{1}{f}\bigl(\#\mathrm{thick}\log x + (f - \#\mathrm{thick})\log x_1\bigr) = \frac{\#\mathrm{thick}}{f}(\log x - \log x_1) + \log x_1.
+\]
+Multiplying by $\#\mathrm{tops}\cdot a$ gives identically
+\[
+\#\mathrm{tops}\cdot \mathrm{mainAsk} = a\left(\#\mathrm{thick}\frac{\log x - \log x_1}{\varphi(N_0)} + \#\mathrm{tops}(\log x_1 - 1 - \ell_d)\right).
+\]
+Subtracting $\#\mathrm{tops}\cdot\mathrm{mainAsk}$ from $\sum_{\tau \in \mathrm{tops}} \mathrm{primeSum}(a, \tau)$ yields~\eqref{eq:remainder-eq}.
+\end{proof}
+
+\subsection{The Principal Inequality $(\star)$ (\lean{star\_inequality})}
+
+\begin{lemma}[Crude Size Bound; \lean{Data.abs\_mainHeight\_add\_remainder\_le}]\label{lem:crude-h}
+For any admissible datum $D : \lean{Data P}$, $|h_{\mathrm{main}}| + m|\RR| \le b^2 x^{99}$.
+\end{lemma}
+
+\begin{proof}
+Using $0 \le \lambda_{d,1}(\nu) \le 2\nu$ in~\eqref{eq:primeSum}, $|\mathrm{primeSum}(y, \sigma)| \le 2 a y$; together with $|\ell_d| \le C_P$, $\log(w_0(\sigma)!) \le w_0(\sigma)\log w_0(\sigma) \ll b\log b$, $m \le 2\sqrt{x}$, $k \le 3x^5$, $f \ll x^{11}(\log b)^{1/5}$, and $a \le 2 x b$, every term in $|h_{\mathrm{main}}| + m|\RR|$ is $\ll x^{18} b \log b \le b^2 x^{99}$.
+\end{proof}
+
+\begin{theorem}[The Principal Inequality $(\star)$; \lean{star\_inequality}]\label{thm:star}
+For every admissible datum $D : \lean{Data P}$,
+\begin{equation}\label{eq:star-ineq}
+m\RR \le (\log b)^2 \BB = f a (\log b)^5.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Let $n, y, \delta$ be given by Proposition~\ref{prop:family-AB}, and set $h := h_{\mathrm{main}} - m\RR + L$. By Lemma~\ref{lem:crude-h} and $L > 0$, $-h \le |h_{\mathrm{main}}| + m|\RR| \le b^2 x^{99}$. Applying Theorem~\ref{thm:C-long-forms} with $V = n h$, and using $0 \le d_T - n \le \frac{4}{b^2} d_T$ and $\delta \le 5 d_T \log(1 + b^2)\BB$:
+\begin{align*}
+d_T(h_{\mathrm{main}} - 3L) &\le n h + 2\delta = d_T h + (d_T - n)(-h) + 2\delta \\
+&\le d_T(h_{\mathrm{main}} - m\RR + L) + \frac{4}{b^2}d_T \cdot (b^2 x^{99}) + 10\, d_T \log(1 + b^2)\BB.
+\end{align*}
+Note that $b^2$ cancels in the missing-dimension term, leaving $4 x^{99} d_T$, and $d_T h_{\mathrm{main}}$ cancels identically on both sides! Dividing by $d_T > 0$ and rearranging gives
+\[
+m\RR \le 4 L + 4 x^{99} + 10\log(1 + b^2)\BB.
+\]
+Since $L = (\log b)\BB$, $4 x^{99} \ll \BB$, and $10\log(1 + b^2) \le 21\log b$, while $\log b \ge e^{10^{12}} \gg 30$, the right-hand side is at most $(\log b)^2 \BB = f a (\log b)^5$.
+\end{proof}
+
+\subsection{Elimination of $x_1$ and Deduction of Theorem~\ref{thm:grh-halfplane}}
+
+\begin{theorem}[One-Sided Power-Saving Bound; \lean{eventually\_primeError\_le\_rpow}]\label{thm:eventually-primeError}
+For every base parameter pair $P = (N_0, d)$ and every $\varepsilon \in (0, \tfrac{1}{100})$, there exists $X_0(P, \varepsilon)$ such that
+\begin{equation}\label{eq:final-primeError}
+R_{d, N_0}(x) \le x^{8\varepsilon - 1/2} \qquad \text{for all } x \ge X_0(P, \varepsilon).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:exists-data} and Proposition~\ref{prop:window-lemma} applied to the polar functions $E(v) = R_{d, N_0}(e^v)$ and $E'(v) = R_{d, 1}(e^v)$ (Proposition~\ref{prop:polar-primeError}) at $t = 10^6 \log x$, for all sufficiently large $x$ we have:
+\begin{enumerate}[label=(\arabic*)]
+\item an admissible datum $D : \lean{Data P}$ with $D.x = x$, $\log D.x_1 = x^{\varepsilon/6} \ge (10^6\log x)^2 = t^2$, $\log D.b = x^\varepsilon$, and $\#D.\mathrm{thick} \ge \#D.\mathrm{tops}/\log D.b$;
+\item a point $u \in [t, t^2]$ such that for the multiplier $X := \frac{\#\mathrm{tops}}{\#\mathrm{thick}} \in [0, \log b] \subset [0, e^t]$,
+\[
+R_{d, N_0}(e^u) - \frac{\#\mathrm{tops}}{\#\mathrm{thick}} R_{d, 1}(e^u) \le e^{-t} = x^{-10^6}.
+\]
+\end{enumerate}
+Form a modified datum $D'$ by replacing $\log x_1$ with $u$ while keeping $x, b, s, m, r, \mathrm{thick}, g_0, g_1, \pi_G$ unchanged. Since $10^6\log x = t \le u \le t^2 \le \log D.x_1$, every scale inequality~\eqref{eq:scale-hierarchy} continues to hold for $D'$! Applying Proposition~\ref{prop:remainder-eq} and Theorem~\ref{thm:star} to $D'$, and dividing by $m \cdot a \cdot \#\mathrm{thick} > 0$:
+\begin{align*}
+R_{d, N_0}(x) &= \frac{m\,\RR(D')}{m \cdot a \cdot \#\mathrm{thick}} + \left(R_{d, N_0}(e^u) - \frac{\#\mathrm{tops}}{\#\mathrm{thick}} R_{d, 1}(e^u)\right) \\
+&\le \frac{f a (\log b)^5}{m \cdot a \cdot \#\mathrm{thick}} + x^{-10^6} \le \frac{\varphi(N_0)\,\#\mathrm{tops}\,(\log b)^5}{\sqrt{x}\,(\#\mathrm{tops}/\log b)} + x^{-10^6} = \varphi(N_0) x^{6\varepsilon - 1/2} + x^{-10^6}.
+\end{align*}
+Since $\varepsilon > 0$ and $\varphi(N_0)$ is fixed, $\varphi(N_0) x^{6\varepsilon - 1/2} + x^{-10^6} \le x^{8\varepsilon - 1/2}$ for all sufficiently large $x$.
+\end{proof}
+
+\begin{proof}[Deduction of Theorem~\ref{thm:grh-halfplane} (\lean{New.grh}) from Theorem~\ref{thm:eventually-primeError}]
+Let $q \ge 1$, let $\chi$ be any Dirichlet character modulo $q$, and let $\rho \in \C$ satisfy $\RePart(\rho) > \frac{1}{2}$ with ($\chi \neq \mathbf{1}$ or $\rho \neq 1$). Suppose for contradiction that $L(\rho, \chi) = 0$.
+Set $N_0 := 18480\,q$ and $\varepsilon := \frac{\min(\RePart(\rho), 1) - 1/2}{51} \in (0, \tfrac{1}{100})$, and let $\beta := \frac{1}{2} + 8\varepsilon$. Then $\frac{1}{2} < \beta < \RePart(\rho)$ (note that $\varepsilon > 0$ is fixed strictly positive; we do not take $\varepsilon \to 0$ at fixed $x$). Let $\tilde{\chi}$ be the character modulo $N_0$ induced by $\chi$; since $\RePart(\rho) > 0$, $\widetilde{L}(\rho, \tilde{\chi}) = 0$.
+
+Let $a_0 := 9240 q - 1 = N_0/2 - 1 \pmod{N_0}$. Since $a_0^2 \equiv 1 \pmod{N_0}$, $a_0 \in (\Z/N_0\Z)^\times$ is a unit residue class. For \emph{every} prime $d \equiv a_0 \pmod{N_0}$, the pair $P = (N_0, d)$ satisfies Definition~\ref{def:parameters}, so by Lemma~\ref{lem:base-param-props}(a) $d \equiv 7 \pmod 8$ and $\gcd(N_0, d) = 1$, and by Theorem~\ref{thm:eventually-primeError} there exists $X_0(N_0, d, \varepsilon)$ such that $R_{d, N_0}(x) \le x^{\beta - 1}$ for all $x \ge X_0(N_0, d, \varepsilon)$.
+
+Applying Theorem~\ref{thm:onesided-criterion} (the one-sided criterion) to $M = N_0$, $a = a_0$, $\beta = \frac{1}{2} + 8\varepsilon$, $\rho$, and $\tilde{\chi}$ yields $\widetilde{L}(\rho, \tilde{\chi}) \neq 0$, a contradiction. Thus $L(\rho, \chi) \neq 0$, establishing Theorem~\ref{thm:grh-halfplane} (and hence Corollaries~\ref{cor:grh-line} and~\ref{cor:rh} by Chapter~\ref{sec:intro}).
+\end{proof}
+
+\subsection{Final Exported Theorem Register (\lean{src/Main.lean}, \lean{src/Statements.lean})}
+
+The frozen upstream source exports exactly five top-level theorems in \lean{src/Main.lean} with types defined in \lean{src/Statements.lean} (importing only Mathlib). Table~\ref{tab:final-theorems} records their exact mathematical correspondence and proof locations in this manuscript.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Upstream Declaration & Type in \lean{Statements.lean} & Conventional Result & Proof Location \\
+\midrule
+\lean{LFunction\_ne\_zero\_of\_half\_lt\_re} & \lean{DirichletLNonvanishingRightOfHalf} & Theorem~\ref{thm:grh-halfplane} & Ch.~\ref{sec:endgame} (\lean{New.grh}) \\
+\lean{LFunction\_eq\_zero\_re} & \lean{DirichletLZerosOnLine} & Corollary~\ref{cor:grh-line} & Ch.~\ref{sec:intro} (\lean{New.zeros\_on\_line}) \\
+\lean{LFunction\_eq\_zero\_re\_of\_isPrimitive} & \lean{PrimitiveDirichletLZerosOnLine} & Corollary~\ref{cor:grh-line} (primitive) & Ch.~\ref{sec:intro} \\
+\lean{riemannHypothesis} & \lean{RiemannHypothesis} & Corollary~\ref{cor:rh} & Ch.~\ref{sec:intro} (\lean{New.zeta\_zeros\_on\_line}) \\
+\lean{riemannZeta\_eq\_zero\_re} & \lean{RiemannZetaZerosOnLine} & Corollary~\ref{cor:rh} & Ch.~\ref{sec:intro} \\
+\bottomrule
+\end{tabular}
+\caption{Exact correspondence of all five final exported theorems in \texttt{grh-compact/src/Main.lean}.}\label{tab:final-theorems}
+\end{table}

@@ -1,0 +1,129 @@
+\section{Theorem B: Second-Moment Filling and Submodular Covering}\label{sec:enough-forms}
+
+Theorem~B (\lean{Data.enough\_forms} in \lean{src/New/Endgame/ShortAndEnough.lean}) guarantees that both the source space $C = \mathrm{Column}$ and the target space $\mathrm{rows}$ are nonzero, and that a finite subset $T \subseteq \GG$ of translates of $P_s = \mathrm{projectedPoincare}(s)$ covers at least a $(1 - 4/b^2)$ fraction of the dimension $d_T = \dim_\C(\mathrm{rows})$ while keeping the dimension-weighted translate count $|T|\dim_\C(C)$ bounded by $5 d_T \log(1 + b^2)$. A self-contained, internally cross-audited standalone exposition with full proofs of all local and global estimates is provided in \texttt{paper/Theorem\_B.tex} (\texttt{paper/Theorem\_B.pdf}), audited in \texttt{verification/THEOREM\_B\_FINAL\_AUDIT.md}.
+
+\subsection{The Spread-to-Covering Lemma (\lean{exists\_few\_translates})}
+
+The linear-algebraic core of Theorem~B is a completely self-contained greedy covering theorem in \lean{src/New/Heights/OneDeterminant.lean} (adapted from Wolsey's submodular set-cover analysis \cite{Wolsey1982}).
+
+\begin{definition}[Spread Family of Linear Maps; \lean{IsSpread}]\label{def:isSpread}
+Let $V, W$ be finite-dimensional complex vector spaces, $\eta > 0$, and $\{B_s : V \to W\}_{s \in \Theta}$ a family of linear maps. We say $\{B_s\}$ is \emph{$\eta$-spread} if for every subspace $F \subseteq W$, writing $\varphi := \dim_\C(F)/\dim_\C(W)$ (with $\varphi = 0$ if $W = 0$), there exists $s \in \Theta$ such that
+\begin{equation}\label{eq:isSpread}
+\dim_\C\bigl(B_s^{-1}(F)\bigr) \le \left(\frac{1 + \varphi}{2} + \eta\right) \dim_\C(V).
+\end{equation}
+\end{definition}
+
+\begin{lemma}[Few Translates Nearly Span; \lean{exists\_few\_translates}]\label{lem:few-translates}
+Let $V \neq 0$ and $W$ be finite-dimensional complex vector spaces, let $\eta > 0$, and let $\{B_s : V \to W\}_{s \in \Theta}$ be an $\eta$-spread family of linear maps. Then there exists a finite subset $T \subseteq \Theta$ such that
+\begin{equation}\label{eq:few-translates}
+|T|\,\dim_\C(V) \le 5\,\dim_\C(W)\,\log(1 + \eta^{-1}) \qquad \text{and} \qquad \dim_\C\!\left(\sum_{s \in T} \im B_s\right) \ge (1 - 4\eta)\,\dim_\C(W).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write $d_V := \dim_\C(V) > 0$, $d_W := \dim_\C(W)$. If $d_W = 0$, $T = \emptyset$ satisfies~\eqref{eq:few-translates} trivially; assume $d_W > 0$. For any finite $T \subseteq \Theta$, let $F(T) := \sum_{s \in T} \im B_s \subseteq W$ and define the potential function
+\[
+\psi(F) := 5\, d_W \log\!\left(1 + \frac{d_W - \dim_\C F}{d_W\,\eta}\right) \ge 0.
+\]
+Consider the collection of finite subsets $T \subseteq \Theta$ satisfying the invariant
+\begin{equation}\label{eq:cover-inv}
+|T|\,d_V + \psi(F(T)) \le 5\,d_W \log(1 + \eta^{-1}).
+\end{equation}
+The empty set $T = \emptyset$ satisfies~\eqref{eq:cover-inv} with equality. Since $\dim_\C F(T) \in \{0, 1, \dots, d_W\}$, choose a finite $T \subseteq \Theta$ satisfying~\eqref{eq:cover-inv} that maximizes $\dim_\C F(T)$. Since $\psi(F(T)) \ge 0$, we immediately have $|T|\,d_V \le 5\,d_W\log(1 + \eta^{-1})$.
+
+Suppose for contradiction that $\dim_\C F(T) < (1 - 4\eta)d_W$. Set $\varphi := \dim_\C F(T)/d_W < 1 - 4\eta$, so $1 - \varphi > 4\eta$. By $\eta$-spreadness, there exists $s \in \Theta$ such that $\dim_\C B_s^{-1}(F(T)) \le \left(\frac{1 + \varphi}{2} + \eta\right)d_V$. By rank-nullity on the composition $V \xrightarrow{B_s} W \to W/F(T)$, the dimension increase $\Delta := \dim_\C(F(T) + \im B_s) - \dim_\C F(T)$ satisfies
+\[
+\Delta = d_V - \dim_\C B_s^{-1}(F(T)) \ge \left(\frac{1 - \varphi}{2} - \eta\right)d_V.
+\]
+Because $1 - \varphi > 4\eta$, we have $\frac{1 - \varphi}{2} - \eta > \frac{1 - \varphi}{4} > 0$, so $\Delta > 0$ (hence $\dim_\C F(T \cup \{s\}) > \dim_\C F(T)$ and $s \notin T$). Moreover, letting $u := \frac{d_W - \dim_\C F(T)}{d_W \eta} = \frac{1 - \varphi}{\eta} > 4$, the inequality $\log(1 - x) \le -x$ gives
+\begin{align*}
+\psi\bigl(F(T \cup \{s\})\bigr) - \psi\bigl(F(T)\bigr)
+&= 5 d_W \log\!\left(1 - \frac{\Delta / (d_W \eta)}{1 + u}\right) \le -\frac{5\,\Delta}{\eta(1 + u)} = -\frac{5\,\Delta}{\eta + 1 - \varphi}.
+\end{align*}
+Since $\eta < \frac{1 - \varphi}{4}$, we have $\eta + 1 - \varphi < \frac{5}{4}(1 - \varphi)$ and $\Delta \ge \frac{1 - \varphi}{4} d_V$, whence
+\[
+\frac{5\,\Delta}{\eta + 1 - \varphi} > \frac{5 \cdot \frac{1 - \varphi}{4} d_V}{\frac{5}{4}(1 - \varphi)} = d_V.
+\]
+Thus $\psi(F(T \cup \{s\})) - \psi(F(T)) \le -d_V$, so $|T \cup \{s\}|\,d_V + \psi(F(T \cup \{s\})) \le |T|\,d_V + \psi(F(T)) \le 5\,d_W \log(1 + \eta^{-1})$, contradicting the maximality of $\dim_\C F(T)$! Therefore $\dim_\C F(T) \ge (1 - 4\eta)d_W$.
+\end{proof}
+
+\subsection{Second-Moment Filling and Suppression of Bad Representations}
+
+To invoke Lemma~\ref{lem:few-translates} with $V = C$, $W = \mathrm{rows}$, and $\eta = b^{-2}$, \texttt{grh-compact} establishes the spread property for the ramified projected Poincar\'e series (\lean{Data.ramifiedColumns\_fill\_rows} in \lean{src/New/Filling/FillingTheorem.lean}):
+\begin{equation}\label{eq:fill-spread}
+\mathrm{IsSpread}\bigl(s \mapsto |\GG|\, e_0 \circ s \circ \PP \circ (c \cdot E_{\mathrm{ram}}),\; b^{-2}\bigr),
+\end{equation}
+where $E_{\mathrm{ram}} : C \to \mathrm{ramifiedColumns}$ is the ramifying product at the $f$ primes above $\pi$.
+
+
+Write $\nu=\mathrm{unipCovolume}$, $M=\mathrm{besselDegree}\cdot\mathrm{mass}(E,r)$, and $Q$ for the Poincar\'e map in orthonormal class and Bessel coordinates. Unfolding gives the block pairing $c_K A_{\mathrm{all}}(x,s,y)$, where $c_K$ is the positive Haar volume of the principal level. Put $P=(c_K\nu)^{-1/2}Q$ and $P_s=\rho(s)P$. Then
+\[
+\Theta(s)=\|P^*\rho(s)P\|_{\mathrm{HS}}^2
+ =\mathrm{energy}(A_{\mathrm{all}},\{s\}).
+\]
+The Hilbert--Schmidt Gram matrix of the operators $P_sP_s^*$ has entries $\Theta(a^{-1}b)$, so the positive-type estimate gives $\sum_s\Theta(s)\le (1+9b^{-4})d_C^2/M$.
+
+Let $R=R_0R_1$ be the product of the two good central projections, and $F\subseteq\im R$. Put $U_s=(RP_s)^{-1}(F)$ and let $\Pi_F$ be its target subspace's orthogonal projection. The identity Bessel blocks contribute the identity to $P^*P$. The complementary row-norm estimate at the trivial convolution idempotent bounds
+$\sum_j\|(P^*P-I)e_j\|\le b^{-4}d_C$.
+For an orthonormal basis of $U_s$, the trace of $I-P^*P$ compressed to $U_s$ is bounded by the same sum, by expanding the trace in the original coordinate basis. On $U_s$, the vector $P_sv$ splits orthogonally into $\Pi_F P_sv$ and $(I-R)P_sv$. Enlarging the orthonormal basis of $U_s$ to one of the whole column space gives
+\[
+\dim U_s\le b^{-4}d_C+\|(I-R)P_s\|_{\mathrm{HS}}^2+\|\Pi_F P_s\|_{\mathrm{HS}}^2.
+\]
+The bad share is at most $b^{-8}/2$ separately in each factor. The Bessel trace and complementary row-norm estimates contribute at most $b^{-4}d_C$ each per factor. Since $I-R\le (I-R_0)+(I-R_1)$ and these projections commute with $\rho$, the middle term is at most $4b^{-4}d_C$ for every $s$.
+
+The mean of the last term is at most
+\[
+\sqrt{\dim F}\,\sqrt{\frac{1}{|\GG|}\sum_s\Theta(s)}
+ \le d_C\sqrt{\varphi(1+9b^{-4})}
+ \le \frac{d_C}{2}(1+\varphi+9b^{-4}).
+\]
+The first inequality is Hilbert--Schmidt Cauchy--Schwarz applied to $\Pi_F$ and $\sum_sP_sP_s^*$. The second uses the row-dimension upper bound $d_T\le|\GG|M$ (\lean{Data.finrank\_rows\_le\_mass}), which is established independently of label rigidity via inner-form trace transfer at two distinct split supercuspidal places: every good tuple $c \in D.\mathrm{goodTupleFamilies}$ contains a primitive irreducible Green label~\cite{Green1955} at one chosen place $w_0 \mid g_0$ and one chosen place $w_1 \mid g_1$ ($g_0 \ne g_1$, both splitting completely in $E$). By Mackey compact induction from $Z_{v_i}K_{v_i}$, any local component containing such a finite cuspidal type $\tau_i$ is depth-zero supercuspidal, and the exact type projector $f_{\tau_i}(g) = \dim(\tau_i)\chi_{\tau_i}(\bar{g}^{-1})\mathbf{1}_{K_{v_i}}(g)$ expands as a finite linear combination of normalized diagonal truncated supercuspidal matrix coefficients. Pairing these with normalized Clozel--Delorme pseudo-coefficients~\cite{ClozelDelorme1990} for the cohomological discrete series of parameter $D.\mathrm{paramW} = 2\lambda_v$ (whose real transfer sign $\prod_{v \mid \infty} (-1)^{p_v q_v - p'_v q'_v} = +1$ cancels identically since $r = 3^{e_r+1}$ is odd), Harris--Labesse~\cite[Prop.~1.8.1, Prop.~1.10.6, Thm.~3.1.5 under Condition~(B), Thm.~3.1.6]{HarrisLabesse2004} (following the classical route of Brox~\cite{Brox2026}, adapted to \texttt{grh-compact} in \texttt{Theorem\_B.tex} \S2.3) gives $\operatorname{tr}(D.\mathrm{heckeOnGood}\,Y_0\,p) = \operatorname{tr}(D.\mathrm{heckeOnGood}\,W_j\,p)$ for every $p \in D.\mathrm{heckeAlgebra}$ ($1 \le j \le m$). At $p = 1$ and definite $W_m$, \lean{Space.algFormEquiv}~\cite{Gross1999}, triviality of class stabilizers at $K_{\mathrm{chosen}}$, surjectivity of residue reduction, and $\dim(\tau_\infty) = \mathrm{besselDegree}$ yield $d_T = \dim_\C(D.\mathrm{goodForms}(W_m)) \le |\GG|M$. Thus some $s$ has preimage dimension at most $d_C((1+\varphi)/2+19b^{-4}/2)$. Pulling back further by the product $E_{\rm ram}$ of the operators $1-z_w$ adds at most $fd_C/(N-1)$ by rank-nullity and their individual kernel bounds. The size comparisons $b^9\le N-1$ and $f\le b$ give $19b^{-4}/2+f/(N-1)\le b^{-2}$. The nonzero scalar in the seesaw and the group-order factor preserve preimages of complex subspaces.
+
+The regular-representation estimate follows by counting monic polynomials of degree $r$ over $\mathbb F_q$. Green's degree formula gives a Plancherel weight at least $(1-r/q)q^{-r}$ per squarefree monic label of nonzero constant term. The forbidden roots in $\mathbb F_q$, including zero, exclude at most $(1+M_\omega)q^{r-1}$ polynomials. Polynomials divisible by a nonconstant square exclude at most $rq^{r-1}$, by counting the products $A^2B$ by degree of $B$. Thus the permitted local count times the weight lower bound is at least $1-(1+M_\omega+2r)/q$. Primitive roots of order $q^r-1$ have degree $r$ and give $\phi(q^r-1)/r$ primitive labels. The totient bound gives a primitive proportion of at least $p=(2r(2r\log q+1))^{-1}$. Taking products and subtracting tuples with every label nonprimitive gives bad share at most $f\varepsilon+\exp(-L)$ for $\varepsilon\ge(1+M_\omega+2r)/q$, $\varepsilon\le1$, and $L\le fp$. For $q=g_i$, take $L=9\log b$ and $\varepsilon=(1+M_\omega+2r)/q$ to obtain the local bound used above.
+
+
+
+The identity Bessel block uses an exact cutoff volume. In the unipotent row $a<\varrho$ let
+$s_{v,a}=\kappa_v^{\varrho-a}/\sqrt N$ and $m_a=k+1+2(\varrho-1-a)$. There are $m_a$ free complex coordinates and one real skew coordinate. The complex coordinate Jacobian at $v$ is $g^{2m_a}N^{-1}|s_{v,a}|^{-2m_a}$. The inverse finite determinant index is $N^f$ for the row, cancelling the product of the factors $N^{-1}$. The skew lattice contributes $g^f|D_E|^{1/4}\prod_v|s_{v,a}|^{-2}$. Multiplying the row volumes gives $\nu$. The free-entry box is a fundamental domain because the graded coordinates add in successive quotients and the integral Eichler maps realize every allowed translation. Over the identity residue, Bessel terms have equal classes and the cutoff sum collapses to the identity. Bessel orthonormality on the unipotent quotient then gives $\nu\delta_{cc'}\delta_{ij}$.
+
+The rational flag argument separates zero-discriminant cells. Equality of the two finite characters on a conjugate pair of Eichler maps forces equality of the pairings of the shifted vectors against every annihilator of the lower flags. The resulting common vector propagates one floor up. At zero discriminant, the adjugate column of the full frame Gram matrix would produce a shared top vector if the full determinant were nonzero. At the least normal-form floor, a padded-leading kernel vector is supported strictly below that floor. Testing against the shared higher vectors forces the whole frame Gram product to vanish. The positive definite middle norm identity then makes the kernel vector a shared lower vector, contradicting minimality.
+
+
+For the weighted lattice count, a primitive basis of the column subspace extends to an integral basis of the ambient module. Color the Hermite bases of the image lattices and the images of the complementary columns modulo the common modulus. Within a color the image modulo the test subgroup has fixed order $I$. The original columns have at most $I^\ell$ choices for their residues, where $\ell$ is the number of primitive columns. Since the weight is the inverse $k$th power of an index divisible by $I$ and $k\ge\ell$, the weighted sum in a color is bounded by the capacity of a congruence fiber. In the thin-lattice application a fiber has capacity one because congruence of the distinguished rows forces equality of the maximal-compact cosets. The frame-count application uses the integral skew correction, the primitive link lift, and the two-row bordered determinant lower bound.
+
+\subsection{Local Bessel Systems, Gauge Shells, and Sharp Energy Bounds}
+
+At each infinite place $v$ (\lean{Data.exists\_besselSystem} in \lean{src/New/Filling/FillingData.lean}), conjugate the symmetric-power representation on $X_0$ into an orthonormal Weyl-Gram basis so its unit highest-weight matrix coefficient is the weight-minor product $\psi_u$. Lagrange interpolation on the $2n$ alternating weight differences ($\mathrm{besselSize}(x)\le b^{5n}$) produces a point $x \in G_1$ cancelling the two-factor logarithmic phase $\varphi(s)$ along the Bessel graph $S \cong \mathcal{U}\times\Ugp(k)$. Setting $D_{\mathrm{Lap}}=(r+k)^2$, $\beta = b^3$, $T = D_{\mathrm{Lap}}\log\beta$, and $\epsilon T = 10^{-13}$, the Flensted--Jensen determinant expansion (\lean{dsCoeff\_gaussian\_shape}) gives $\psi_l(g)e^{-E} = \kappa + O(\tfrac{1}{10}\kappa + e^{-100T})$ ($\kappa \in (0,1]$) within $10\epsilon$ of $I$, while off the $\epsilon$-neighborhood of the compact block subgroup $|\theta(s)|^4 \le (1 + \epsilon^2)^{-h} \le e^{-400T}$ ($h = r^7 \ge 10^{30}T^3$). Together with the tail split on $(2/\|j_1(s)\|)^{8D_{\mathrm{Lap}}} \le \beta^{-50D_{\mathrm{Lap}}}$, this yields the global inequality $4|\theta(s)| \le 8(\RePart\theta(s) + 16\beta^{-50D_{\mathrm{Lap}}}(2/\|j_1(s)\|)^{8D_{\mathrm{Lap}}})$. Covering $\{s : \|j_1(s)-I\|\le 1\}$ by at most $\beta^{16D_{\mathrm{Lap}}}$ translates of the radius-$(200\beta^5)^{-1}$ ball where $4|\theta|\ge 1$ and absorbing the layer integral gives $\nu_S\{\|j_1(s)-I\|\le 1\} \le \beta^{20D_{\mathrm{Lap}}}|\int_S\theta\,d\nu_S|$, proving $\|W(x)\| > 0$ with peak exponent $n_{\mathrm{peak}} = 8r^2 + 1 + 60(r+k)^2$ (\lean{IsTwoFactor.laplace\_method}). Normalizing $F = (|I|/\int\|W\|^2)^{1/2}W$ and cutting at $\rho = b^{6n+2}$ produces a cut pair $(F,V)$ with $\|V-F\|_{L^2(\mathcal{U}\backslash G_1)}^2 \le b^{-10r^2}|I|$, Schur derivative bounds of scale $[(r+1)^4(L+r+1+2n^2)]^{2j}/\deg$, and global cut tail $(\nu/2)b^{-k^3 f}$ via integral-frame packing.
+
+Both archimedean and non-archimedean shell estimates rest on a common local gauge calculus (\lean{LocalTheorem.lean}, \lean{FlatCharts.lean}). Over a place $A$ with Plancherel constant $c_A$, back-substitution along $\mathcal{N}_{<\varrho}$ reconstructs $\Gamma\text{-}\mathrm{HasMatSize}(99n, g_F^{-1}(y-I))$ whenever $S$-heads $p,q$ of length $j \le \varrho$ have size-$10n$ entries mapped into $\Gamma_1$ after dividing by $g_F$ and each remaining floor $j \le a < \varrho$ contains a close-pair value $c_a \in \mathfrak{g}_a(x,y)$ with $c_a^{-1} \in \Gamma_1$ (\lean{hasMatSize\_sub\_one\_of\_floorValues}). Descending induction from $n=\varrho+1$ to $j$ via sliced Heisenberg Parseval bounds the self-norm integral over $\Gamma'.\mathrm{positionsOfSize}$ with floor factor $\mathrm{fl}_l(g_F)c_A^{|\iota|}(\Lambda')^{4600n}$; cancelling $\mathrm{md}(p_a)$ against the Weyl-ratio Jacobian and bounding $\prod_{a<j}\mathrm{md}(q_a)^{-1} \le \Lambda^2$ yields the shared positions inequality (\lean{Gauge.lintegral\_positions\_le}):
+\[
+\kappa_j(p,q)\int_S f\,dM \le e\left(\prod_{l<\varrho}\mathrm{fl}_l(g_F)\right)c_A^{|\iota|\varrho}\Lambda^{1500000n^3+1}(\Lambda')^{50000n^2}\Theta_{\mathrm{pair}}.
+\]
+
+At an infinite place (\lean{ComplexShells.lean}, \lean{BandLimits.lean}), constructing $L \ge \rho$ inductively gives $L^K \le R^{(K+6)(2j+1)}\mathrm{headWeight}_K(j,p)\mathrm{headWeight}_K(j,q)$. Partitioning $G_1$ by $P_i = \mathrm{gauge}(T_{i+1}^{99n}).\mathrm{positionsOfSize}$ with $T_i = t L^{11ni}$ forces a floor-volume cap $\pi T_i^{-2}$ on $P_i \setminus P_{i-1}$ and sums the geometric series ($11ns > 108900000n^4 + 1$) to $\Theta_{\mathrm{band}} L^{10^9n^4}\rho^{24k}t^{9900000n^3-s}\varepsilon$. Choosing $t = \max(1,\rho^{24}|y|)$ turns $\rho^{24k}t^{9900000n^3-s}$ into $\rho^{24n^7}\mathrm{dampedPower}_{k-n^7}(|y|^{-1})$. At floor $0$, splitting $k_0^{F,F} = \delta + k_0^{F,F-W}$ with $a^2 \le |\delta|^2 + 2\,\mathrm{formMajorant}_0(F,F-W)$, testing $\delta$ against $\mathbf{1}_{s_0}\overline{\delta}$ via the Schur bound for $\deg^{-1}$, and bounding the cut error by $b^{-10}/\deg$ yields the real band-bottom factor $(1 + b^{-10})/\deg$ (\lean{hasBandLimits\_of\_isCutBessel}).
+
+For the crude localized amplitude bound, the negative-subspace frame volume $\Delta(\gamma) = |\det(((I_r - J_1)F)^*\gamma^{-1}F)| > 0$ satisfies $(\Delta(y)/\Delta(\gamma^{-1}y))^{k+n} \le ((2\vartheta^2)^j/|\det z|)^{k+n}|\det(I_{|\sigma|} + G(A)^*G(A))|^{-(k+n)}$ ($G(A)=AS+c$) by normal-form triangularity, Bessel matrix positivity, and Ostrowski--Taussky; Hua row integration over $M_{\kappa,\sigma}(\C)$ and $\mathcal{U}_c^0$-averaging bound thin double cosets (\lean{exists\_kernel\_frameVolume\_le}, \lean{tsum\_schurIntegral\_le}). On the open cell $\Omega$, conjugating $J_1\Phi^{-1}d\Phi$ by $F_R K$ gives exact Haar density $c_G\,\mathrm{gramDiscReal}(Z)^{k-1}$ ($r - 2n = k - 1$; \lean{openCellChart\_jacobian}), bounding the Sobolev cube by $P^{2000n^2}D_{\mathrm{Schur}}$. Averaging over a compact $\mathcal{U}^0 \rtimes \Ugp(k)$ tube gives expected contraction mass $\mathrm{cellMass}_v$, and admissibility cancels all $2k$-powers of the frame scales so that $\sqrt{\prod_v \mathrm{cellMass}_v} \le \frac{1}{2}\nu\,\mathrm{classSize}(\top, x)$ while the global cut tail supplies the second $\frac{1}{2}\nu\,\mathrm{classSize}(\top, x)$ (\lean{BesselSystem.open\_cell}, \lean{IsNear.le\_classSize\_and\_cellMass\_le}).
+
+At finite places (\lean{TopFloor.lean}, \lean{FiniteSystem.lean}), partitioning positions by the reciprocal content $c \in R \cap A^\times$ of $(1, g_F^{-1}(x-I))$ with $\sigma^{400n^2} = \mathrm{md}(c)\Lambda^{(10n+1)99n}$ and testing the enlarged gauge $\mathrm{gauge}(\alpha^{10n+1}\bar{C}C)$ forces a floor-volume cap $\sigma^2$ whenever $\sigma < 1$; summing over ideals via $\zeta_R(m) \le 2$ gives $\min(1,e)^t\mathrm{massRatio}(Z)\Lambda^{10^9n^4}$ (\lean{lintegral\_shells\_le}). Combining this with the nonunit-pivot cap discharges the floor-zero bound, yielding the Bessel trace bound $b^{-4}d_C$ (\lean{re\_trace\_besselS\_le}) and the finite sieve bottom factor $(1 + b^{-6})b^{-6k|\Sigma|}$ (including $\Sigma = \emptyset$), while `valPair` unit truncation at $t + 12$ supplies $\mathrm{denomIndex}_R(\xi)^{-6}$ (\lean{enorm\_floorForm\_le}).
+
+Big-cell packet grouping, quadric Siegel comparison, and one-sided Poisson summation then yield link bound $w = (1 + b^{-4})b^{-6k|\Sigma|}\mathcal{D}$ and fixing-set energy $[(1 + b^{-4})^3 + b^{-12}]b^{-6k|\Sigma|}\mathcal{D} \le (1 - b^{-4})(1 + 9b^{-4})b^{-6k|\Sigma|}\mathcal{D}$ (\lean{energy\_fixingSet\_le}). Selecting all split pairs in factor $i$ ($X = q_i^{2f}$) excludes level-$0$ terms outside the Bessel subgroup and gives complementary energy $b^{-12}\mathcal{D}_1$ (\lean{energy\_compl\_besselS\_le}) and row-norm bound $b^{-4}d_C$. Finally, downward induction over places with the additive-Fourier kernel bound $q\sum_{\det B_s = 0}\Theta(s) \le 3M$ retains $(1 - b^{-4})M$ on the fixing set, proving $\sum_s\Theta(s) \le (1 + 9b^{-4})d_C^2/M$ (\lean{sum\_le\_of\_positive\_type}) and establishing~\eqref{eq:fill-spread}.
+
+\subsection{Proof of Theorem~B (\lean{Data.enough\_forms})}
+
+\begin{theorem}[Theorem B --- Enough Forms; \lean{Data.enough\_forms}]\label{thm:B-enough-forms}
+For every admissible datum $D : \lean{Data P}$, one has $\dim_\C(C) > 0$ and $d_T = \dim_\C(\mathrm{rows}) > 0$, and there exists a finite subset $T \subseteq \GG$ satisfying
+\begin{equation}\label{eq:thmB-conc}
+|T|\,\dim_\C(C) \le 5\,d_T\,\log(1 + b^2) \qquad \text{and} \qquad \dim_\C\!\left(\sum_{s \in T} \im P_s\right) \ge \left(1 - \frac{4}{b^2}\right) d_T.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Triviality of column-level class stabilizers identifies $C$ via \lean{columnCoords} with $\ell^2(\mathrm{Classes} \times \mathrm{BesselCoord})$ over nonempty index sets (\lean{columnCoords.nontrivial}), so $\dim_\C(C) > 0$. If $d_T = 0$, applying~\eqref{eq:fill-spread} to $F = \mathrm{rows} = \{0\}$ (where $\varphi = 0$ by convention in \lean{IsSpread}) gives $\dim_\C(C) = \dim_\C((|\GG|e_0 s \PP c E_{\mathrm{ram}})^{-1}\{0\}) \le (\frac{1}{2} + b^{-2})\dim_\C(C) < \dim_\C(C)$, contradicting $\dim_\C(C) > 0$ (\lean{Data.finrank\_rows\_ne\_zero}). Thus $d_T > 0$.
+
+Applying Lemma~\ref{lem:few-translates} to the $b^{-2}$-spread family $\{B_s := |\GG|e_0 s \PP (c E_{\mathrm{ram}}) : C \to \mathrm{rows}\}_{s \in \GG}$ yields a finite subset $T \subseteq \GG$ with $|T|\dim_\C(C) \le 5\,d_T \log(1 + b^2)$ and $\dim_\C(\sum_{s \in T} \im B_s) \ge (1 - 4/b^2)d_T$. Since $\im(E_{\mathrm{ram}}) \subseteq \mathrm{ramifiedColumns}$, we have $\im B_s \subseteq \im P_s$ for every $s \in \GG$, so $\dim_\C(\sum_{s \in T} \im P_s) \ge (1 - 4/b^2)d_T$.
+\end{proof}
+
+\noindent The map $P_s$ includes multiplication by the common nonzero seesaw scalar in the ramified inclusion. Theorem~A multiplies $P_s$ by the same nonzero rational for all $s$ and supplies spanning short inputs on its domain. Their images therefore span the row directions counted here.
+
+
+

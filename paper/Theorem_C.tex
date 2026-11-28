@@ -1,0 +1,867 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,amsfonts,mathtools}
+\usepackage{bm}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[margin=1.1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+% Theorem environments
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{hypothesis}[theorem]{Hypothesis}
+\newtheorem{construction}[theorem]{Construction}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Standard mathematical macros
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\A}{\mathbb{A}}
+\newcommand{\Qp}{\mathbb{Q}_p}
+\newcommand{\Qell}{\mathbb{Q}_\ell}
+\newcommand{\Zp}{\mathbb{Z}_p}
+\newcommand{\Zell}{\mathbb{Z}_\ell}
+\newcommand{\Cp}{\mathbb{C}_p}
+\newcommand{\Qbar}{\overline{\mathbb{Q}}}
+\newcommand{\Qellbar}{\overline{\mathbb{Q}}_\ell}
+\newcommand{\Qpbar}{\overline{\mathbb{Q}}_p}
+
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\PP}{\mathcal{P}}
+\newcommand{\BB}{\mathcal{B}}
+\newcommand{\UU}{\mathcal{U}}
+\newcommand{\NN}{\mathcal{N}}
+\newcommand{\GG}{\mathsf{G}}
+\newcommand{\Ainf}{A_{\mathrm{inf}}}
+\newcommand{\BdR}{B_{\mathrm{dR}}}
+\newcommand{\Bcris}{B_{\mathrm{cris}}}
+\newcommand{\lean}[1]{\texttt{#1}}
+
+\DeclareMathOperator{\RePart}{Re}
+\DeclareMathOperator{\ImPart}{Im}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\SL}{SL}
+\DeclareMathOperator{\Ugp}{U}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Norm}{N}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\vol}{vol}
+\DeclareMathOperator{\rk}{rk}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Frob}{Frob}
+\DeclareMathOperator{\Fitt}{Fitt}
+\DeclareMathOperator{\Ind}{Ind}
+\DeclareMathOperator{\Sel}{Sel}
+\DeclareMathOperator{\Sha}{Sha}
+\DeclareMathOperator{\WD}{WD}
+\DeclareMathOperator{\rec}{rec}
+\DeclareMathOperator{\id}{id}
+\DeclareMathOperator{\HeightLe}{HeightLe}
+\DeclareMathOperator{\IndexLe}{IndexLe}
+\DeclareMathOperator{\covolSq}{covolumeSq}
+\DeclareMathOperator{\normDet}{normDet}
+\DeclareMathOperator{\relLength}{relLength}
+\DeclareMathOperator{\normLength}{normLength}
+\DeclareMathOperator{\length}{length}
+
+\title[Theorem C: Integral Forms Are Long in \texttt{grh-compact}]{Theorem~C (Integral Forms Are Long): A Conventional Mathematical Reconstruction from \texttt{grh-compact}}
+
+\author[]{GRH-Compact Mathematical Reconstruction Project (\texttt{MingqiZhang0/grh-compact-reconstruction})}
+
+\date{November 2026 --- Standalone Exposition of Theorem~C (\texttt{Data.integral\_forms\_long})}
+
+\subjclass[2020]{Primary 11F27, 11F70, 11F80; Secondary 11G15, 11G40, 11R23, 11R42, 14F30, 11M26}
+\keywords{Integral forms, theta correspondence, complementary-rank theta exchange, Rallis inner product, comparison forms, Katz $p$-adic $L$-functions, unitary Galois representations, Ribet method, anticyclotomic twists, Breuil--Kisin modules, crystalline cup products, Generalized Riemann Hypothesis}
+
+\begin{document}
+
+\begin{center}
+{\large\bfseries AI-Assisted Mathematical Reconstruction --- Standalone Exposition of Theorem~C}
+\end{center}
+\vspace{0.5em}
+
+\begin{abstract}
+This standalone exposition presents the conventional argument for \emph{Theorem~C} (\emph{Integral Forms Are Long}, formalized as \lean{Data.integral\_forms\_long} in \lean{src/New/Endgame/LongForms.lean} of \texttt{grh-compact}, frozen at commit \texttt{72fead102f663d5c7a407964a13dc0cf9d977207}). Let $D : \lean{Data P}$ be an admissible datum with row dimension $d_R = D.\mathrm{rowDim}$, main height $h_{\mathrm{main}} = D.\mathrm{mainHeight}$, and budget $\BB = D.\mathrm{budget}$. Given a $\C$-linearly independent family $y : \mathrm{Fin}(n) \to D.\mathrm{rows}$ with $n \ge (1 - 4/b^2) d_R$, index bound $D.\IndexLe(y, \delta)$, and all-conjugate covolume bound $\covolSq(D.\Theta_1 \circ y, \sigma) \le e^V$ for every $\sigma \in \Aut(\C)$, Theorem~C establishes
+\[
+d_R\bigl(h_{\mathrm{main}} - 3\BB\log b\bigr) \le V + 2\delta.
+\]
+
+The manuscript and the supporting notes develop the \texttt{GAP-4} through \texttt{GAP-9} dependency chain in conventional mathematical form. The source-fidelity completion report identifies the interfaces whose sufficiency is undetermined. The chain comprises crude integral rows via grid-period routes and basis completion (\texttt{GAP-4}); complementary-rank theta exchange, one-square and finite Fourier laws, seesaw triangles, chain injectivity, common Hecke operators, two-split-supercuspidal-place inner-form trace transfer, and global chain-volume factorization (\texttt{GAP-5}); twist-free theta-product separation, glued integral comparison forms, three-factor integral test forms, Behrend-packed sharp Katz $L$-value ratio heights, and compressed Gram determinants (\texttt{GAP-6}); automorphic Galois attachment, labelled local compatibility, residual irreducibility, twist-free rows, and auxiliary-prime quadratic inertia (\texttt{GAP-7}); integral critical-value families, balanced rows, uniform anticyclotomic twist pencils, Vandiver-free odd cyclotomic $\Sha$ bounds with triangular Taylor--Wiles primes, the higher-rank Ribet method with congruent blocks, one-prime tie operators, projection denominators, and global arithmetic budgets (\texttt{GAP-8}); and integral Breuil--Kisin modules, exponent lattices, cokernel killers, integral cup-product safety, the Frobenius walk, tame-type / sparse-thick / two-size / few-low-jump crystalline defect bounds, and fit-family existence (\texttt{GAP-9}).
+
+\medskip\noindent\textbf{Verification Scope.} Upstream reports machine verification of \texttt{grh-compact} in Lean~\texttt{v4.35.0} using only standard axioms; local source integrity at commit \texttt{72fead10} has been verified, but no full local \texttt{lake build} has been executed. This exposition is an AI-assisted, internally cross-audited conventional reconstruction and has not undergone independent human peer review.
+\end{abstract}
+
+\maketitle
+
+\tableofcontents
+
+% ==============================================================================
+\section{Statement of Theorem~C, Arithmetic Setting, and Proof Architecture}\label{sec:setup}
+% ==============================================================================
+
+Throughout this exposition, every upstream formal declaration refers to \texttt{grh-compact} at the frozen commit \texttt{72fead102f663d5c7a407964a13dc0cf9d977207} (Lean~\texttt{v4.35.0}, Mathlib~\texttt{56a00585}).
+
+\subsection{Admissible Data, Unitary Spaces, and Volumes}
+
+Fix a base parameter pair $P = (N_0, d)$ ($d \equiv 7 \pmod 8$ prime) and an admissible datum $D : \lean{Data P}$ (\lean{New/Data/AdmissibleData.lean}) over the cyclotomic CM field $E = K(\zeta_{N_1}) \subset \Q(\zeta_{N_{\mathrm{cyc}}})$ with $K = \Q(\sqrt{-d})$, maximal totally real subfield $E^+$ of even degree $f = [E^+:\Q]$, CM type $\Phi$, and Weil datum \lean{WeilData E} (supplying the splitting character $\upsilon = \upsilon_{U(1)}$ of parallel weight $+1$ and the standard additive character). The principal parameters of $D$ are:
+\begin{itemize}[leftmargin=2em]
+  \item $r = D.r = 3^{e_r+1}$ (odd rank), $t = D.t = 5r$ (step size), $m = D.m = 2\varrho + 2$ (even chain length), $k = D.k$ (even, with $r = k + m - 1$), and real scale $b = D.b$ ($\log b = D.\mathrm{logB}$);
+  \item $b_1 = D.b_1$, $b_2 = D.b_2$, $h = D.h$, $h_2 = D.h_2$, $s = D.s$, $x = D.x$, $x_1 = D.x_1$, $a = D.a$;
+  \item two distinct split level primes $g_0 \neq g_1$ satisfying $g_i \equiv 1 \pmod{N_1 d}$ ($g = D.\mathrm{gProd} = g_0 g_1$), level prime $N$, and $M_k = D.\mathrm{chosenGroupOrder}$ divisible by $|\GG|$ and all standard class stabilizer orders;
+  \item the budget $\BB = D.\mathrm{budget} = f a (\log b)^3$, per-lift budget $B_0 = D.B_0 = \BB / (m k)$, directional cost $\UU = D.\mathrm{dirCost}$, and main height $h_{\mathrm{main}} = D.\mathrm{mainHeight} = m k \UU$.
+\end{itemize}
+Along the $m$-stage theta tower $Y_0 \to Y_1 \to \dots \to Y_m$, $Y_0$ has rank $r$ and $m/2$ negative signs, $Y_j$ has rank $r + j t$, and $Y_m$ is positive definite. For each $1 \le j \le m$, $W_j = D.\mathrm{spaceW}\,j$ has rank $r$ and $m - j$ negative signs (with $W_m$ positive definite), and $D.\mathrm{auxPair}\,\vartheta\,j$ pairs $W_j$ with the positive-definite space $V_j$ of rank $r + t = 6r$.
+
+Let $D.\mathrm{principalForms}(V)$ denote the finite-dimensional space of cusp forms on $U(V)$ of principal level $D.\mathrm{chosenLevel}$ at $g_0 g_1$ and archimedean discrete-series parameter $D.\mathrm{paramW}$, and let $D.e_0 \in \C[\GG]$ be the good central idempotent projecting onto tuples of Green labels having at least one primitive cuspidal label above $g_0$ and one above $g_1$. Set
+\[
+D.\mathrm{rows} := \im\bigl(D.e_0 \mid D.\mathrm{principalForms}(Y_0)\bigr), \qquad d_R := D.\mathrm{rowDim} = \dim_\C(D.\mathrm{rows}),
+\]
+and $D.\mathrm{goodForms}(W_j) := \im(D.e_0 \mid D.\mathrm{principalForms}(W_j))$. For any $m$-fold twist $\vartheta \in D.\mathrm{MFoldTwist}$ (a tame unitary character of $U(1)$ whose first $m$ powers remain nontrivial at every place of its auxiliary ramification set $Q(\vartheta)$):
+\begin{itemize}[leftmargin=2em]
+  \item $D.\iota_\vartheta : D.\mathrm{principalForms}(Y_0) \to \mathrm{AlgForm}(Y_m)$ is the $m$-stage theta lift chain; $D.\mathrm{iotaAtLevel}\,\vartheta$ is its codomain restriction to the level-form space $\mathrm{LevelForm}(D.\mathrm{levelPlaces}\,\vartheta, D.\mathrm{lastResLevel}\,\vartheta, D.\mathrm{lastLevelChar}\,\vartheta)$; and $D.\Theta_\vartheta := D.\mathrm{iotaAtLevel}\,\vartheta|_{D.\mathrm{rows}}$;
+  \item $D.\mathrm{goodLift}(\vartheta, j) : D.\mathrm{goodForms}(W_j) \to (D.\mathrm{auxPair}\,\vartheta\,j).\mathrm{FormV}$ is the restriction of the single-step auxiliary theta lift $D.\mathrm{auxLift}(\vartheta, j)$ to good forms;
+  \item the chain volume and single-lift volumes (\lean{New/Rows/RowVolume.lean:23--30}) are the squared covolumes (Gram determinants)
+  \begin{equation}\label{eq:volumes-def}
+  \mathfrak{z}(\vartheta) := \normDet(D.\Theta_\vartheta)^2 = \det(\Theta_\vartheta^* \Theta_\vartheta),
+  \qquad
+  \lambda_j(\vartheta) := \normDet\bigl(D.\mathrm{goodLift}(\vartheta^j, j)\bigr)^2.
+  \end{equation}
+\end{itemize}
+
+\subsection{Exact Definitions of \texttt{HeightLe}, \texttt{IndexLe}, and \texttt{covolumeSq}}
+
+\begin{definition}[Signed family height \lean{HeightLe}; \lean{New/Heights/Heights.lean:21}]\label{def:heightLe}
+Let $\PP := \bigsqcup_{\ell\text{ prime}} \{\iota : \C \xrightarrow{\sim} \Qellbar\}$ (\lean{PrimePadicIso}). For $c \in \R$ and $y : \PP \to \C$, the predicate $\HeightLe(c, y)$ holds iff there exist $H \in \C^\times$, $\alpha \in \R$, and $e : \N \to \R$ (where $\alpha$ and $e_\ell$ may be negative) such that:
+\begin{enumerate}[label=(\roman*)]
+  \item $|\sigma(H)| \le e^\alpha$ for every field automorphism $\sigma \in \Aut(\C)$;
+  \item $|\iota(H \cdot y_\iota)|_\ell \le e^{e_\ell}$ for every $(\ell, \iota) \in \PP$;
+  \item $\alpha + \sum_{\ell < M\text{ prime}} e_\ell \le c$ for all sufficiently large $M \in \N$.
+\end{enumerate}
+\end{definition}
+
+Unlike the ordinary nonnegative Weil height, $\HeightLe(c, y)$ allows negative $c$ (which is essential to capture the negative main-height term $-h_{\mathrm{main}}$). It satisfies monotonicity (\lean{HeightLe.mono}), subadditivity under pointwise products (\lean{HeightLe.mul}, \lean{HeightLe.prod}, \lean{HeightLe.pow}), and the product-formula positivity law (\lean{HeightLe.nonneg}): $\HeightLe(c, 1) \implies c \ge 0$ (proved by bounding the logarithmic norm of the algebraic number $H \in \Q(H)^\times$ at all archimedean and finite places and applying $\log|q| + \sum_p \log|q|_p = 0$ for $q = \Norm_{\Q(H)/\Q}(H) \in \Q^\times$).
+
+\begin{definition}[Index bound \lean{Data.IndexLe}; \lean{New/Endgame/ShortAndEnough.lean:130}]\label{def:indexLe}
+For $y : \mathrm{Fin}(n) \to D.\mathrm{rows}$ and $\delta \in \R$, $D.\IndexLe(y, \delta)$ holds iff there exists $e : \N \to \R$ with $\sum_{\ell \in U} e_\ell \le \delta$ for every finite set $U \subset \N$, such that for every prime $\ell$, every $\ell$-adic place $\iota : \C \hookrightarrow \C_\ell$, and every $\vartheta \in D.\mathrm{MFoldTwist}$ with $\gcd(\ell, \vartheta.\mathrm{levelNorm}) = 1$, there exists a matrix $u \in M_n(\mathrm{embValRing}(\iota))$ with $|\iota(\det u)|_\ell \ge e^{-e_\ell}$ and $D.\Theta_\vartheta(\sum_{k} u_{ik} y_k) \in \mathrm{integralForms}(\iota)$ for all $i$.
+\end{definition}
+
+\begin{definition}[All-conjugate squared covolume \lean{covolumeSq}; \lean{Lib/Adelic/CuspForms/LevelForms.lean}]\label{def:covolumeSq}
+For a finite family $f_1, \dots, f_n$ of level forms on a definite unitary space and an automorphism $\sigma \in \Aut(\C)$, $\covolSq(f, \sigma)$ is the determinant of the positive-semidefinite Hermitian Gram matrix $(\langle \sigma \circ f_a, \sigma \circ f_b \rangle_\sigma)_{a,b=1}^n$ computed with respect to the $\sigma$-conjugated Weyl inner product on each class representative. In particular, $\covolSq(f, \sigma) \le \prod_{a=1}^n \|f_a\|_\sigma^2$ (Hadamard's inequality), $\covolSq(f \oplus g, \sigma) \le \covolSq(f, \sigma)\covolSq(g, \sigma)$ (Fischer's inequality), and $|\sigma(\det G(f))| \le \covolSq(f, \sigma)$ (\lean{norm\_map\_det\_gram\_le}).
+\end{definition}
+
+\subsection{Exact Statement of Theorem~C and Interface with Theorems~A and~B}
+
+\begin{theorem}[Theorem~C: Integral Forms Are Long; \lean{Data.integral\_forms\_long}, \lean{New/Endgame/LongForms.lean:63}]\label{thm:C}
+Let $D : \lean{Data P}$ be an admissible datum, and let $y : \mathrm{Fin}(n) \to D.\mathrm{rows}$ be a $\C$-linearly independent family satisfying
+\[
+n \ge \left(1 - \frac{4}{b^2}\right) d_R,
+\qquad
+D.\IndexLe(y, \delta),
+\qquad
+\covolSq(D.\Theta_1 \circ y, \sigma) \le e^V \quad (\forall \sigma \in \Aut(\C)).
+\]
+Then
+\begin{equation}\label{eq:thmC}
+d_R\bigl(h_{\mathrm{main}} - 3\BB\log b\bigr) \le V + 2\delta.
+\end{equation}
+\end{theorem}
+
+\begin{proposition}[Interface with Theorems~A and~B; \lean{Data.exists\_family\_covolumeSq\_le}, \lean{LongForms.lean:78}]\label{prop:interface-AB}
+Combining Theorem~A (\lean{Data.short\_forms}) and Theorem~B (\lean{Data.enough\_forms}) yields $n \in \N$ and a $\C$-linearly independent family $y : \mathrm{Fin}(n) \to D.\mathrm{rows}$ satisfying $n \ge (1 - 4/b^2)d_R$, $D.\IndexLe(y, \delta)$ for some $\delta \le 5 d_R \log(1 + b^2)\BB$, and $\covolSq(D.\Theta_1 \circ y, \sigma) \le \exp(n(h_{\mathrm{main}} - m\cdot\mathrm{rem} + \BB\log b))$ for every $\sigma \in \Aut(\C)$.
+\end{proposition}
+\begin{proof}
+Theorem~A supplies $q \in \Q_{>0}$, $B_s = q \cdot D.\mathrm{projectedPoincare}\,s$, and a spanning set $S \subseteq D.\mathrm{integralRamified}$ with $\|D.\Theta_1(B_s\varphi)\|_\sigma^2 \le \exp(h_{\mathrm{main}} - m\cdot\mathrm{rem} + \BB\log b)$ and index bound $|t|\dim_\C(C)\BB$ on $\bigcup_{s \in t} B_s(D.\mathrm{integralRamified})$. Theorem~B supplies $t \subseteq \GG$ with $|t|\dim_\C(C) \le 5 d_R \log(1 + b^2)$ and $\dim_\C(\sum_{s \in t} \im B_s) \ge (1 - 4/b^2)d_R$. Extracting a basis $y$ of $\operatorname{span}_\C(\bigcup_{s \in t} B_s(S))$ and applying Hadamard's inequality (\lean{covolumeSq\_le}) yields all three conclusions.
+\end{proof}
+
+\subsection{Architecture of the Proof}
+Theorem~C is proved by comparing two opposite signed height bounds for the volume ratio $\mathfrak{z}(\theta_\iota)/\mathfrak{z}(1)$ along a \emph{fit family} of $m$-fold twists $\theta : \PP \to D.\mathrm{MFoldTwist}$ (\lean{Data.IsFitFamily}):
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{Upper-side height (Section~\ref{sec:gap4}):} Completing $y$ to a basis of $D.\mathrm{rows}$ using crude integral rows (\lean{Data.crude\_rows}) yields $\HeightLe(V + 2\delta + b d_R,\, \iota \mapsto \mathfrak{z}(\theta_\iota)/\mathfrak{z}(1))$.
+  \item \textbf{Volume factorization (Sections~\ref{sec:gap5-exchange}--\ref{sec:gap5-volume}):} Complementary-rank theta exchange, seesaw triangles, common Hecke operators, and two-place inner-form trace transfer factor $0 \neq \mathfrak{z}(\vartheta) = |c(\vartheta)|^{d_R}\prod_{j=1}^m \lambda_j(\vartheta)$ with $D.\mathrm{CostsSquares}(m^2, c)$.
+  \item \textbf{Lower-side / inverse height (Section~\ref{sec:gap6}):} Glued integral comparison forms, sharp Behrend-packed Katz $L$-value ratio heights, and compressed Gram determinants yield $\HeightLe(d_R k(B_0\log b - \UU),\, \iota \mapsto \lambda_j(1)/\lambda_j(\theta_\iota))$, assembling to $\HeightLe(2 d_R(2\BB\log b - h_{\mathrm{main}}),\, \iota \mapsto \mathfrak{z}(1)^2/\mathfrak{z}(\theta_\iota)^2)$.
+  \item \textbf{Existence of a fit family (Sections~\ref{sec:gap7}--\ref{sec:gap8-fit}):} Automorphic Galois representations, anticyclotomic twist pencils, Vandiver-free odd $\Sha$ bounds, the higher-rank Ribet method, one-prime tie operators, and integral Breuil--Kisin crystalline cup-product bounds give a construction of $\theta$ satisfying $D.\mathrm{IsFitFamily}(\theta)$ using the spherical and labelled inputs in Section~\ref{sec:gap7}.
+  \item \textbf{Product-formula closure (Section~\ref{sec:assembly}):} Multiplying the squared upper-side height by the lower-side height gives $\HeightLe(2(V + 2\delta + b d_R) + 2 d_R(2\BB\log b - h_{\mathrm{main}}),\, 1)$, whence \lean{HeightLe.nonneg} and $b \le \BB\log b$ yield~\eqref{eq:thmC}.
+\end{enumerate}
+
+% ==============================================================================
+\section{Crude Integral Rows, Basis Completion, and Upper-Side Height}\label{sec:gap4}
+% ==============================================================================
+
+This section reconstructs \texttt{GAP-4}: \lean{Data.crude\_rows} (\lean{New/Exchange/CrudeRows.lean:191}) and \lean{Data.heightLe\_volume\_rows} (\lean{LongForms.lean:39}).
+
+\subsection{Grid-Period Representation and Surjectivity}
+
+Consider the two $(m+1)\times(m+1)$ grids of Hermitian spaces $V_{i,j}$ ($z = \mathrm{false}$, rank $r + (i+j)t$, with $V_{0,j} = Y_j$) and $Z_{i,j}$ ($z = \mathrm{true}$, rank $r + 1 + i(t+1) + j(t-1)$, with $Z_{0,0} = Y_0 \oplus \langle 1 \rangle$). They satisfy the diagonal decomposition $Z_{j,j} \cong V_{j,j} \oplus \langle(-1)^j\rangle$, subdiagonal identification $Z_{j,j+1} \cong V_{j+1,j}$, and terminal definiteness at $j = m$. Let $\mathfrak{m}_\vartheta = \mathfrak{m}(\vartheta, b_1) = M^{b_1} Q(\vartheta)$ with residue ring $R_\vartheta$. A functional $\Lambda$ on edge-matrix tuples is \emph{tidy of order $n$} (\lean{IsTidy}) on an edge set $w$ if it is equivariant under admissible node-level families and is a short sum of at most $\mathrm{tupleBound}(\vartheta)^n$ terms with root-of-unity coefficients supported on tuples having left inverses on every $\mu$-edge in $w$.
+
+\begin{proposition}[Surjectivity and initial grid-period representation; \lean{exists\_isTidy\_integral\_eq\_gridPeriod}]\label{prop:initial-grid}
+There exist a tidy family $\Phi(\vartheta)$ of order $4m$ on $D.\mathrm{path}\,0$, $g \in G_\infty(Z_{0,0})$, $\alpha \in \C$, and a twist-independent linear surjection $r_{\mathrm{tot}} : D.\mathrm{gridLevelForms}\,m \twoheadrightarrow D.\mathrm{principalForms}(Y_0)$ such that for all $\vartheta, \Xi, \varphi$,
+\[
+[K_0 : \mathcal{J}_m(\vartheta)] \int_{[U(Y_m)]} \Xi(x)\,(\mathrm{liftChainY}_\vartheta(r_{\mathrm{tot}}\varphi))(x)\,dx = \alpha \cdot \mathrm{gridPeriod}(\Phi, (\vartheta, \Xi, \varphi), 0, g).
+\]
+\end{proposition}
+\begin{proof}
+By Fubini's theorem along the $m$-step descent $\iota_i = \mathrm{iotaPlus}\,\vartheta\,z\,i$, $\iota_i$ is adjoint to the weighted lift chain $U_i$ (\lean{iotaPlus\_adjoint\_weightedChain}). On the finite-dimensional space $V_0 = D.\mathrm{gridLevelForms}\,0$, if $z \perp \iota_0(V_m)$, taking $\varphi = \bar{U} \in V_m$ for $y = \bar{z}$ yields $\langle U, U \rangle = \overline{\langle z, \iota_0(\bar{U}) \rangle} = 0$, hence $U = 0$; triangle injectivity for $z = \mathrm{true}$ (Theorem~\ref{thm:chain-injectivity} below) forces $y = 0$, proving surjectivity of $\iota_0 : V_m \twoheadrightarrow V_0$ (\lean{gridLevelForms\_eq\_map\_iotaPlus}).
+
+Next, using steep Harish-Chandra parameters (\lean{exists\_isSteep}) and the two-factor Laplace method from Theorem~B (\lean{IsTwoFactor.laplace\_method}), we choose $g \in G_\infty(Z_{0,0})$ so that any $y \in D.\mathrm{principalForms}(Y_0)$ orthogonal to all bordered restrictions $x \mapsto \varphi((x \oplus 1)g)$ ($\varphi \in V_0$) satisfies $|y(x)| \le \frac{1}{2}\sup|y|$ everywhere (by cusp decay at small first minimum and Poincar\'e coset separation at large first minimum), hence $y = 0$ (\lean{eq\_zero\_of\_orthogonal\_gridLevelForms}). Averaging over $D.\mathrm{chosenLevel}$ yields a twist-independent Riesz map $r : V_0 \to D.\mathrm{principalForms}(Y_0)$ (\lean{exists\_restrict\_bordered}) with $r(V_0)^\perp = 0$, so $r_{\mathrm{tot}} := r \circ \iota_0$ is surjective. Binding the $2m$ vertical edges ($2m$ tidy order) and averaging over coset representatives of $\mathrm{GL}/\mathrm{nodeLevel}$ ($+2m$ tidy order, total $4m$) produces $\Phi$ and $\alpha$ (\lean{exists\_isTidy\_diagonalPeriodForm\_eq}).
+\end{proof}
+
+\subsection{Route Construction, Scalar Cost, and Crude Integral Rows}
+
+Recall (\lean{New/Exchange/CostOfSquares.lean:17}) that $D.\mathrm{CostsSquares}(n, c)$ means that for every fit family $\theta$, $\HeightLe(2 n t x^{999},\, \iota \mapsto |c(\theta_\iota)/c(1)|^{-2})$.
+
+\begin{proposition}[Grid-period routes; \lean{Data.hasRoute\_succ}, \lean{Data.gridPeriod\_climb}]\label{prop:routes}
+For every $0 \le j < m$, moving from diagonal position $j$ to $j+1$ increases tidy order by $4j + 2$ and multiplies the grid period by a nonzero scalar $d_j(\vartheta)$ satisfying $D.\mathrm{CostsSquares}(4j + 2, d_j)$. Composing over $j = 0, \dots, m - 1$ yields a nonzero scalar family $c : D.\mathrm{MFoldTwist} \to \C^\times$ with $D.\mathrm{CostsSquares}(2m^2, c)$ ($\sum_{j=0}^{m-1}(4j+2) = 2m^2$) and terminal tidy data $\Phi(\vartheta)$ of order $4m + 2m^2$ on $D.\mathrm{path}\,m$.
+\end{proposition}
+\begin{proof}
+At step $j \to j+1$: two leg descents (for $z = \mathrm{false}, \mathrm{true}$, each invoking the grid square law of Corollary~\ref{cor:grid-square} $j$ times via \lean{IsTidy.exists\_square\_move}) add $2 \cdot 2j = 4j$ to tidy order and cost $2j$ squares. A flip-line finite Fourier transform (\lean{exists\_modKernel\_flip\_line}, costing $0$ squares by \lean{of\_norm\_sq\_eq\_mul\_card\_zpow}), one diagonal square move ($+2$ tidy order, $1$ square), and two applications of \lean{seesaw\_periods} complete the step with $2j + 1 \le 4j + 2$ squares and $+4j+2$ tidy order. Induction on $j$ via \lean{CostsSquares.mul} yields total cost $2m^2$ and terminal tidy order $4m + 2m^2$.
+\end{proof}
+
+\begin{theorem}[Crude integral rows; \lean{Data.crude\_rows}, \lean{CrudeRows.lean:191}]\label{thm:crude-rows}
+There exists $c : D.\mathrm{MFoldTwist} \to \C^\times$ satisfying $D.\mathrm{CostsSquares}(2m^2, c)$ such that $D.\mathrm{principalForms}(Y_0)$ is spanned over $\C$ by elements $y$ satisfying:
+\begin{enumerate}[label=(\roman*)]
+  \item $(c(\vartheta)/c(1)) \cdot D.\mathrm{iotaAtLevel}\,\vartheta\,y \in \mathrm{integralForms}(\iota_\ell)$ for every $\vartheta$, every prime $\ell \nmid \vartheta.\mathrm{levelNorm}$, and every $\ell$-adic place $\iota_\ell$;
+  \item $\mathrm{weylNormSq}(\sigma \circ (D.\iota_1 y)(g)) \le \exp(x_1^2 b^2)$ for every $\sigma \in \Aut(\C)$ and $g \in G_f(Y_m)$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+At $j = m$, all spaces are positive definite, and interlacing highest weights yield an integer branching matrix $B$ so that $\mathrm{gridPeriod}(\Phi, (\vartheta, \Xi, \varphi), m, g) = \beta \cdot \mathrm{endPeriod}(\Phi(\vartheta), (\Xi, \varphi))$ with $\beta$ twist-independent. Choose a single uniform auxiliary multiplier
+\[
+N_{\mathrm{aux}} := \left(\prod_{\tau \in \Phi} \bigl((g_0 g_1)^{b_1} N_1\bigr)^{m|L(\tau)|}\right) (\nu_{\mathrm{step}}^m)^2 \le \exp(x^{99} b^2)
+\]
+clearing all jet denominators and branching determinant powers uniformly in $\vartheta, \ell \nmid \vartheta.\mathrm{levelNorm}, \iota_\ell, \Phi, y$ (\lean{exists\_mul\_endPeriod\_mem\_embValRing}). At $\vartheta = 1$, counting at most $\mathrm{tupleBound}(1)^{4m+2m^2} G^{2m+1}$ terms ($G = \exp(x^{99}b^2)$) gives $|\sigma(\mathrm{endPeriod}(\Phi(1), y))| \le \exp(x^{200} b^2)\sqrt{B_0}\sqrt{B_1}$ (\lean{Data.endPeriod\_le}).
+
+Take a $B_1$-short integral spanning set $\{\varphi\}$ of $D.\mathrm{gridLevelForms}\,m$ ($B_1 = \exp(x^{99}b^2)$), dual integer matrices $C A = \eta I$ ($\eta = \mathrm{hookNumber} > 0$), and a unit $t \in \C^\times$ with $\beta t = \beta/\beta \in \{0, 1\}$. Setting $y_\varphi := (t c(1) \eta N_{\mathrm{aux}} / d_W) r_{\mathrm{tot}}(\varphi)$ preserves spanning (by Proposition~\ref{prop:initial-grid}), and testing against delta forms $\xi(\vartheta, x, v)$ yields
+\[
+v^T A \left(\frac{c(\vartheta)}{c(1)} D.\iota_\vartheta(y_\varphi)\right)(x) = \eta \cdot \frac{\beta}{\beta} \cdot N_{\mathrm{aux}} \cdot \mathrm{endPeriod}\bigl(\Phi(\vartheta), (\Xi(\vartheta, x, v), \varphi)\bigr).
+\]
+Evaluating at standard basis vectors $v = e_j$, multiplying by $C$, and canceling $\eta$ proves~(i). Applying $\sigma \in \Aut(\C)$ at $\vartheta = 1$ with dual vector $v = \sigma^{-1} \circ w$ ($\mathrm{weylNormSq}(w) = \mathrm{weylNormSq}(\sigma \circ (D.\iota_1 y_\varphi)(x))$) gives $\mathrm{weylNormSq}(w) \le \eta^2 \exp((3x^{99} + 2x^{200})b^2) \le \exp(x_1^2 b^2)$, proving~(ii).
+\end{proof}
+
+\subsection{Basis Completion and Upper-Side Height}
+
+\begin{theorem}[Upper-side height bound; \lean{Data.heightLe\_volume\_rows}, \lean{LongForms.lean:39}]\label{thm:upper-height}
+Under the hypotheses of Theorem~\ref{thm:C}, for every fit family $\theta$ (\lean{Data.IsFitFamily}),
+\[
+\HeightLe\!\left(V + 2\delta + b d_R,\; \iota \mapsto \frac{\mathfrak{z}(\theta_\iota)}{\mathfrak{z}(1)}\right).
+\]
+\end{theorem}
+\begin{proof}
+Applying the surjective projection $D.\mathrm{goodProjTranslate}\,1 = |G| e_0$ to the spanning set of Theorem~\ref{thm:crude-rows} yields a spanning set of $D.\mathrm{rows}$ preserving twisted integrality (since $|G| e_0(t)$ is an algebraic integer) and satisfying $\|D.\Theta_1(z_a)\|_\sigma^2 \le \exp(x^{99} + x_1^2 b^2)$. Extend $y$ to a basis $y \oplus z$ of $D.\mathrm{rows}$ by $k_{\mathrm{miss}} = d_R - n \le \frac{4}{b^2} d_R$ elements $z_a$. By Fischer's inequality and \lean{norm\_map\_det\_gram\_le},
+\[
+\bigl|\sigma(\det G(D.\Theta_1 \circ (y \oplus z)))\bigr| \le \exp\bigl(V + k_{\mathrm{miss}}(x^{99} + x_1^2 b^2)\bigr) \qquad (\forall \sigma \in \Aut(\C)).
+\]
+At each $\iota = (\ell, \iota_0)$ and $j \in \{\iota_0, \iota_0 \circ \mathrm{conj}\}$, extend the local index matrix $U_j$ from $D.\IndexLe(y, \delta)$ to the block-diagonal matrix $M_j = \diag(U_j, (\gamma(\theta_\iota)/\gamma(1)) I_{k_{\mathrm{miss}}})$. Since $D.\Theta_1$ is injective (Theorem~\ref{thm:chain-injectivity}) and class stabilizers of \lean{lastResLevel} are trivial (so integral forms pair to $\le 1$ in $\C_\ell$), the Gram determinant lemma \lean{one\_determinant} (clearing denominators at both $\iota_0$ and $\iota_0 \circ \mathrm{conj}$, which produces the exact factor $2\delta$) gives
+\[
+\HeightLe\!\left(V + 2\delta + k_{\mathrm{miss}}\bigl(x^{99} + x_1^2 b^2 + 4 m^2 t x^{999}\bigr),\; \iota \mapsto \frac{\mathfrak{z}(\theta_\iota)}{\mathfrak{z}(1)}\right).
+\]
+By the datum scale hierarchy, $x^{99} + x_1^2 b^2 + 4 m^2 t x^{999} \le \frac{1}{4} b^3$, so $k_{\mathrm{miss}}(x^{99} + x_1^2 b^2 + 4 m^2 t x^{999}) \le \frac{4}{b^2} d_R \cdot \frac{1}{4} b^3 = b d_R$.
+\end{proof}
+
+% ==============================================================================
+\section{Complementary-Rank Theta Exchange}\label{sec:gap5-exchange}
+% ==============================================================================
+
+This section reconstructs \texttt{GAP-5} Module~A: \lean{exchange\_theorem} (\lean{New/Exchange/ExchangeTheorem.lean:16}).
+
+\subsection{Statement and Setup}
+
+Let $W, V, V'$ be Hermitian spaces over $E$ with index sets $n, a, b$, a bijection $\sigma : b \oplus a \simeq n$ ($\rk W = \rk V + \rk V'$), rank difference $\rk V = \rk V' + 2e$ ($e \in \N$, so $\rk W$ is even), negative-sign additivity $q_W = q_V + q_{V'}$, and $2 q_W + 2 \le \rk W \le 2\mu_v + 2 q_W$ for all $v \mid \infty$ (setting $k = \rk W/2 - q_W \ge 1$). For a modulus $\mathfrak{m}$ (disjoint from $\mathfrak{m}^*$), a unitary character $\nu$ of $U(1)(\A_{E^+})$ tame of weight $\mu$ with finite restriction $\chi : R_\mathfrak{m}^\times \to \C^\times$ (\lean{IsTameFor}), set $\gamma := \nu^{-1}\upsilon^{\rk W / 2}$ and
+\[
+\mathrm{lValueProd}(S, \nu, e) := \left(\prod_{w \in S} N w\right)^{e^2} \prod_{z=1}^e |L^S(z, \nu)|^2,
+\qquad
+\mathrm{lValueProdInt}(\mathfrak{c}, e) := \frac{\mathrm{lValueProd}(\mathfrak{c}.S, \mathfrak{c}.\nu, e_+)}{\mathrm{lValueProd}(\mathfrak{c}.S, \mathfrak{c}.\nu, (-e)_+)}.
+\]
+A finite pair $(\Phi, \Psi)$ satisfies \lean{IsPartner} if $\Phi$ (resp.\ $\Psi$) is supported on right- (resp.\ left-) invertible matrices over $R_\mathfrak{m}$ and $\Phi(\mathrm{invLastRows}_\sigma(g)) = \chi(\det g)\Psi(\mathrm{firstCols}_\sigma(g))$ for all $g \in \GL_n(R_\mathfrak{m})$.
+
+\begin{theorem}[Complementary-rank theta exchange; \lean{exchange\_theorem}]\label{thm:exchange}
+Under the hypotheses above, for every rapid real Fock datum $v$ on $(V', W)$, there exist $C \in \R$ and a rapid real datum $x$ on $(W, V)$ (independent of $\mathfrak{m}, \nu, \chi$) such that for every tame $(\mathfrak{m}, \nu, \chi)$, there exists $c \in \C^\times$ with $|c|^2 = C \cdot \mathrm{lValueProd}(\mathfrak{m}.\mathrm{places}, \nu, e)$ satisfying, for all partner pairs $(\Phi, \Psi)$ and all $g \in U(W)(\A_{E^+})$,
+\[
+\int_{[U(V)]} \theta^{W,V}_{\gamma, 1}[\Phi \otimes x](g, h)\,dh = c \int_{[U(V')]} \theta^{V', W}_{\gamma, \gamma}[\Psi \otimes v](h, g)\,dh.
+\]
+\end{theorem}
+
+\subsection{Top of the Tower, Hyperbolic-Plane Descent, and Equal-Rank Nonvanishing}
+
+The proof proceeds in four stages (\lean{LowRankIdentity.lean}, \lean{RealPair.lean}, \lean{DeterminantVectors.lean}, \lean{EqualRankValue.lean}):
+
+\begin{enumerate}[label=\textbf{Stage \arabic*.}, leftmargin=2.2em]
+  \item \emph{Unimodular vanishing and top-of-tower exchange (\lean{stdExchange\_of\_periods}, \lean{exists\_stdExchange\_top}):} For a semilocal tame character $\mathfrak{c}$ over $F = \mathrm{LocProd}(\mathfrak{c}.S)$, the difference $\mathcal{D}(\Psi) = \mathrm{thetaLarge}(\Phi) - c\,\mathrm{thetaSmall}(\Psi)$ is a $\GL_n(F)$-equivariant linear map. By matrix Gauss sums over $R_\mathfrak{m}$, weak approximation, and Freitag shear invariance (\lean{apply\_stdColDatum\_eq\_zero}), vanishing of $\mathcal{D}$ on all standard column data reduces to vanishing of parabolic center Fourier coefficients for $T = J_{V'}$ (matched by unfolding along the stabilizer $U(W_1)$) and for invertible $T$ not represented by the signature of $V'$ (which vanish by compact $U(1)$-circle integration on holomorphic Fock coordinates, \lean{centreCoeff\_eq\_zero\_of\_not\_negative}). For even-rank $X$ with an isotropic line splitting, $\mathrm{thetaLarge}\,X\,X\,\mathfrak{c}\,v\,(\mathrm{stdColDatum}\,\chi\,1)(g)$ is constant in $g$ (\lean{thetaLarge\_eq\_apply\_one\_of\_even\_rank}), defining $\mathrm{equalRankThetaRatio}(X, \mathfrak{c}, v) := |\mathrm{thetaLarge}(1)|^2 / \mathrm{lValueProdInt}(\mathfrak{c}, \rk X/2)$. Using the smooth local Witt theorem (\lean{exists\_contDiff\_witt}) and slice lifting (\lean{exists\_rapid\_with\_realSlice}), we obtain \lean{StdExchange} at the top of the tower with ratio $\mathrm{equalRankThetaRatio}(W_1, \mathfrak{c}, v_1)$.
+
+  \item \emph{Removing hyperbolic planes (\lean{exists\_stdExchange\_removing\_planes}):} For a 1-plane adapted splitting $A : W' \to W$ and $X : V' \to V$, we integrate both sides over the line radical of $A$:
+  \begin{itemize}[leftmargin=1.5em]
+    \item \emph{Large side (\lean{exists\_constant\_term\_thetaLarge}, \lean{LargeSideConstantTerm.lean}):} Unfolding along the line radical kills the trivial orbit (primitivity of the $K$-block of `stdRowDatum`) and expresses the surviving isotropic orbit as a global Tate integral over $\A_E^\times$ evaluated at $s = z + 1$ via Mellin continuation, yielding $\gamma \cdot \mathrm{thetaLarge}\,W\,V(\int \mathrm{coneIntegrand}\,v')$ with $\gamma \neq 0$ and $|\gamma|^2 \mathrm{lValueProdInt}(\mathfrak{c}, e) = C_{\mathrm{step}}\,\mathrm{lValueProdInt}(\mathfrak{c}, e+1)$ for $C_{\mathrm{step}}$ independent of $\mathfrak{c}$.
+    \item \emph{Small side:} Expanding $\int \mathrm{thetaSmall}$ as $\sum_{x \in E^b} \mathrm{constTermAt}(x)$, every $x \neq 0$ embeds into a splitting $X$ whose unipotent shear invariance conflicts with primitivity of `stdColDatum`, forcing every $x \neq 0$ term to vanish. Only $x = 0$ survives, yielding $\mathrm{vacuumFactor} \cdot \mathrm{thetaSmall}\,W\,V(\mathrm{realSlice}\,A\,U\,0\,y)$.
+    \item \emph{Determinant-vector cone surjectivity (\lean{surjOn\_cone\_integral\_detVectors}):} On rapid Fock vectors $v \in \mathrm{detVectors}(k, m)$ of the form $c\,\mathrm{realVac}(u)\overline{\prod_w \det_+(M_w)^{m_w}\det_-(M_w)^{m_w+2k}}$, lifting $F$ to $G$ makes principal minors factor as $\det_\pm(M'_w) = q_{2,w}\det_\pm(M_w)$, so $\mathrm{coneIntegrand}(R(dc), q) = e^{\varphi(q)} d \cdot v$ with $\int e^{\varphi(q)} dq \in (0, \infty)$.
+  \end{itemize}
+  Strong induction on the number of planes (using slice composition \lean{slice\_zero\_comp}) preserves \lean{StdExchange} and surjectivity on $\mathrm{detVectors}(k, m)$.
+
+  \item \emph{Equal-rank nonvanishing and twist independence (\lean{exists\_equalRankThetaRatio\_value}):} Let $J$ be positive definite of rank $2k$ and $Z$ have rank $0$, and let $Y = \mathbb{H} \oplus X \to J$ have $q_W + 1$ planes.
+  \begin{itemize}[leftmargin=1.5em]
+    \item \emph{Contradiction branch:} Suppose $\mathrm{equalRankThetaRatio}(Y, \mathfrak{c}, v) = 0$ for all $\mathfrak{c}$ and rapid $v$. Descend along $D_{\mathrm{tot}} : \mathbb{H} \oplus Y \to J$ with $U = J^-$ and $V = Z$ (rank $0$), choosing $v \in \mathrm{detVectors}(k, \mu - k)$ mapping to $\mathrm{vacVector}$. At the top, $\mathrm{thetaLarge}\,Y\,Y \equiv 0$ gives \lean{StdExchange} with $\ell = 0$ and $(v, 0)$; descending yields \lean{StdExchange} for $(W, V, U) = (J, Z, J^-)$ with $(\mathrm{vacVector}, 0, 0)$. Evaluating at $z = 1$ forces $\mathrm{thetaLarge}\,J\,Z\,\mathfrak{c}\,\mathrm{vacVector}\,(\mathrm{stdRowDatum}\,\mathrm{sumEmpty}\,\mathfrak{c}.\chi\,1) = 0$. Since $[U(Z)] = \{1\}$, this integral equals $\mathrm{vacElem}(0) \neq 0$, a contradiction.
+    \item \emph{Positive branch:} Pick $(\mathfrak{c}_0, v_1)$ with $\mathrm{equalRankThetaRatio}(Y, \mathfrak{c}_0, v_1) \neq 0$, and apply \lean{exchange\_of\_partners} (Stage~4 below, which uses only Stages~1--2) twice along $Y \to J$: once for $(U, V) = (Z, J)$ with small-side datum $\mathrm{vacVector}$ (giving $B|b(\mathfrak{c})|^2 = \mathrm{lValueProdInt}(\mathfrak{c}, k)\cdot\mathrm{ratio}$), and once for $(U, V) = (J, Z)$ with small-side datum $y$ (giving $C|c(\mathfrak{c})|^2 = \mathrm{lValueProdInt}(\mathfrak{c}, -k)\cdot\mathrm{ratio}$). Swapping the double integral on definite $J$ gives $|b(\mathfrak{c}) c(\mathfrak{c})| = |\mathrm{integrated}(x, \mathrm{vacElem})(0)|$ (independent of $\mathfrak{c}$). Multiplying and using $\mathrm{lValueProdInt}(\mathfrak{c}, k)\mathrm{lValueProdInt}(\mathfrak{c}, -k) = 1$ yields $\mathrm{equalRankThetaRatio}(Y, \mathfrak{c}, v_1)^2 = B C |\mathrm{integrated}(x, \mathrm{vacElem})(0)|^2$, a nonzero constant independent of $\mathfrak{c}$.
+  \end{itemize}
+
+  \item \emph{General partner exchange (\lean{exchange\_of\_partners} $\to$ \lean{exchange\_theorem}):} Flip $U$ to $\mathrm{flipSpace}(U)$, lift across $A^{\mathrm{symm}}$, apply Stages~1--2 to obtain \lean{StdExchange}, extend from `stdColDatum` to all locally constant partners $(\Phi, \Psi)$ via \lean{partner\_mem\_of\_stdColDatum}, and unflip (multiplying $c(\mathfrak{c})$ by a unit of modulus $1$). Substituting the nonzero constant $C_0$ from Stage~3 and lifting the reduction map $\widehat{\OO}_E \twoheadrightarrow R_\mathfrak{m}$ to $O \twoheadrightarrow R_\mathfrak{m}$ proves Theorem~\ref{thm:exchange}. \qed
+\end{enumerate}
+
+% ==============================================================================
+\section{One-Square Laws, Seesaw Triangles, and Volume Factorization}\label{sec:gap5-volume}
+% ==============================================================================
+
+This section reconstructs \texttt{GAP-5} Modules~B--F, including the external two-place inner-form trace transfer.
+
+\subsection{Analytic One-Square Law and Finite Fourier Identities}
+
+\begin{theorem}[One-square exchange; \lean{one\_square}, \lean{New/Exchange/OneSquare.lean:59}]\label{thm:one-square}
+Let $U_1, U_2, A, A'$ satisfy the complementary-rank hypotheses of Theorem~\ref{thm:exchange} for $W = U_1 \oplus U_2$ and $(V, V') = (A, A')$, and let $u_i(x)$ (lift $U_1 \to A$, descent $A \to U_2$) and $v_i(y)$ (descent $U_1 \to A'$, lift $A' \to U_2$) be formed from compatible edge families with $a_i b_i = \mathrm{rankTwist}(\nu_i^{-1}, U_1 \oplus U_2)$. Then there exist $C \in \R$ and $\kappa \in \C$ (independent of $i$; $\kappa$ may vanish) such that for each $i$ there exists $c_i \in \C^\times$ with $|c_i|^2 = C \cdot \mathrm{lValueProd}(\mathfrak{m}_i.\mathrm{places}, \nu_i, e)$ satisfying, for every $f \in U_1.\mathrm{Form}$ and linear functional $l : U_2.\mathrm{Form} \to \C$,
+\[
+\mathrm{SquareLaw}\bigl(\chi_i,\; \sigma,\; \kappa / c_i,\; x \mapsto l(u_i(x) f),\; y \mapsto l(v_i(y) f)\bigr).
+\]
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:exchange} to $(U_1 \oplus U_2, A, A')$ with the polynomial datum on $(A', U_1 \oplus U_2)$, obtaining $C$, a rapid real datum $x_0$ on $(U_1 \oplus U_2, A)$, and nonzero $c_i$. Approximate $x_0$ in all weighted norms by polynomial vectors $P_n \to x_0$. Rapid decay of cusp forms and polynomial height growth of theta kernels (\lean{exists\_integrable\_kernel\_bound}) justify Fubini's theorem on each pure tensor $P \otimes Q$ of $P_n$, showing that $j \mapsto \int f_1 f_2 \theta(P_n \otimes \delta_x)$ lies in the 1-dimensional subspace $\C \cdot (j \mapsto \int f_2 \cdot u_i(x) f_1)$. Sequential closedness of 1-dimensional subspaces yields a single $\kappa \in \C$ (possibly $0$) such that the integral against $x_0$ equals $\kappa \int f_2 \cdot u_i(x) f_1$. Testing $\sum_y \Psi(y) v_i(y) f - (\kappa/c_i)\sum_x \Phi(x) u_i(x) f$ against arbitrary $z \in U_2.\mathrm{Form}$ via Petersson inner products and applying Theorem~\ref{thm:exchange} establishes \lean{SquareLaw}.
+\end{proof}
+
+Applying \lean{SquareLaw} to block partners (\lean{partner\_block}) gives the next-datum identity (\lean{SquareLaw.sum\_eq\_nextDatum}):
+\[
+|\GL_a(R)| \sum_y p(y) L'\binom{y}{1_0} = c \cdot |\GL_{n \oplus b}(R)| \sum_x \mathrm{nextDatum}(p)(x) L(1_0 \mid x).
+\]
+When $\psi$ and $\chi$ are primitive characters of $R$, evaluating the matrix Gauss sum over the $(2,2)$-block yields the finite Fourier law (\lean{SquareLaw.sum\_fourier\_eq\_nextDatum}) with scalar $\gamma$ satisfying $|\gamma|^2 |R|^{t(t+2n)} = 1$ (zero square cost).
+
+\begin{corollary}[Grid square law; \lean{Data.exists\_squareLaw\_grid}]\label{cor:grid-square}
+For every grid square $(a, b)$ ($a, b < m$), lift-then-descent and descent-then-lift satisfy \lean{SquareLaw} with twist-free $\kappa$ and $c(\vartheta) \neq 0$ satisfying $D.\mathrm{CostsSquares}(1, c)$ (since $p.z \le t$ and each ramified pair inverse ratio has height $\le x^{999}$ under \lean{IsFitFamily}).
+\end{corollary}
+
+\subsection{Rallis Inner Product, Seesaw Triangles, and Chain Injectivity}
+
+In Weil's convergent range $2\rk S < \rk T$, for any clean sharp finite datum $F$ (`isSharp\_modDatum`), the doubling Siegel--Weil formula (\lean{rallis\_inner\_product\_euler}) expands $\langle L y', L y \rangle_T = \sum_\gamma A c \cdot \mathrm{cosetTerm}(m, b, S_0^c, y', y, \gamma)$ with $A c \neq 0$, and testing against dual data supported on exhaustions $R \uparrow S_0^c$ proves injectivity of $L$. Since $2(r + 1) < r + t = 6r$, this applies to the first arrow $a_{i,0}$ of both $z = \mathrm{false}$ and $z = \mathrm{true}$ triangles (\lean{hasSum\_inner\_triLift}) and to the auxiliary lift $D.\mathrm{auxLift}(\vartheta, j)$ (\lean{auxLift\_injective\_and\_hasSum\_inner}).
+
+\begin{theorem}[Triangle laws and chain injectivity; \lean{exists\_isTriangle}, \lean{Data.iotaAtLevel\_injective}]\label{thm:chain-injectivity}
+For $z \in \{\mathrm{false}, \mathrm{true}\}$, the lifts $a_{i,n} = D.\mathrm{triLift}\,z\,\vartheta\,i\,n$ and recursively defined descents $d_{i,n}$ (starting from the Petersson adjoint $p_i$ of $a_{i,0}$ via \lean{formNegEquiv}) form an \lean{IsTriangle} of size $m$ with orders $w(\vartheta, n) = \mathrm{triangleOrder}(z, \vartheta, n)$:
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{First law (both $z$):} $w_n \langle z, a_{i+1,n}(d_{i,n} y) \rangle = \overline{\beta(\vartheta)}^{-1} w_{n+2} \langle z, d_{i,n+1}(a_{i,n+1} y) \rangle$ (interpreted with $\overline{\beta}^{-1} = \kappa/c = 0$ if $\kappa = 0$).
+  \item \emph{Second law and cost ($z = \mathrm{false}$, where $\mathfrak{m}(\vartheta, 1)$ is squarefree so $\chi$ is primitive):} $D.\mathrm{CostsSquares}(1, \beta)$, and an equal-rank application of Theorem~\ref{thm:one-square} with \lean{SquareLaw.sum\_fourier\_eq\_nextDatum} produces $\kappa_{\mathrm{adj}}$ with $D.\mathrm{CostsSquares}(0, \kappa_{\mathrm{adj}})$ intertwining $d_{i,n} \circ a_{i,n+1}^*$ with $a_{i+1,n}^* \circ d_{i,n+1}$.
+  \item \emph{Chain injectivity:} By induction on $n$ (without dividing by $\beta$), $\mathrm{weightedChain}(w, a, \vartheta, i, n)(j_i y) = 0 \implies y = 0$ (\lean{IsTriangle.eq\_zero\_of\_weightedChain}). In particular, $D.\mathrm{iotaAtLevel}\,\vartheta$ is injective for every $\vartheta \in D.\mathrm{MFoldTwist}$, and $\iota_0 : D.\mathrm{gridLevelForms}\,m \to D.\mathrm{gridLevelForms}\,0$ is surjective.
+  \item \emph{Chain Gram determinant ($z = \mathrm{false}$):} Given $S(\vartheta, i) \in \End_\C(U)$ representing $w_0 \langle a_{i,0}(j_i x), a_{i,0}(j_i s y) \rangle = \langle x, s(S(\vartheta, i) y) \rangle$, induction on $n$ with $T_{n+1} = S(\vartheta, i) \circ T_n$ (requiring no commutativity) produces $\kappa$ with $D.\mathrm{CostsSquares}(m^2, \kappa)$ and $T_\vartheta \in \End_\C(U)$ with $\det T_\vartheta = \prod_{i=0}^{m-1} \det S(\vartheta, i)$ representing the $m$-stage weighted chain inner product up to $\kappa(\vartheta) w_0 w_1^m / w_m$ (\lean{IsTriangle.inner\_weightedChain\_eq}).
+\end{enumerate}
+\end{theorem}
+
+\subsection{Common Hecke Operators, Two-Place Trace Transfer, and Volume Factorization}
+
+\begin{proposition}[Common Hecke operator; \lean{Data.exists\_common\_hecke\_rallis}, \lean{GoodFormTransfer.lean:27}]\label{prop:common-hecke}
+For $V, V'$ of rank $r$ with finite-dimensional principal form spaces (no label-rigidity hypothesis needed), if $\sum_\gamma a \cdot D.\mathrm{rallisTerm}_V(\gamma) = B$ and $\sum_\gamma a' \cdot D.\mathrm{rallisTerm}_{V'}(\gamma) = B'$, then there exists a single $p \in D.\mathrm{heckeAlgebra}$ such that $B(z, y) = a \langle z, p_V y \rangle$ and $B'(z', y') = a' \langle z', p_{V'} y' \rangle$ simultaneously.
+\end{proposition}
+\begin{proof}
+The image of $D.\mathrm{heckeAlgebra}$ in $\mathrm{Sesq}(D.\mathrm{principalForms}\,V) \times \mathrm{Sesq}(D.\mathrm{principalForms}\,V')$ is finite-dimensional, hence closed. Each coset term $r = \mathrm{cosetRep}\,i$ (trivial at all places above $g_0 g_1$) is represented simultaneously on both spaces by the finite $K_{\mathrm{chosen}}$-conjugation average $p_i = \frac{\mathrm{vacuumCoeff}(r)}{|M| [K_{\mathrm{chosen}}:H]} \sum_{q \in K_{\mathrm{chosen}}/H} [q r q^{-1}] \in D.\mathrm{heckeAlgebra}$. Closedness gives $p = \sum_i p_i \in D.\mathrm{heckeAlgebra}$.
+\end{proof}
+
+\begin{theorem}[Inner-form trace, determinant, and eigensystem transfer; adaptation of Brox \texttt{cb86f1ca} + Harris--Labesse 2004]\label{thm:trace-transfer}
+For any $V, V' \in \{Y_0, W_1, \dots, W_m\}$ and every $p \in D.\mathrm{heckeAlgebra}$:
+\begin{enumerate}[label=(\roman*)]
+  \item $\tr_\C(D.\mathrm{heckeOnGood}\,V\,p) = \tr_\C(D.\mathrm{heckeOnGood}\,V'\,p)$ (\lean{Data.trace\_heckeOnGood\_eq});
+  \item $\det(D.\mathrm{heckeOnGood}\,V\,p) = \det(D.\mathrm{heckeOnGood}\,V'\,p)$ (\lean{Data.det\_heckeOnGood\_eq});
+  \item $D.\mathrm{goodForms}(V') \cap D.\mathrm{eigenPart}(V', q) = 0 \implies D.\mathrm{goodForms}(V) \cap D.\mathrm{eigenPart}(V, q) = 0$ (\lean{Data.goodForms\_inf\_eigenPart\_eq\_bot});
+  \item $d_R = \dim_\C(D.\mathrm{rows}) = \dim_\C(D.\mathrm{goodForms}(W_j))$ (\lean{Data.finrank\_rows\_eq\_finrank\_goodForms}).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Every good label tuple $c \in D.\mathrm{goodTupleFamilies}$ has primitive Green cuspidal types $\tau_0, \tau_1$ at two distinct split places $v_0 \mid g_0$ and $v_1 \mid g_1$. By depth-zero compact induction, any irreducible admissible representation of $\GL_r(E_{w_i})$ containing $\tau_i$ on $K_{v_i}$ is supercuspidal ($\operatorname{c-Ind}_{ZK}^G \widetilde{\tau}_i$), and the finite-type projector $f_{\tau_i}(g) = \dim(\tau_i)\chi_{\tau_i}(\bar{g}^{-1})\mathbf{1}_{K_{v_i}}(g)$ is a finite linear combination of normalized diagonal truncated supercuspidal matrix coefficients (Harris--Labesse 2004, Prop.~1.10.6(a.1)). At infinity, Clozel--Delorme pseudo-coefficients $f_v, f'_v$ for the regular integral cohomological discrete series $\pi_v(V, \lambda), \pi_v(V', \lambda)$ have matching stable orbital integrals with Kottwitz sign $+1$, because $r = 3^{e_r+1}$ is odd so $p_v q_v \equiv 0 \pmod 2$ at every real place $v$. By Harris--Labesse (2004, Prop.~1.10.6), $\tr R^G_{\mathrm{cusp}}(f_{p,c}) = \tr R^{G'}_{\mathrm{cusp}}(f'_{p,c})$. By Harris--Labesse (2004, Prop.~1.8.1 and Thm.~3.1.5 Condition~(B), $|S_0| = 2 \ge 2$), every contributing $\pi$ is discrete series at every real place; since right convolution by the minimal idempotent $d_{\pi_v}\psi_{\lambda_v}$ projects onto the highest-weight line with rank $1$, summing over $c$ yields~(i). Closure of $D.\mathrm{heckeAlgebra}$ under powers and Newton's identities yield~(ii); applying~(i) to the Hecke projector $\pi_q$ yields~(iii); and $p = 1$ yields~(iv). This validly bypasses \lean{New/Trace/LabelRigidity.lean}.
+\end{proof}
+
+\begin{theorem}[Global chain-volume factorization; \lean{Data.volume\_iota\_eq\_prod\_liftVolume}, \lean{RowVolume.lean:37}]\label{thm:volume-factorization}
+There exists $c : D.\mathrm{MFoldTwist} \to \C$ satisfying $D.\mathrm{CostsSquares}(m^2, c)$ such that for every $\vartheta \in D.\mathrm{MFoldTwist}$,
+\[
+0 \neq \mathfrak{z}(\vartheta) = |c(\vartheta)|^{d_R} \prod_{j=1}^m \lambda_j(\vartheta).
+\]
+\end{theorem}
+\begin{proof}
+For each $0 \le i < m$, apply Proposition~\ref{prop:common-hecke} to `hasSum\_inner\_triLift false i` (on $Y_0$, scalar $C_i$) and `auxLift\_injective\_and\_hasSum\_inner` (on $W_{i+1}$, twist $\vartheta^{i+1}$, scalar $A_{i+1}\delta_1(\vartheta)$) to obtain a single $p_{\vartheta, i} \in D.\mathrm{heckeAlgebra}$. Applying Theorem~\ref{thm:chain-injectivity}(iv) to $S(\vartheta, i) = C_i \cdot D.\mathrm{heckeOnGood}(Y_0, p_{\vartheta, i})$ and converting to \lean{LevelForm} inner products via $[K_0 : J_m(\vartheta)] = C_{\mathrm{lvl}} |R_{\mathfrak{m}(\vartheta, 0)}|^l \delta_1(\vartheta)^m \frac{w_m(\vartheta)}{w_0(\vartheta) w_1(\vartheta)^m}$ (\lean{stdLevelIndex\_lastResLevel\_eq}) cancels $w_0 w_1^m / w_m$ identically. Applying $\normDet(u)^2 = a^{\dim U}\det S$ and Theorem~\ref{thm:trace-transfer}(ii),(iv) ($\det p_{\vartheta, i}$ on $Y_0$ equals $\det p_{\vartheta, i}$ on $W_{i+1}$, and $\dim D.\mathrm{goodForms}(W_{i+1}) = d_R$) cancels $\delta_1(\vartheta)^{m d_R}$ identically and yields $\mathfrak{z}(\vartheta) = |c(\vartheta)|^{d_R}\prod_{j=1}^m \lambda_j(\vartheta)$ with $c(\vartheta) = \kappa(\vartheta)(\prod_i C_i/A_{i+1})|\mathrm{WeylIndex}| C_{\mathrm{lvl}} |R_{\mathfrak{m}(\vartheta,0)}|^l$ satisfying $D.\mathrm{CostsSquares}(m^2, c)$. Finally, $\mathfrak{z}(\vartheta) \neq 0$ by Theorem~\ref{thm:chain-injectivity}(iii).
+\end{proof}
+
+% ==============================================================================
+\section{Comparison Forms and Sharp $L$-Value Ratio Heights}\label{sec:gap6}
+% ==============================================================================
+
+This section reconstructs \texttt{GAP-6}, keeping \lean{Data.IsFitFamily} strictly as a stated hypothesis until fit-family existence is proved in Section~\ref{sec:gap8-fit}.
+
+\subsection{Analytic Separation and Integral Comparison Forms}
+
+Fix $1 \le j \le m$. Define the three line pairs $p_i = (\nu_i, c_i, \psi_i, z_i)$ ($i \in \{\mathrm{none}, +1, -1\}$) with $z_{\mathrm{none}} = \mathfrak{e} = 7(m/2) + k/2$, $z_+ = m$, $z_- = m/2$, twisting exponents $\varepsilon_{\mathrm{none}} = \varepsilon_+ = +1$, $\varepsilon_- = -1$, and the Hecke $L$-value product
+\[
+\Gamma_j(\vartheta) := \prod_{i \in \{\mathrm{none}, +1, -1\}} \mathrm{lValueProd}\bigl(M \cup Q(\vartheta),\; (\nu_i \vartheta^{\varepsilon_i})^{-1},\; z_i\bigr).
+\]
+Split the definite target $V_j = V'' \oplus V^\circ$ ($|V''| = r + 9m + 1$, $|V^\circ| = t - 9m - 1$), and let $\mathrm{Tables}_j = \ell^2(\mathrm{MemberIndex}\,j \times D.\mathrm{SmallClasses};\, \mathrm{SmallFormValues}\,j)$ with small hook number $\mathfrak{h} = \mathrm{smallHookNumber}(j)$.
+
+\begin{theorem}[Separation and comparison forms; \lean{cosetKernelSum\_eq\_fNatural}, \lean{eq\_zero\_of\_integral\_fNatural\_tableTheta}, \lean{exists\_comparison\_forms}]\label{thm:comparison-forms}
+For each $1 \le j \le m$, there exist a twist-independent surjection $A : \mathrm{Tables}_j \twoheadrightarrow D.\mathrm{goodForms}(W_j)$, nonzero scalars $\gamma_\vartheta \in \C^\times$ with $|\gamma_\vartheta / \gamma_1|^2 = \Gamma_j(\vartheta)/\Gamma_j(1)$, and linear maps $g_\vartheta : \mathrm{Tables}_j \to (D.\mathrm{auxPair}\,\vartheta\,j).\mathrm{FormV}$ such that for every twist $\vartheta$:
+\begin{enumerate}[label=(\roman*)]
+  \item $u_\vartheta^* g_\vartheta = \gamma_\vartheta A$, where $u_\vartheta = D.\mathrm{goodLift}(\vartheta, j)$;
+  \item for every prime $\ell \nmid \vartheta.\mathrm{levelNorm}$ and $\ell$-adic place $\phi$, if $\mathrm{weylGauge}_{\phi \circ \mathrm{conj}}(c, \overline{\zeta(i,c)}) \le 1$ for all $(i, c)$, then $g_\vartheta(\zeta) \in \mathrm{integralForms}(\phi)$;
+  \item for every $\sigma \in \Aut(\C)$ and $\zeta \in \mathrm{Tables}_j$, $\mathfrak{h}\|g_1(\zeta)\|_\sigma^2 \le \exp(2 r B_0)\sum_a \|\sigma \circ \zeta_a\|_{\mathrm{Weyl}}^2$;
+  \item for every $y \in D.\mathrm{goodForms}(W_j)$, $g_\vartheta(A^* y)$ is tested (\lean{AuxPair.IsTested}) against $D.e_0$ and $(\im u_\vartheta)^\perp$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\emph{Step 1 (Common twist-free line):} Applying archimedean determinant matching (\lean{real\_matching}) and Theorem~\ref{thm:exchange} to the carrier form $\mathrm{carrierForm}(E, m)$ on $U(2m, m)$ (the level-$1$ theta lift of $1$ from $U(0, m)$) and to $W_j \oplus I_j^- \oplus I_{3m-j} \oplus I_\flat$, then gluing via \lean{explicit\_matching\_of\_sum}, gives $C \in \C$ and $\kappa_\vartheta$ with $|\kappa_\vartheta|^2 = C/\Gamma_j(\vartheta)$ such that the twist-free functions $F_i^\natural$ satisfy $F_i^\natural = \kappa_\vartheta \cdot \mathrm{cosetKernelSum}_{\vartheta, w}(\mathrm{lineMultiplier}(\vartheta, j, i))$ (\lean{cosetKernelSum\_eq\_fNatural}).
+
+\emph{Step 2 (Quantitative analytic separation):} Since $\mathrm{carrierForm} \neq 0$ is rapidly decreasing and holomorphic of weight $(0, 3m)$, \lean{exists\_near\_max} and sparse theta approximation (\lean{norm\_modKernel\_sub\_realInner\_le}) yield a bounded $K_0$ and $\varepsilon > 0$ with $4\varepsilon(5b)^{7n_*} + \varepsilon < |K_0(1)|$ such that whenever $\lambda((W_j)_g) \ge (5 b^{24})^{-1/2}$, some combination $\sum_a c_a(g) F_a^\natural(g(y, 1))$ approximates $K_0(y)$ within $\varepsilon \|y\|_{\max}^{6n_*}$ (\lean{exists\_fNatural\_approx}). For any $F \in D.\mathrm{goodForms}(W_j)$ with $\int \overline{F F_i^\natural}\,\mathrm{tableTheta}_j(\zeta) = 0$ for all $i, \zeta$, GAP-5 injectivity of $u_1$ makes $\bar{F}$ adelically holomorphic; if $F \neq 0$, holomorphic isolation (\lean{isolation}) at a near-maximum of $\bar{F}$ yields $|K_0(1)| \le 4\varepsilon(5b)^{7n_*} + \varepsilon$, a contradiction. Thus $F = 0$ (\lean{eq\_zero\_of\_integral\_fNatural\_tableTheta}).
+
+\emph{Step 3 (Glued lattices, Cartan integrality, and testedness):} Hermite normal form over $\widehat{\OO}_E$ produces twist-uniform glued lattices $L_i$ on $V_j = V'' \oplus V^\circ$ (\lean{exists\_isGlued}), and scaling $\mathrm{lineMultiplier}$ by the twist-free $\beta_1 = \mathrm{lineScale}(j)$ defines $g_\vartheta(\zeta) = g^{\mathrm{loss}}\sum_{i,c} \mathrm{stdClassSum}_{J_{i.1}}(\mathrm{productForm}_{L_i})$. By the inverse-minor Schur bound (\lean{weylGauge\_cartanProduct\_le}, preserving $\phi \circ \mathrm{conj}$ on the dual $V^\circ$-block), $g^{\mathrm{loss}}$ cancels $|g|_p^{-\mathrm{loss}}$, proving~(ii). Archimedean class-count bounds prove~(iii). Glued-form theta descent (\lean{inner\_adjoint\_comparisonForm}) gives $\overline{\kappa_\vartheta}\langle F, u_\vartheta^* g_\vartheta(\zeta)\rangle = |\Gamma| g^{\mathrm{loss}}\overline{\beta_1}\sum_i \overline{\beta_{L_i}}\int \overline{F F_i^\natural}\mathrm{tableTheta}_j(\zeta)$. Since $d_R > 0$, Step~2 forces $\kappa_\vartheta \neq 0$ (hence $C \neq 0$), gives $u_\vartheta^* g_\vartheta = \overline{\kappa_1/\kappa_\vartheta} A$ with $A = u_1^* g_1$ surjective, and yields~(i). Finally, for any $\Xi \in \im(e_0) \cap \ker(H_w(O.\mathrm{testValue}\,w)) \cap (\im u_\vartheta)^\perp$, climbing the theta tower (\lean{descentsVanish\_hypSum} via the maximum principle for $2r + 2|V''| + 3 < r + t$) and period vanishing (\lean{stdClassSum\_period\_eq\_zero}) force $\mathrm{tableTheta}_j(g_\vartheta^* \Xi) \equiv 0$, whence $\langle \Xi, g_\vartheta(A^* y) \rangle = 0$, proving~(iv).
+\end{proof}
+
+\subsection{Three-Factor Integral Test Form and Sharp $L$-Value Ratio Height}
+
+\begin{theorem}[Rank-one inverse $L$-value ratio and Hecke-value product height; \lean{heightLe\_inv\_ratio}, \lean{heightLe\_inv\_heckeValueProd\_div}]\label{thm:hecke-value-height}
+Let $\theta$ satisfy $D.\mathrm{IsFitFamily}(\theta)$ and $1 \le j \le m$.
+\begin{enumerate}[label=(\roman*)]
+  \item For every rank-one pair $p$ (`p.IsRankOne j`), $\HeightLe(6 B_0 - \UU,\, \iota \mapsto \rho_p((\theta_\iota)^j)^{-1})$.
+  \item Consequently, $\HeightLe\bigl(10 m x^{999} + k(6 B_0 - \UU),\, \iota \mapsto \Gamma_j(1)/\Gamma_j((\theta_\iota)^j)\bigr)$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(i) Split the rank-$2 p.z$ space into four blocks of ranks $12, 4, 4, 2p.z - 20$. Given flat pairs $q_2, q_3$ (rank $4$) and $q_1$ (rank $2p.z - 20$), nesting three integral class sums `xiSum` around a point form with integer Fock vector $v$ produces a tested integral test form $\Xi$ (\lean{exists\_test\_form\_inner\_kernelForm}) pairing with $X.\mathrm{kernelForm}(g)$ to $\frac{\prod_\tau (X.\mathrm{jetDeg}\,\tau)!}{\alpha!} q_1.\mathrm{intAlgPart}(1) q_3.\mathrm{intAlgPart}(1) q_2.\mathrm{intAlgPart}(\vartheta) \theta^{I_1, I_{12}}[\mathbf{1}_{x_0}, X^\alpha]$.
+
+At each prime $\ell$, we obtain a lower bound on the $\ell$-adic norm of the rank-$12$ jet coefficient (\lean{Data.depth\_indicator\_jet}): when $\chi_{-d}(\ell) = 1$, `forcedPart` $= 0$ and the Katz divisibility limit (\lean{katz\_divisibility\_limit}) yields a $12$-copy split; when $\chi_{-d}(\ell) \neq 1$, the Behrend $3$-term-free property constructs an admissible Frobenius packing (\lean{exists\_isFrobPacking}) giving a $6$-copy split via the GAP-1 three-term log-theta normal form (\lean{exists\_hasLargeSplit\_of\_pairs}) combined with $6$ copies for the remaining degree, yielding a twist-free $t \in \C^\times$ ($|\sigma(t)| \le \exp((fm/k)b)$) and $(\alpha, x_0)$ with $\ell^{-D.\mathrm{forcedPart}(\ell)}$ lower bound. Applying character averaging (\lean{exists\_twisted\_classSum\_ge}) and multiplicative pigeonhole (\lean{exists\_factorisation\_le}) over $G = \mathrm{tameChars}(M)$ for both $\phi = \iota$ and $\phi = \iota \circ \mathrm{conj}$, then invoking `DenominatorLe.rank\_one\_bound` from $D.\mathrm{IsFitFamily}(\theta)$ (local budget $\gamma_\ell$ with $\sum \gamma_\ell \le B_0$), yields
+\[
+\HeightLe\!\left(3 B_0 + \sum_\tau D.\mathrm{jetSize}(w_0(\tau)) - \UU,\; \iota \mapsto \frac{q_2.\mathrm{ratio}((\theta_\iota)^j)^2}{\|p.\mathrm{trivialLift}((\theta_\iota)^j)\|^2}\right)
+\]
+via `primeSum\_eq\_sum\_localAsk`. Multiplying by $\HeightLe(B_0 - \sum_\tau D.\mathrm{jetSize}(w_0(\tau)),\, \|p.\mathrm{trivialLift}(1)\|^2)$ (\lean{heightLe\_norm\_trivialLift\_sq}, canceling $\sum_\tau \mathrm{jetSize}(w_0(\tau))$) and by the square of `o.height\_le` for $q_2$ (height $2 x^{999} \le 2 B_0$) yields $\HeightLe(6 B_0 - \UU,\, \rho_p((\theta_\iota)^j)^{-1})$.
+
+(ii) In $\Gamma_j(1)/\Gamma_j((\theta_\iota)^j)$, the $k/2$ large indices $7(m/2) < z \le 7(m/2) + k/2$ of `linePair j none` satisfy `IsRankOne j` (contributing $(k/2)(6B_0 - \UU)$ by~(i)), while the remaining $7(m/2) + m + m/2 = 5m$ ramified indices each contribute at most $x^{999}$ by `o.height\_le`. Squaring gives $10 m x^{999} + k(6 B_0 - \UU)$, and the conductor power $((\theta_\iota)^j.\mathrm{levelNorm})^{-\sum_i z_i^2}$ is absorbed at zero height cost via coprimality `o.coprime`.
+\end{proof}
+
+\subsection{Compressed Gram Determinants and Single-Lift Volume Height}
+
+For $L_\vartheta = \im(u_\vartheta)$ ($\dim_\C L_\vartheta = d_R$), define the compressed Gram operator $C_\vartheta := \mathfrak{h}(\mathrm{pr}_{L_\vartheta} \circ g_\vartheta) \circ (g_\vartheta^*|_{L_\vartheta}) \in \End_\C(L_\vartheta)$. By Lemma \lean{det\_compressedGramOp}, $\normDet(u_\vartheta)^2 \det C_\vartheta = \mathfrak{h}^{d_R} |\gamma_\vartheta|^{2 d_R} \normDet(A^*)^2 \neq 0$, whence
+\begin{equation}\label{eq:single-lift-ratio}
+\frac{\lambda_j(1)}{\lambda_j(\theta_\iota)} = \frac{\det C_{(\theta_\iota)^j}}{\det C_1} \cdot \left(\frac{\Gamma_j(1)}{\Gamma_j((\theta_\iota)^j)}\right)^{d_R}.
+\end{equation}
+
+\begin{theorem}[Single-lift volume height; \lean{heightLe\_liftVolume\_ratio}, \lean{LiftVolumeHeight.lean:103}]\label{thm:single-lift-height}
+For every fit family $\theta$ and every $1 \le j \le m$,
+\[
+\HeightLe\!\left(d_R k (B_0 \log b - \UU),\; \iota \mapsto \frac{\lambda_j(1)}{\lambda_j(\theta_\iota)}\right).
+\]
+\end{theorem}
+\begin{proof}
+\emph{Nonarchimedean bound (\lean{norm\_det\_compressedGramOp\_padic\_le}):} Using the integer Fock-pairing dual vectors $f_a \in \mathrm{Tables}_j$ ($\langle f_a, \zeta \rangle = \mathfrak{h}\overline{(\mathrm{weightRep}(\delta)\bar{\zeta})_{a_2}}$) and an ultrametric Auerbach basis $z_1, \dots, z_{d_R}$ of $L_\vartheta$ dual to $(\ell_{c_1}, \dots, \ell_{c_{d_R}})$ with $|\iota_\ell(\ell_a(z_b))|_\ell \le 1$, the forms $y_a = g_\vartheta(f_{c_a})$ (integral at all $\ell$-adic places) and $y'_b = g_\vartheta(g_\vartheta^*(\mathfrak{h} z_b))$ (tested and $\iota_\ell$-integral) have Gram matrix equal to the matrix of $C_\vartheta$ in $(z_b)$. Applying \lean{DenominatorLe} from $D.\mathrm{IsFitFamily}(\theta)$ yields $|\iota_\ell(\det C_{(\theta_\iota)^j})|_\ell \le \exp(d_R r \beta_\ell)$ with $\sum_\ell \beta_\ell \le B_0$.
+
+\emph{Archimedean bound (\lean{norm\_det\_compressedGramOp\_arch\_le}):} For any eigenvalue $\alpha$ of $C_1$ with eigenvector $z \in L_1 \setminus \{0\}$ and $\sigma \in \Aut(\C)$, put $\zeta = g_1^*(z) \neq 0$ and set $c$ to be coefficientwise conjugation, $\tau=c\sigma c$ and $\tilde\zeta=c\sigma^{-1}c\sigma\zeta$. Since $\sigma c\tilde\zeta=c\sigma\zeta$ and $\tau\tilde\zeta=\sigma\zeta$, the rational Weyl Gram form gives $\sigma\langle\tilde\zeta,\zeta\rangle=N_\sigma>0$, where $N_\sigma$ is the sum of squared Weyl norms of $\sigma\zeta$. Pair the eigenvector equation against $g_1(\tilde\zeta)$. The conjugate Cauchy--Schwarz inequality bounds $|\sigma(\alpha)|N_\sigma$ by $\mathfrak h\|g_1(\tilde\zeta)\|_\tau\|\mathrm{pr}_{L_1}g_1(\zeta)\|_\sigma$. The tested-vector projection bounds the last norm by $\|g_1(\zeta)\|_\sigma$. Apply the size estimate at $\tau$ and $\sigma$ to the respective vectors, using $\tau\tilde\zeta=\sigma\zeta$. This gives $|\sigma(\alpha)|\le\exp(2rB_0)$ and the product over all eigenvalues gives $|\sigma(\det C_1)|\le\exp(2d_RrB_0)$.
+
+Combining both bounds gives $\HeightLe(3 d_R r B_0,\, \det C_{(\theta_\iota)^j}/\det C_1)$. Multiplying by the $d_R$-th power of Theorem~\ref{thm:hecke-value-height}(ii) via~\eqref{eq:single-lift-ratio} gives total height $d_R(3 r B_0 + 10 m x^{999} + 6 k B_0 - k\UU) \le d_R k(B_0\log b - \UU)$ (since $r < 2k$, $10 m x^{999} \le k B_0$, and $13 \le \log b$).
+\end{proof}
+
+% ==============================================================================
+\section{Automorphic Galois Representations, Labelled Compatibility, and Twist-Free Rows}\label{sec:gap7}
+% ==============================================================================
+
+This section gives the spherical Galois attachment and describes the labelled local compatibility and row arguments used in \texttt{GAP-8} and \texttt{GAP-9}.
+
+\subsection{Classical Attachment, Spherical Compatibility, and Character Avatars}
+
+\begin{theorem}[Automorphic Galois attachment and spherical compatibility; \lean{sphericalCompat\_std}, \lean{avatarCompatAt\_of\_stablyUnram}]\label{thm:gap7-spherical}
+Let $E$ be a stably unramified CM field with \lean{WeilData E}, $\ell$ any prime (including $\ell = 2$), $\iota_\ell : \C \xrightarrow{\sim} \Qellbar$, and $n \ge 1$.
+\begin{enumerate}[label=(\roman*)]
+  \item Every eigenform $f \in (\mathrm{stdSpace}\,E\,n).\mathrm{forms}(\kappa)$ (\lean{IsEigenform f P}) admits a continuous semisimple (hence \lean{IsTraceNondeg}) Galois representation $\rho : G_E \to \GL_n(\Qellbar)$ satisfying \lean{Attached P $\rho$}, unique up to conjugation. If $f$ is $K_w$-invariant at a finite place $w$, then for every $A \mid w$, $\rho$ is unramified ($w \nmid \ell$) or crystalline ($w \mid \ell$) (\lean{IsGoodAt}), has Hodge--Tate jumps \lean{jumps $\kappa$ $n$}, and for split $w$ with Hecke polynomial $Q$ and geometric Frobenius $s$, satisfies \lean{PolyKillsAt} for $\iota_\ell(Q)$.
+  \item Every algebraic Hecke character $\theta$ of $E$ of infinity type $n_\theta$ admits an $\ell$-adic avatar $\theta_{\ell,\iota} : G_E \to \Qellbar^\times$ satisfying \lean{AvatarCompatAt} at every place $w$ (finite inertia / potentially crystalline, jump $-n_\theta(\sigma)$, exact local Frobenius/inertia scalar $\iota_\ell(\theta_w(x))$, and crystallinity when $\theta_w$ is unramified).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(i) Use the discrete base change described in Chapter~11 and the residual-constituent construction of Guerberoff (Compos.~Math.~147 (2011), pp.~1041--1042). For a discrete factor of rank $n_i=a_i b_i$, use its centered cuspidal block $C_i$ after a parity twist $\psi_i$, with segment exponents $j-(b_i-1)/2$. A second parity twist $\chi_i$ makes $C_i\chi_i$ cohomological. Attach this cuspidal representation by Chenevier--Harris, Theorem~3.2.3, at any prime, and twist each copy by the algebraic avatar of $\chi_i^{-1}\psi_i^{-1}|\cdot|^{-d_i-m_i+j}$, where $d_i=(a_i-1)(b_i-1)/2$ and $m_i=(n-n_i)/2$. The two phases cancel and the norm shifts give the rank-$n$ normalization. The source field is unramified over its real subfield at finite places and the standard integral stabilizers are hyperspecial at inert places. At spherical places the cuspidal block is spherical, so clauses (a') and (c) give unramifiedness and crystallinity, respectively. The full field, parity, Frobenius and jump computations appear in Chapter~11 and GAP-7 Module ABC, \emph{Residual constituents in the classical spherical route}.
+(ii) Follows from Serre (1968, Ch.~II--III) and Conrad (2011, App.~B) under geometric Frobenius normalization; for $\theta = \mathrm{bc}(a)\upsilon^{-k}|\cdot|^{j - k/2}$, $\theta_{\ell,\iota}(cgc)\theta_{\ell,\iota}(g) = \chi_{\mathrm{cyc}}(g)^{2j-k}$.
+\end{proof}
+
+\subsection{Labelled Compatibility, Residual Irreducibility, and Twist-Free Rows}
+
+\begin{theorem}[Labelled compatibility; \lean{Attached.isLabelledAt}, \lean{LabelCompatibility.lean:24}]\label{thm:labelled-compat}
+If $f \in (\mathrm{stdSpace}\,E\,n).\mathrm{forms}(\kappa)$ has \lean{IsEigenform f P}, \lean{Attached P r}, and depth-zero product label \lean{HasProductLabel f hw T d c $\chi$ t} at a split place $w$, then for every $A \mid w$: $r$ satisfies \lean{IsFiniteTypeAt r A}, \lean{HasJumpsAt r A (jumps $\kappa$ $n$)}, and for every tame exponent $(s, a)$ of level $d!$, \lean{PolyKillsAt} holds for $Q_s(X) = \prod_{x \in \mathrm{roots}(c \prod (X - x_{\chi_l})^{t_l})} (X - \iota_\ell((T^a)(x)))$ (and when $w \nmid \ell$, $\det(r(s)) = \prod \mathrm{roots}(Q_s)$).
+\end{theorem}
+\begin{proof}
+Induct on the prime factors of $m \mid d!$. For $m = 1$, $c$ splits over $k_w$, so the $G(E^+_v)$-span of $f$ contains a sorted tame Iwahori eigenform; strong induction on the index of the unramified subgroup via Grunwald--Wang prime-degree cyclic CM base change reduces to a spherical eigenform (nonvanishing by the antitone dominance condition), where Theorem~\ref{thm:gap7-spherical}(i) applies and descends via \lean{exists\_attached\_descent}, while the determinant follows from the central character (\lean{exists\_det\_eq\_avatar}). For $m = p \cdot g$ ($p$ prime), choose a degree-$p$ cyclic CM extension $E'/E$ inert at $w$; Shintani lifting in Green's Hall algebra (\lean{exists\_baseChange\_hasLabel}) transfers the product label to $u \mid w$ with $q_u^g = q_w^m$ and the same tame exponent $(s, a)$, and the induction hypothesis descends from $E'$ to $E$.
+\end{proof}
+
+By spherical Hecke duality $T_{\bar{w}, j} = q_w^{j(n-j)} T_{w,n}^{-1} T_{w,n-j}$, any attached $r$ is conjugate self-dual: $\tr(r(cgc)) = \chi_{\mathrm{cyc}}^{-1}(g)^{n-1}\tr(r(g^{-1}))$ (\lean{isConjSelfDual\_of\_attached}), which transports local clauses to conjugate places (\lean{local\_clauses\_of\_conjPlace}) and yields \lean{IsLabelledColumn} (preserved under avatar twisting, \lean{IsLabelledColumn.twist\_avatar}).
+
+\begin{theorem}[Residual irreducibility and twist-free rows; \lean{IsLabelledColumn.isRow}, \lean{exists\_row\_for\_all\_twists}, \lean{exists\_hasRow\_auxPair}, \lean{normalisedRep\_quadratic\_on\_inertia}]\label{thm:gap7-rows}
+\begin{enumerate}[label=(\roman*)]
+  \item Every apt labelled column $R$ with \lean{IsRowType} satisfies \lean{IsRow}: in particular, for all sufficiently large coefficient rings $O$ and every $O$-lattice $u$ in $R$, $\operatorname{span}_O(u(G_E)) = M_{|r|}(O)$, and there exists a scalar inertia element $\gamma$ above $g_0 g_1$ with $R(\gamma) = y I$ satisfying $\|(y^{\ell^a})^t - 1\|_\ell = 1$ for $1 \le t \le 4|r| + 2$.
+  \item For every good eigensystem $p$ on $W_m$ and every $1 \le j \le m$ (resp.\ every rank-one pair $(p, j)$), there exists a \emph{single} twist-free row $T$ (chosen before $\vartheta$ varies) such that for every twist $\vartheta$ and every eigenform lifting $p$ with attached representation $S$,
+  \[
+  \tr\bigl((\mathrm{normalisedRep}\,V\,S)(g)\bigr) = \vartheta^{-1}_\ell(g)\tr(T(g)) + \sum_{e=0}^{V.\mathrm{rankDiff}-1} \chi_{\mathrm{cyc}}^{-1}(g)^e \qquad (\forall g \in G_E).
+  \]
+  \item At every auxiliary twist prime $w \in Q(\vartheta) \cup \overline{Q(\vartheta)}$ off $\mathrm{badPlaces}(D, \ell)$, every inertial $s \in I_A$ satisfies the quadratic identity $(\widetilde{R}(s) - \vartheta^{-1}_\ell(s) I)(\widetilde{R}(s) - I) = 0$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(i) Since $g_0 \neq g_1$, pick $g_l \neq \ell$ and a chosen place $w \mid g_l$ where $c_i$ is primitive (in the high-rank case $|r| = 3^{e_r+1}$). Since $9 \mid (g_l - 1)$, $q^{2\cdot 3^e} + q^{3^e} + 1 \equiv 3 \pmod 9$ cannot divide any prime power $\ell^a$, so the Frobenius orbit $\{(\xi^{\ell^a})^{g_l^j} : 0 \le j < |r|\}$ has $|r|$ distinct elements (\lean{frobenius\_conj\_pow\_injOn}), giving unit separation $|\zeta^{g_l^a} - \zeta^{g_l^b}|_\ell = 1$ (\lean{norm\_pow\_sub\_pow\_eq\_one}). The Vandermonde matrix on the tame pair $(s, \varphi)$ shows $\{u(\varphi^a s^b)\}$ spans $M_{|r|}(O)$ (\lean{span\_eq\_top\_of\_tame\_pair}), while $\gamma = s^{(g_l^{|r|}-1)/(g_l-1)}$ gives scalar inertia.
+
+(ii) Defining the twist-free representation $T = (O.\mathrm{inv}.\mathrm{toAlgebraic}\,0\,a).\mathrm{avatar} \otimes R$ before $\vartheta$ varies, differentiating the unramified theta-correspondence Hecke polynomial identity $H_w^{\mathrm{eval}}(T) = (\prod_{e=0}^{t_{\mathrm{diff}}-1}(1 - \nu_{V,w} q_w^e T)) B_w^{\mathrm{eval}}(\lambda_{V,w} T)$ at $T = 0$ and passing to limits along \lean{mostFrobeniiAt} gives the global trace identity.
+
+(iii) By Theorem~\ref{thm:labelled-compat} at $w \in Q(\vartheta)$ (and \lean{local\_clauses\_of\_conjPlace} at $\bar{w}$), every root of the annihilating polynomial of $R(s)$ is $1$ or $\vartheta^{-1}_\ell(s)$; since $R(s)$ has finite order by \lean{IsFiniteTypeAt}, its minimal polynomial is squarefree and divides $(X - \vartheta^{-1}_\ell(s))(X - 1)$.
+\end{proof}
+
+% ==============================================================================
+\section{Critical-Value Families, Balanced Rows, and Anticyclotomic Pencils}\label{sec:gap8-pencils}
+% ==============================================================================
+
+This section reconstructs \texttt{GAP-8} Modules~A--C (\lean{ValueFamilies.lean}, \lean{RowBalanced.lean}, \lean{CrystallineRank.lean}, \lean{Corepresentable.lean}, \lean{TiltingLemma.lean}, \lean{RootsOfUnityPoints.lean}, \lean{TwistTheorem.lean}, \lean{TwistForRows.lean}).
+
+Throughout Sections~\ref{sec:gap8-pencils}--\ref{sec:gap8-fit}, fix a prime $\ell$ and $\iota_\ell : \C \xrightarrow{\sim} \Qellbar$. For a finite-extension DVR $O \subset \OO_{\Qellbar}$ with additive valuation $v_O$, the normalized length $\normLength_O(L) := L / v_O(\ell)$ is invariant under finite coefficient-ring enlargements. We distinguish explicit locally constant $1$-cocycles (\lean{selmerModule}) from cohomology classes; imposing $c(\gamma) = 0$ where $\rho(\gamma) = s I_n$ ($s - 1 \in O^\times$) kills all coboundaries without losing exact torsion lengths.
+
+\subsection{Critical-Value Interpolation and Balanced Rows}
+
+\begin{proposition}[Integral critical-value families; \lean{Data.Pair.exists\_isIntegralMeasure}, \lean{exists\_isFamily}]\label{prop:value-families}
+For every ramified pair $p = (\nu, z) : D.\mathrm{Pair}$ and sign $s \in \{\pm 1\}$:
+\begin{enumerate}[label=(\roman*)]
+  \item There exist $F : D.\mathrm{TameChar} \to \C$ with $F(1) \neq 0$, $K \subseteq \{0, 1\}$, and $a \in \{0, 1\}$ ($a = 0, K = \{0\}$ via $p.\mathrm{intAlgPart}$ for $z \ge 2$; $a = 1, K = \{0, 1\}$ via the squared $U(2)$ determinant period $\|M_k N \Lambda(\vartheta)\|^2$ for $z = 1$) such that $F$ is an integral measure away from $N(\vartheta.Q)$, inserting a split place $v \notin \vartheta.Q$ multiplies $F$ by $\prod_{k \in K}\prod_{\epsilon \in \{\pm 1\}}(1 - y^\epsilon q_v^{k - z})$, and $F(\vartheta) = F(1) N(\vartheta.Q)^a \rho_p(\vartheta)^{a+1}$.
+  \item Transferring $F$ to the Galois side via Hilbert's Theorem~90 and Artin reciprocity yields an \lean{IsFamily} $(\nu, \mathrm{val})$ off $\mathrm{badPlaces}(D, \ell)$ with $v_\ell(\nu_i(\sigma_w) - 1) \le v_\ell(q_w - 1)$ at a chosen $w \nmid \ell$, and $v_\ell(\mathrm{val}(\tau.Q, \tau.\mathrm{invAvatar})) \le c + v_\ell(\mathrm{val}(\emptyset, 1)) \implies v_\ell(\iota_\ell(\rho_p(\tau, s))) \le c$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proposition}[Crystalline cocycle rank, local duality, and balanced rows; \lean{finrank\_crysCocycles\_eq\_add\_neg\_jumps}, \lean{relLength\_obeyingCocycles\_le}, \lean{IsRow.eventually\_isBalanced}]\label{prop:balanced-rows}
+\begin{enumerate}[label=(\roman*)]
+  \item For a potentially crystalline $O[\Gamma]$-lattice $L$ at $w \mid \ell$ with jumps $J$, the characteristic-zero Bloch--Kato rank formula gives $\rk_O Z_f(L) = \rk_O(L) + \sum_{\sigma \mid w} \#\{\text{negative jumps in } J(\sigma)\}$.
+  \item For finite families $u_x \circ \eta$ and $L = \rho \circ \eta$ in $\mathrm{InClass}\,F\,K\,U$ and any $m \ge 1$, the Artin--Rees graph subrepresentation $Y \hookrightarrow \prod_x M_n(O)$ lies in $\mathrm{InClass}\,F\,K\,U$, and integral Tate local duality (\lean{IsPotCrys.relIndex\_dvd\_of\_orthogonal}) yields
+  \[
+  \relLength_O\bigl(\mathrm{obeyingCocycles}(u, \rho, \ell^m),\; \eta^{-1}(\mathrm{obeying}(\mathrm{relationsOn}(Z_f(L))))\bigr) \le \relLength_O\bigl(Z_f(L^\vee(1)),\; \mathrm{cupOrthogonal}(\mathrm{InClass}\,F\,K\,U, L^\vee(1))\bigr).
+  \]
+  \item For any row $R$ of rank $n$ (\lean{IsRow}), $w \in \Sigma_g \setminus \Sigma_\ell$, and $M \ge 1$, all sufficiently large $O$ admit a balanced lattice $u$ in $R$ (\lean{IsBalanced}) with $\normLength_O(\beta + \sum_{b \in \{0,1\}} v_O(\det(u(\sigma_w^{(b)}) - I_n))) \le 10 f n \,\mathrm{crudeUnit}(\ell, D)$, where $\mathrm{crudeUnit}(\ell, D) := v_\ell(M_k) + 2^{-\ell}$.
+\end{enumerate}
+\end{proposition}
+
+\subsection{Uniform Auxiliary-Prime Pencils and Simultaneous Twist Selection}
+
+Using Chebotarev density and Dirichlet's $S$-unit theorem (\lean{exists\_isAnticyclotomicAt}), an anticyclotomic pencil (\lean{IsPencil}) consists of an auxiliary prime set $J$ with helper prime $P_0 \in J$, local data $(A_v, \gamma_v, \varphi_v, h_v)$, and slopes $t_v(i)$ such that $h_w(\gamma_v^{(b)}) = \delta_{w,v}$ and $h_w(\varphi_v^{(b)}) = \delta_{w, P_0}$ for $v \neq P_0$.
+
+\begin{theorem}[Uniform pencil and simultaneous $m$-fold twist; \lean{exists\_isPencil}, \lean{exists\_anticyclotomic\_twist}, \lean{exists\_mFoldTwist\_selmerLengthLe}]\label{thm:twist-selection}
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Uniform pencil:} Given balanced representations $\rho_i$ ($i \in \iota$ finite) up to $\beta_i$ and $a \mid \ell^M$, there exists $J_0$ \emph{independent of $N$} such that for every $N \ge 1$, there exists a pencil $(P_0, J, x)$ at level $\ell^N$ with $|J| \le J_0$ and $\length_O X(J, J, x, i, a) \le \beta_i$ for all $i$.
+  \item \emph{Simultaneous $m$-fold twist:} Given finitely many rows $R_i$ and $M \ge 1$, there exists a single $\tau \in D.\mathrm{MFoldTwist}$ whose powers $\vartheta_n = \tau^n$ ($1 \le n \le m$) simultaneously satisfy: (a) \lean{IsAuxTwist} off $\mathrm{badPlaces}(D, \ell)$ with tame bound $\mathrm{crudeUnit}(\ell, D)$; (b) \lean{SelmerLengthLe} with normalized Selmer length $\le (10 f \rk(R_i) + 1)\,\mathrm{crudeUnit}(\ell, D)$ for all $i$; and (c) $\|\iota_\ell(\rho_p(\vartheta_n, s)^{-1})\|_\ell \le \exp(9\,\mathrm{crudeUnit}(\ell, D)\log\ell)$ for all ramified pairs $p$ and signs $s \in \{\pm 1\}$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(i) Induct on the divisors $a \mid \ell^M$. At step $a \mapsto \varpi a$, choose a pencil at level $N$ minimizing $\sum_i \length_O X(J, i, \varpi a)$ subject to $\length_O X(J, i, a) \le \beta_i$ and $|J| + \sum_i \length_O X(J, i, \varpi a) \le F(J_1)$ (independent of $N$). If some $\length_O X(J, i, \varpi a) > \beta_i$, then $X(J, i, \varpi a)$ contains a primitive cocycle. By global Poitou--Tate duality and the mirror lemma (\lean{card\_le\_torsion\_of\_isotropic}, \lean{length\_le\_of\_unseen\_class}), there exists a new prime $P \notin J$ witnessing an unseen class. Applying the tilting lemma (\lean{tilting}, avoiding at most $4 n_i + 2 < |k_O|$ residue classes) to select a slope $t \in O^\times$ strictly decreases $\length_O X(J, i, \varpi a)$ while preserving $\length_O X(J, i, a) \le \beta_i$, contradicting minimality.
+
+(ii) Construct sharp Fitting polynomials $F_i, G_i \in O[X_J]$ (\lean{exists\_sharp\_fitting\_poly}) for the untied and tied Selmer modules. By the Gauss-norm roots-of-unity specialization lemma (\lean{exists\_root\_of\_unity\_eval\_large}, \lean{exists\_roots\_of\_unity\_ellVal\_le}), first specialize in one variable along the pencil line to an $\ell^k$-th root of unity $u_0$ avoiding all Frobenius eigenvalues and Euler-factor roots, drop all ties via \lean{length\_le\_of\_drop\_ties}, and then specialize in $|J| \le J_0$ variables to a single tuple $\zeta$ of $\ell^N$-th roots of unity controlling all $m$ powers $\zeta^1, \dots, \zeta^m$ simultaneously. Converting via Artin reciprocity yields $\tau \in D.\mathrm{MFoldTwist}$ (nontriviality of $\tau^n$ at every $v \in Q$ follows from finiteness of $\sum_v v_\ell(\psi^n(\sigma_v) - 1)$).
+\end{proof}
+
+% ==============================================================================
+\section{Odd Cyclotomic $\Sha$ Bounds and Triangular Taylor--Wiles Primes}\label{sec:gap8-sha}
+% ==============================================================================
+
+This section reconstructs \texttt{GAP-8} Module~D (\lean{OddShaBound.lean}, \lean{ComponentBound.lean}, \lean{ReciprocityLaw.lean}, \lean{TrianglePrimes.lean}, \lean{TateTwistSteps.lean}).
+
+\begin{theorem}[Uniform odd cyclotomic $\Sha$ bound; \lean{exists\_length\_shaOdd\_le}]\label{thm:odd-sha}
+For any abelian CM field $E \subseteq \Q(\zeta_N)$ and $t \ge 1$, there exists a positive integer
+\[
+1 \le X \le 2^{4(N + t + 3)^{27}} h_E
+\]
+such that for \emph{every} prime $\ell$ (including $\ell = 2$), every $O$ containing primitive $\exp((\Z/N\Z)^\times)$-th roots of unity, every $0 \le e < t$, and every $n \ge 0$, $\length_O \Sha_{\mathrm{odd}}(\ell, E, O, e, n) \le v_O(X)$.
+\end{theorem}
+\begin{proof}
+Set $y := N + t + 3$. Coates--Sinnott / Voronoi Stickelberger integers $X_e \le 2^{y^6}$ ($1 \le e < t$) yield $Y_e := 4\varphi(N)(4 X_e^2)$ and $X := (\prod_{e=1}^{t-1} Y_e)^{y^{20}} h_E \le 2^{4 y^{27}} h_E$. For $e = 0$, $\Sha_{\mathrm{odd}}$ consists of everywhere unramified homomorphisms, bounded by $v_O(h_E)$. For $e > 0$, projecting onto odd Dirichlet components $\chi_{\mathrm{cyc}}^e \psi$ without inverting $2$ or $\varphi(N)$ and applying Stickelberger annihilation ($4 X_e^2$ kills each odd component, \lean{nsmul\_component\_eq\_zero}) shows $Y_e$ kills $\Sha_{\mathrm{odd}}$. For small primes $\ell \le y^2$ (including $\ell = 2$), ray-class-group bounds over $\Q(\zeta_{N\ell^2})$ give a detecting set $s \subset G_E$ of size $\le y^{20}$ for all cocycles unramified off $\ell$ (\lean{exists\_detecting\_points\_cocycles}). For large primes $\ell > y^2$ ($\ell \nmid 4\varphi(N)$), Kolyvagin--Rubin Gauss-sum Euler systems (\lean{exists\_detecting\_points\_component}, Rubin 2000 Thm.~III.4.6) give at most $v_\ell(X_e) + 1$ detecting points per odd component, totaling $\le \varphi(N)^2(y^6 + 1) \le y^{20}$. In both cases, $\length_O \Sha_{\mathrm{odd}} \le v_O(Y_e^{y^{20}}) \le v_O(X)$, with no appeal to Vandiver's conjecture.
+\end{proof}
+
+\begin{theorem}[Triangular auxiliary primes and even-class elimination; \lean{exists\_isPrimeTriangle}, \lean{hasTriangleCost\_tateTwist}]\label{thm:prime-triangle}
+Let $h \le v_\ell(M_k)$ and $\gamma \in G_E$ satisfy $\chi_{\mathrm{cyc}}(\gamma)^a - 1 \mid \ell^h$ for $0 < a < t$ (with $h = 0$ if $\ell > h_2^2$, \lean{exists\_cycChar\_pow\_sub\_one\_dvd}).
+\begin{enumerate}[label=(\roman*)]
+  \item For $J = \{1, \dots, t - 1\} \times_{\mathrm{lex}} s_0$ and every $\nu \ge 1$, recursively constructing odd Kummer reciprocity laws over $E^+$ (using $f \ge 4$, \lean{exists\_isLaw}) and choosing Frobenii $\varphi_j$ matching $\delta^{\ell^\nu} g_p g_p^c (u/u^c)$ yields Taylor--Wiles places $Q$ of level $\ell^\nu$ satisfying \lean{IsPrimeTriangle} with costs $h_2 h$ and $h_2^{22} h$.
+  \item For any $Z \le \mathrm{selmerModule}(O(-e)/\ell^\nu, S_\ell \cup Q \cup \bar{Q}, \emptyset)$ whose coboundaries are killed by $\chi_{\mathrm{cyc}}^{-e}(\gamma) - 1$, \lean{HasTriangleCost} holds with cost $\ell^{h_2 h}$ and length bound $\relLength_O(Z, \mathrm{obeying}(\mathrm{crysRels})) + \length_O \Sha_{\mathrm{odd}}(\ell, E, O, e, \nu)$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+In~(ii), for $e > 0$ and $z \in Z$ vanishing on $\mathrm{shaLocalSet}$, $z_+ = z + z \circ c$ is an even cocycle (since $\chi_{\mathrm{cyc}}(c g c^{-1}) = \chi_{\mathrm{cyc}}(g)$), so \lean{IsPrimeTriangle.step} gives the triangular tame elimination. On the submodule $S$ vanishing on all $\tau_k$ and equal on $\varphi_j, \varphi_j^{-c}$, the odd projection $\alpha(z) = z \circ c - z$ maps $S \to \Sha_{\mathrm{odd}}$. Any $z \in \ker\alpha$ is even, so \lean{IsPrimeTriangle.coboundary} makes $(\chi_{\mathrm{cyc}}^{-e}(\gamma) - 1)(4z)$ a coboundary in $Z$; the coboundary-annihilation hypothesis then forces $4(\chi_{\mathrm{cyc}}^{-e}(\gamma) - 1)^2 z = 0$, hence $\ell^{h_2 h} z = 0$. Thus $\ker\alpha \subseteq S[\ell^{h_2 h}]$, eliminating even classes completely.
+\end{proof}
+
+% ==============================================================================
+\section{Higher-Rank Ribet Method, One-Prime Ties, and Projection Denominators}\label{sec:gap8-ribet}
+% ==============================================================================
+
+This section reconstructs \texttt{GAP-8} Modules~E--F (\lean{RibetCramer.lean}, \lean{RibetFirstOrder.lean}, \lean{RibetElement.lean}, \lean{HeckeString.lean}, \lean{OnePrime.lean}, \lean{OnePrimeTie.lean}, \lean{DenominatorBound.lean}).
+
+\subsection{First-Order Multilinear Ribet Theorem}
+
+\begin{theorem}[Higher-rank Ribet element; \lean{ribet\_first\_order}, \lean{ribet\_columns}]\label{thm:ribet}
+Let $u_x : G_E \to \GL_n(\Qellbar)$ ($x \in Y$ finite) be labelled columns with trace ideal $\mathcal{J}$ (\lean{IsTraceIdeal}, extended to conjugate-inverses with the same variable $X_j$ via \lean{isTraceIdeal\_withConjInv}), decomposing on genuine lifts $\mathcal{X} \subseteq Y$ as $u_x \cong \psi R_x \oplus \bigoplus_{e=0}^{t-1} \chi_{\mathrm{cyc}}^{-e}$, with $\beta(x) = \det(\mathrm{linearCombination}(u_x - I, \mathrm{ribetNormaliser}(\gamma_\pi, a, y_\pi, \ell^{m_0 + h_2 h}, \theta)))$ (which vanishes on $\mathcal{X}$ since $\xi_0 = 1$, inverts scalar inertia on the row block, and kills coboundaries in every $\xi_e$ block).
+\begin{enumerate}[label=(\roman*)]
+  \item Working modulo the monomial ideal $\mathfrak{q} = (X_j^2 : j \in J) \triangleleft O[X_J]$, triangular Fitting-ideal induction (\lean{exists\_mem\_fittingIdeal\_block}) on each character block $\xi_e$ yields $\Gamma_e \prod_{\mathrm{ty}(j) = e} X_j = d_e + \zeta_e$ with $d_e \in \Fitt$ and $\zeta_e \in (\mathfrak{q} : \prod_{\mathrm{ty}(j) < e} X_j)$, so $\prod_e d_e \equiv (\prod_e \Gamma_e)\prod_{j \in J} X_j \pmod{\mathfrak{q}}$. Combining with the main row block $B_0$ via Amitsur integrality and double Cramer's rule (\lean{exists\_ribet\_element\_cramer}) produces $f \in S$ with $f \cdot \beta \in \mathcal{J}$ such that on $\mathcal{X}$, $[X^d] f(x) = 0$ for every proper divisor $d < \mathbf{1}_J$, while $d := [X^{\mathbf{1}_J}] f(\pi)$ has valuation bounded by the sum of row Selmer length, block losses, odd $\Sha$ lengths, and inertial/triangle costs.
+  \item Combining~(i) with Theorem~\ref{thm:odd-sha}, Theorem~\ref{thm:prime-triangle}, and the global crystalline block-loss bound $\sum_i \normLength_O(\mathrm{blockLoss}_i) \le 4 r f\,\mathrm{loss}(D, \ell)$ (Theorem~\ref{thm:sum-blockloss} below) yields \lean{IsRibetElement $\mathcal{J}$ $\beta$ $\pi$ $d$} with
+  \begin{equation}\label{eq:ribet-val}
+  v_\ell\bigl(M_k^3 \, d\bigr) \le r \cdot \mathrm{rowBudget}(D, \ell),
+  \qquad
+  \mathrm{rowBudget}(D, \ell) := h_2^{27}\bigl(\mathrm{crudeUnit}(\ell, D) + v_\ell(X)\bigr) + 4 f\,\mathrm{loss}(D, \ell).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\subsection{One-Prime Ties, Impostor Elimination, and \texttt{denominatorLe\_rowBudget}}
+
+\begin{theorem}[Projection denominator bound; \lean{denominatorLe\_rowBudget}, \lean{DenominatorBound.lean:47}]\label{thm:denominator-bound}
+Let $\vartheta \in D.\mathrm{Twist}$ satisfy \lean{IsAuxTwist} off $\mathrm{badPlaces}(D, \ell)$ with bound $\mathrm{crudeUnit}(\ell, D)$, and let $Z \subseteq O.\mathrm{FormV}$ be spanned by lifts lying in $\im(\mathrm{tupleProj}\,O\,c) \subseteq \im(O.\mathrm{groupAlgAction}\,E)$ for apt labels $c$ having rows with \lean{SelmerLengthLe} at modulus $M := \lfloor D.r \cdot \mathrm{rowBudget}(D, \ell) \rfloor + 1$ (using $D.r$, whereas~\eqref{eq:ribet-val} scales by the block rank $r \le D.r$). Then
+\[
+\mathrm{DenominatorLe}\bigl(\iota_\ell,\; O,\; E,\; Z,\; \mathrm{rowBudget}(D, \ell)\log\ell\bigr).
+\]
+\end{theorem}
+\begin{proof}
+Fix a base level $B$ with stabilizer factor $M_k$ (\lean{exists\_baseLevel}). Let $s_{\mathrm{weak}}$ be the set of weak lifts (where $\det(I - N_x(g)) = 0$ for all $g \in G_E$). By Tadi\'c's spherical unitary dual classification (\lean{isRoot\_hecke\_string}, Tadi\'c 1986), every weak lift has the full Hecke string $\{\nu_w q_w^i : 0 \le i < n - r\}$ as roots, and at generic Frobenii the cofactor divides an integral polynomial $e$ with $e(1) = 1$ (\lean{eventually\_heckePoly\_eq\_string\_mul}). Choose $\theta$ so $\beta(x) \neq 0$ for all $x \notin s_{\mathrm{weak}}$, and $p \in \overline{\Z}_\ell[X]$ with $p(0) \neq 0$ vanishing on $\{\beta(x) : x \notin s_{\mathrm{weak}}\}$.
+
+Select a prime triangle $Q$ of level $\ell^\nu$ (with $(2 n!)(p(0) M_k^2)^{|J|+1} \mid \ell^\nu$) avoiding eigenvalue $1$ on $\psi R_{x_0}(\varphi)$ (\lean{exists\_eventually\_no\_eigenvalue\_one}). At each $w_j \in Q$, the quadratic-weight transfer operator (\lean{one\_prime\_first\_order}, $f(x) = -v(x)(v(x) + n!)$) combined with the Tadi\'c--Casselman--CHT pro-$p$ Iwahori chain lemma produces an integral local operator $F_j$ (\lean{BaseLevel.exists\_tie}) such that $(2 n!) L(\mathcal{J}) = 0$ and lifts do not move. Because $[X^d] f(x) = 0$ for all $d < \mathbf{1}_J$ on $\mathcal{X}$, \lean{BaseLevel.exists\_diagOp\_mem\_ellIntegralForms} isolates the multilinear coefficient $f_{\mathbf{1}_J}$ as an integral diagonal operator $M_k^2 \mathrm{diagOp}(s)(y)$ with $v_\ell(M_k^3 s(x_0)) \le r \cdot \mathrm{rowBudget}(D, \ell)$ whenever $l = \mathrm{tupleProj}(y'_b)$ and $y = \mathrm{tupleProj}(\mathrm{pr}_Z(y'_b))$ agree on $\{x : p(\beta(x)) \neq 0\} \subseteq s_{\mathrm{weak}}$. Tested orthogonality (\lean{AuxPair.IsTested}) kills $l - y$ on every weak-lift component $x \in s_{\mathrm{weak}}$ (without identifying weak lifts with genuine lifts). Pairing against integral forms $y_a$ picks up the third factor of $M_k$ from class stabilizers, and \lean{norm\_gram\_det\_le\_of\_operators} yields \lean{DenominatorLe} with parameter $\mathrm{rowBudget}(D, \ell)\log\ell$.
+\end{proof}
+
+% ==============================================================================
+\section{Integral Breuil--Kisin Modules, Cokernel Killers, and the Frobenius Walk}\label{sec:gap9-core}
+% ==============================================================================
+
+This section reconstructs \texttt{GAP-9} Modules~A--D (\lean{ExponentLattices.lean}, \lean{HodgeExpansion.lean}, \lean{CokernelKillers.lean}, \lean{CupProductBound.lean}, \lean{LongGap.lean}). All results hold for every prime $p$ (including $p = 2$) and arbitrary ramification, without Fontaine--Laffaille hypotheses.
+
+\subsection{Kummer Charts, Breuil--Kisin Frames, and Depth-Step Cost}
+
+For an open group $j : \Gamma \to G_p$ with $K = \Qpbar^{j(\Gamma)}$ of ramification index $e$ and residue degree $f$, \lean{exists\_kummer\_chart} constructs a Kummer chart $S \cong \Lambda[[z]] \subset \Ainf$ ($\Lambda = W(\F_{p^f}^\flat)$, $E = z^e u + p \sim \xi$, $\Gamma' \le \Gamma$ with $p \nmid [\Gamma : \Gamma']$). Set $E_a = \varphi^a(E)$ and different exponent $d = 0$ if $e = 1$, $d = v_p(e) + 1$ if $e > 1$ (so Weierstrass division gives $P \in \Lambda[X]$ with $E \mid P(z)$ and $\theta(P'(z)) \mid p^d$, \lean{exists\_derivative\_dvd\_p\_pow}). Using integral Hodge frames (\lean{exists\_hodge\_frame}, via Tate--Sen stability) and the Breuil--Kisin frame theorem (\lean{frame\_theorem}, Kisin 2006), every `JumpLattice` $L$ over $O$ (containing a primitive $(p^f - 1)$-st root of unity $\zeta$, decomposing into letter parts $\mathrm{letterPart}(i)$ permuted by $\sigma(i) = i^p$) admits Kisin lattices $N \subset M$ with $S$-linear coordinate retraction $\mathrm{coordRetract} : \mathrm{kisinLocAinf} \to \NN$, exponent-controlled submodules $L.\mathrm{withExponents}(i, c)$ (preserved by $\mathrm{coordRetract}$, additive under bilinear pairings \lean{wittPairing\_mem\_withExponents}), and the radius/near-invariance spanning lemma ($3e \le p^l, eA \le p^l \delta \implies p^{4\delta} x$ is $S$-spanned by $t^A$-near-invariant elements).
+
+\begin{proposition}[Depth advancement and exact cost; \lean{exists\_depth\_step}, \lean{exists\_depth\_step\_zero}, \lean{exists\_reaches\_deep}]\label{prop:depth-cost}
+Define $\mathrm{cost}(a, n) := v_p(n) + d + 3a$ (with $v_p(0) = 0$).
+\begin{enumerate}[label=(\roman*)]
+  \item For $n \neq 0$ and $a \ge 0$, there exist $g \in \Gamma'$, $\omega \in \Ainf^\times$, and $\upsilon, X \in \Ainf$ with $g(E_a) = \omega E_a$, $E_a \mid g(s) - s$ ($s \in S$), $z\tau X = \omega^n - 1$, and $E_a \mid \upsilon X - p^{\mathrm{cost}(a, n)}$.
+  \item For $n = 0$ and $a \ge 0$, there exist $t_1, \dots, t_{p^{d+3a}} \in \Gamma'$ with $E_a \mid g(\sum_l t_l s) - \sum_l t_l s$ for all $g \in \Gamma', s \in S$.
+  \item Consequently, for any finite set $I \subset \N \times \Z$, there exists an additive operator $A$ on $\NN_{\widetilde{Y}}$ satisfying $A(x) - p^{\sum_I \mathrm{cost}(a,n)} x \in \mathrm{kerWithExponents}(i, o)$ that raises depth across all steps in $I$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(i) Pick $g \in \Gamma'$ with $g(z) = [\varepsilon]^{p^a} z$, giving $g(E) = \omega_0 E$ and $\omega = \varphi^a(\omega_0)$. Expanding $P(g(z)) - P(z)$ for $P(z) = E G$ and applying $\theta$ yields $\theta(\omega_0 - 1)\theta(G) = \theta(u) p^a \theta(z\tau)\theta(P'(z))$, while lifting-the-exponent gives $\theta(\omega_0^n - 1) \mid p^{v_p(n)} \theta(\omega_0 - 1)$. For $a = 0$, $\theta(z\tau)$ cancels identically, giving $\theta(X) \mid p^{v_p(n) + d}$. For $a \ge 1$, $\theta(z) \mid p$ and $\theta(\tau) \mid p$ give $\theta(z\tau) \mid p^2$, so $\theta(\omega_0^n - 1) \mid p^{v_p(n) + d + a + 2} \mid p^{v_p(n) + d + 3a}$ (since $a + 2 \le 3a$); multiplying the right-hand side by the integral element $\theta(\varphi^{-a}(z\tau)) \in \OO_{\Cp}$ gives $\theta(\varphi^{-a}(z\tau X)) \mid \theta(\varphi^{-a}(z\tau)) p^{\mathrm{cost}(a,n)}$, whence $\theta(\varphi^{-a}(X)) \mid p^{\mathrm{cost}(a,n)}$ and surjectivity of $\theta$ produces $\upsilon$.
+(ii) Taking $t_l(z) = [\varepsilon]^l z$ ($0 \le l < p^{d+3a}$), geometric sums of primitive $p^a$-th roots of unity kill all terms $z^m$ with $p^a \nmid m$ modulo $E_a$.
+(iii) Follows by induction on $I$, extracting maximal $n$ and applying Ax--Sen--Tate (\lean{exists\_reaches\_depth\_succ}) and $\mathrm{coordRetract}$ at each step.
+\end{proof}
+
+\subsection{Cokernel Killers and Integral Cup-Product Safety}
+
+For a pairing side $S = (Y, C, \alpha)$ with extension $0 \to Y \to \widetilde{Y} \to C \to 0$, define the lift ideal $J_l(r, i) \triangleleft \Ainf$ and say `KillsCokernel S i $\kappa$ s` holds if $p^\kappa E^s \in J_0(0, i)$. Derivation steps (\lean{mem\_liftIdeal\_of\_derivation}) yield level-$1 \to 0$ descent (\lean{mem\_liftIdeal\_zero\_of\_mem\_one}), $E^n \to z^n$ conversion (\lean{mem\_liftIdeal\_of\_mul\_E\_pow}), a minimal power $z^a \in J_0(p^\kappa, i)$ with $(p-1)a \le e(n+\kappa)$ (\lean{exists\_z\_pow\_mem\_liftIdeal}), and for unramified charts with $p \ge 5$ and all jumps $\le (p-3)(s+t)$, `KillsCokernel S i s t` via Nakayama (\lean{killsCokernel\_of\_isUnramified}).
+
+For a side pairing $P : S.\mathrm{SidePairing}\,S'$ modulo $p^m$, the third side $P.\mathrm{thirdSide}$ has kernel $(Y \otimes_O Y')^\vee(1)$ and jump sets $\{0\} \cup \{-u - u' - 1 : u \in S.U(i), u' \in S'.U(i)\}$. Safety `P.IsSafe e w y` means $p^e P.\mathrm{wittPairing}(\mathrm{wittFst}(w), \mathrm{wittFst}(y)) \in \mathrm{smallPart}(m) = W(\mathfrak{m}^\flat)(1 \otimes 1)$.
+
+\begin{theorem}[Integral cup-product safety and the Frobenius walk; \lean{ScaledCupBounds.of\_isSafe}, \lean{scaledCupBounds\_of\_points\_at\_cuts}]\label{thm:frobenius-walk}
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Safety $\implies$ coboundary:} If $e_1 + e_2 + e_3 \le e$, $\mathrm{projTriv}(x) = \mathrm{projTriv}(w) = p^{e_1}(1 \otimes c)$, $\mathrm{projTriv}(x') = p^{e_2}(1 \otimes c')$, and all four pairs $(gx - x, g(hx' - x'))$, $(w - x, gx' - x')$, $(gw - w, g(\varphi x' - x'))$, $(\varphi x - w, g\varphi x' - \varphi x')$ satisfy \lean{P.IsSafe $e_3$} for all $g, h \in \Gamma'$, then the cup product of $\alpha(c)$ and $p^e \alpha'(c')$ is a continuous coboundary in $B^2(\Gamma, \mu_{p^m})$.
+  \item \emph{Frobenius walk:} Given a cut predicate $\mathrm{cut}$ on letters, a leading-side predicate $Q$, minimal positive backward cut distances $l(i)$, and deep points $x_i, x'_i, n_i$ at every cut $i$ satisfying \lean{HasDeepPoint} with exponents $(e, e', \kappa)$ and antitone third-side exponents $z(i, a, \cdot)$, `P.ScaledCupBounds E c c'` holds for all $E \ge e + e' + \kappa$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(i) Solve the Artin--Schreier--Witt equation $\varphi(y) - y = B(w, \mathrm{wittFst}(\varphi x' - x'))$ in $W(C^\flat) \otimes \Z/p^m(1)$ (Herr 1998). Defining $D_g := B(gx, g\mathrm{wittFst}(x')) - g(B(x, \mathrm{wittFst}(x')) - y) - B(x, \mathrm{wittFst}(gx' - x')) - y$, the last three safety hypotheses yield $(\varphi - 1)D_g \in \mathrm{smallPart}(m)$, producing a unique continuous cochain $\kappa : \Gamma' \to \Z/p^m(1)$ with $D_g - (1 \otimes \kappa(g)) \in \mathrm{smallPart}(m)$. Computing $g D_h - D_{gh} + D_g$ telescopes all $y$-terms and, via the first safety hypothesis, yields $p^e P(\alpha(c)(g), \rho'(g)\alpha'(c')(h)) = r(\chi(g)\kappa(h) - \kappa(gh) + \kappa(g))$ on $\Gamma'$. Corestriction--restriction from $\Gamma'$ to $\Gamma$ kills $[\Gamma : \Gamma'] \xi = 0$, and since $p \nmid [\Gamma : \Gamma']$, $\xi = 0$.
+
+(ii) Define $d_R(i) = 0$ if $R(i) \wedge \mathrm{cut}(i)$ and $l(i)$ otherwise; then $d_\bot(i) = d_\top(\sigma^{-1} i) + 1$, so the global assemblies $u(y, R) = \sum_i \varphi^{d_R(i)}(y_{\sigma^{-d_R(i)} i})$ satisfy $\varphi \cdot u(y, \top) = u(y, \bot)$. Setting $x = u(x_\bullet, \top)$, $w = u(x_\bullet, Q)$, $x' = u(x'_\bullet, \top)$ and splitting by letters (\lean{isSafe\_sum}), exponent additivity with the third-side pairing (\lean{isSafe\_smul\_sub}) verifies all four safety hypotheses of~(i) at exponent $\kappa$, yielding $E \ge e + e' + \kappa$.
+\end{proof}
+
+Over unramified charts, Auerbach combinations bound $p$-adic reductions by jump multiplicities (\lean{exists\_comb\_of\_jumpMultiplicity\_le}), and coefficient extraction modulo $E$ (\lean{coeff\_mem\_constantsModE}) applied to $p^{4\delta} f(E) y$ ($f(X) = X^s \prod_{t < l}((X - p)^{p^t} + p)^g$) produces long-gap points of cost $\kappa + 4\delta$ (\lean{pointsOver\_nonempty\_of\_long\_gap}).
+
+% ==============================================================================
+\section{Quantitative Crystalline Defect Estimates and Global Block-Loss Closure}\label{sec:gap9-estimates}
+% ==============================================================================
+
+This section reconstructs \texttt{GAP-9} Modules~E--I (\lean{SparseThickLetters.lean}, \lean{FewLowJumps.lean}, \lean{ExponentTheorems.lean}, \lean{ThickSpacing.lean}, \lean{CrystallineBound.lean}, \lean{OnePlaceDefect.lean}, \lean{RibetElement.lean:80}).
+
+\subsection{Three Main Quantitative Cup-Product Theorems}
+
+\begin{theorem}[Tame-type, sparse-thick, two-size, and few-low-jump bounds; \lean{tame\_types\_exponent}, \lean{scaledCupBounds\_sparse\_thick}, \lean{scaledCupBounds\_two\_sizes}, \lean{KummerChart.few\_low\_jumps}]\label{thm:gap9-four}
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Tame types:} For $j : \Gamma \xrightarrow{\sim} G_p$, \lean{IsTameType $p$ $r$ $N$ $(K s)$}, $\kappa = r^2(N + 1)^2$, $b + 6(W+\eta) + \kappa + 2 < p$, and opposite windows $[-\eta, \eta] \cup \mp\varepsilon[b, b+W]$,
+  \[
+  p^{3 r^2(N + 1)^2 + 150(\eta + W + 1)} Z_f(L) \subseteq \mathrm{cupOrthogonal}(\mathrm{InClass}(F, K, U), L).
+  \]
+  \item \emph{Sparse thick letters:} If no three thick letters occur with consecutive gaps $s, t \in [1, J]$, and either ($k$ unramified, $p \ge 7$) or ($\varepsilon$ constant), then under the window inequalities of \lean{SparseThickLetters.lean:253}, `P.ScaledCupBounds $(10^4 X(J+1))$ c c'` holds.
+  \item \emph{Two-size weights:} Over an unramified chart with $p \ge 7$, $\beta(i) \in \{G, b\}$, $5W \le G \le b < K p^2$, $2G < Kp$, $W \le K$, `P.ScaledCupBounds $(10^4 K(\lfloor\log_p(2b)\rfloor + 1))$ c c'` holds.
+  \item \emph{Few low jumps:} Over an unramified chart with $p \ge 5$, $b_i + W + \eta \le (p - 3)a$, $6(a+\eta+W) < b_i$, and \lean{NoMultipleNear $p$ $(6(a+\eta+W))$ $(b_i)$}: (a) if no jump in $U \cup U'$ meets $[-a, 0)$ or $U' \subseteq [-\eta, 0]$, then $Z_f(L) \subseteq \mathrm{cupOrthogonal}$ (zero loss); (b) in general, if $\sum_{|u| \le \eta} \mathrm{jump}_\gamma(L, u) \le m$ for all $\gamma$, then
+  \[
+  \relLength_O\bigl(Z_f(L), \mathrm{cupOrthogonal}(\mathrm{InClass}(\top, \bot, U), L)\bigr) \le 11 f\bigl(m(a+1) + \rk_O(L)(W+1)\bigr)\length_O(O/pO).
+  \]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(i) Construct a tame chart of ramification index $e = \mathrm{lcm}_{1 \le j \le r}(p^j - 1) \le p^{r^2}$ ($f = r!$, $d = 1$, \lean{exists\_tameChart}). On $P.\mathrm{thirdSide}$, Cayley--Hamilton on $(\Zp[X]/(q)) \otimes (\Zp[X]/(q'))$ gives a monic annihilating polynomial of degree $\le N^2$ (\lean{exists\_isKilledBy\_tateDual\_tensor}). Descending induction on $\nu < e$ costs $p^{r^2}$ only at roots of $Q(\zeta_e^{\nu+1}) \equiv 0 \pmod p$ (at most $\deg q + 1$ times) and $0$ generically (\lean{killsCokernel\_of\_isKilledBy}), giving `KillsCokernel i $\kappa$ 0` on all three sides; Theorem~\ref{thm:frobenius-walk}(ii) via \lean{scaledCupBounds\_of\_killsCokernel} yields exponent $3(\kappa + 48(\eta+W) + 4) \le 3\kappa + 150(\eta+W+1)$.
+
+(ii)--(iii) Both follow from the general cut-window theorem \lean{scaledCupBounds\_of\_cut\_windows} (combining \lean{killsCokernel\_at\_cut}, \lean{pointsOver\_nonempty\_of\_long\_gap}, and Theorem~\ref{thm:frobenius-walk}(ii) with $51\kappa \le e$): in~(ii), setting $\mathrm{cut}(i) \iff \forall t \in [1, J], \neg T(\sigma^t i)$ makes every backward cut distance $\le 2J + 1$; in~(iii), setting $s(i) = \lfloor b/p \rfloor - 7K$ if $T(\sigma i)$ else $0$ and $\mathrm{cut}(i) \iff s(i) < \beta(i)$ makes every backward cut distance $1$ or $2$.
+
+(iv) Branch~(a) applies \lean{scaledCupBounds\_of\_killsCokernel} with $\kappa = d = 0$. Branch~(b) defines the \emph{uniform} good submodule $V = \bigcap_i (\mathrm{constantAt}_i)^{-1}(S.\mathrm{deepConstants}(i, 0, c_i^{\mathrm{target}}))$ (independent of the opposite side $T$), bounds its $\Zp$-colength via \lean{relLength\_deepConstants\_le} and \lean{exists\_relLength\_deepConstants\_le} using Auerbach combinations and $p \mid E^{p^a} - E_a$, applies Theorem~\ref{thm:frobenius-walk}(ii) at cost $0$ for $d \in V$, and cancels $[k_O : \F_p]$ to obtain the $O$-length bound.
+\end{proof}
+
+\subsection{Compact Specialization and Block-Loss Summation}
+
+The embedded windows are transferred to the chart by evaluation on a primitive letter root $\zeta$. For $F(g)=g\zeta$, the predicate at a root value $z$ means that some thick embedding has $F(g)=z$. At each thick embedding, and at every embedding if $Q<\ell$, the flag and sign must coincide with the letter flag and sign at $F(g)$. At a conductor prime the sign is constant on thick witnesses. In the unramified chart, equal root values imply equal induced embeddings of $E$, so signs and thickness descend along the fibers. For $\ell\le Q$, thin windows are contained in the enlarged low window $[-2G,2G]$. The complete root-fiber and Frobenius-spacing argument and the three numerical cases are recorded in Module~H of the crystalline research notes.
+
+
+Define the exact loss functions (\lean{New/Selmer/DeterminantBound.lean:74--79}):
+\[
+\lambda_\ell(h, b) := v_\ell\!\left((2b)! \left(\prod_{k \in (b - 30 h^3,\, b + 30 h^3]} k\right)^{h^3}\right),
+\qquad
+\mathrm{loss}(D, \ell) := 10^6 \frac{D.m}{D.k}\Bigl(D.b_1\, v_\ell(D.\mathrm{gProd}) + \lambda_\ell(D.h_2, D.b_1)\Bigr) \in \R_{\ge 0}
+\]
+(with real division $D.m/D.k$ and natural-number truncated subtraction $b - 30 h^3$).
+
+\begin{theorem}[One-place block defect and global summation; \lean{block\_defect\_le\_at\_place}, \lean{sum\_blockLoss\_le}]\label{thm:sum-blockloss}
+\begin{enumerate}[label=(\roman*)]
+  \item At every place $v \mid \ell$ with completion group $j : \Gamma \hookrightarrow G_\ell$ and \lean{IsRowType D r t J}, for all sufficiently large $O$ (depending only on $k.f$, hence uniform over all subsequent lattices $L_c$ and classes $\mathrm{InClass}\,F\,K\,U$ satisfying either the tame-type hypothesis at $\ell = D.g(n)$ or $F = \top, K = \bot$) and every $c \in \mathrm{Option}(\mathrm{Fin}\,t)$ with $a_{\mathrm{none}} = 1$, $a_{\mathrm{some}\,e} = D.t$,
+  \[
+  \normLength_O\Bigl(\relLength_O\bigl(Z_f(L_c^\vee(1)),\; \mathrm{cupOrthogonal}(\mathrm{InClass}\,F\,K\,U, L_c^\vee(1))\bigr)\Bigr)
+  \le [G_\ell : j(\Gamma)] \cdot \rk_O(L_c) \cdot \frac{\mathrm{loss}(D, \ell)}{a_c}.
+  \]
+  \item Summing over all places $v \mid \ell$ and all blocks $c$ via Proposition~\ref{prop:balanced-rows}(ii) yields, unconditionally,
+  \[
+  \sum_{i \in \mathrm{Option}(\mathrm{Fin}\,t)} \normLength_O\bigl(\mathrm{blockLoss}_i\bigr) \le 4 r f\,\mathrm{loss}(D, \ell).
+  \]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(i) Choose $k : \mathrm{KummerChart}\,\Gamma$ and require $O$ to contain a primitive $(\ell^{k.f} - 1)$-st root of unity.
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{Tame case ($\ell = D.g(n)$):} Since $D.g(n) \equiv 1 \pmod{N_1 d}$, $j : \Gamma \xrightarrow{\sim} G_\ell$ is surjective; Theorem~\ref{thm:gap9-four}(i) and \lean{normLength\_defect\_le} absorb into $10^6 \frac{D.m}{D.k}\frac{D.b_1}{D.t} \le \mathrm{loss}(D, \ell)/a_c$ since $v_\ell(D.\mathrm{gProd}) \ge 1$.
+  \item \emph{Crystalline case ($F = \top, K = \bot$):} Apply \lean{crystalline\_defect\_le} with $Q = D.k \cdot D.t$, $v = \lambda_\ell(D.h_2, D.b_1)$ (noting $2b_1 < \ell(v+1)$):
+    \begin{itemize}
+      \item \emph{Small primes ($\ell \le Q$):} Thick spacing (\lean{not\_thick\_of\_short\_arc}, using $m = 3^{M_3}$ and $(1+3)^i \not\equiv 1 \pmod{3^{M_3}}$ for $\ell = 2$, and Behrend 3-term avoidance mod $2^{M_2}$ for odd $\ell$) and CM-sign alignment (\lean{cmSign\_eq\_of\_thick}) verify the hypotheses of Theorem~\ref{thm:gap9-four}(ii).
+      \item \emph{Large primes with large loss ($\ell > Q, v \ge h_2^3$):} Here $k$ is unramified and $\ell \ge 7$; Theorem~\ref{thm:gap9-four}(iii) applies.
+      \item \emph{Large primes with small loss ($\ell > Q, v < h_2^3$):} Here $\ell \ge 9 G$ and \lean{NoMultipleNear} holds (any multiple of $\ell$ within $30 h_2^3$ of $b_1$ would force $v \ge h_2^3$); Theorem~\ref{thm:gap9-four}(iv) gives $0$ loss (when $v < h_2/5$ or $c \neq \mathrm{none}$) or $\le 11 f(6\mu v + \rk_O(L_c) K m)$ (when $v \ge h_2/5$ and $c = \mathrm{none}$).
+    \end{itemize}
+\end{itemize}
+(ii) Summing~(i) over $v \mid \ell$ ($\sum_{v \mid \ell} [G_\ell : j_v(D_v)] = 2 f$) and over $c \in \{\mathrm{none}\} \cup \mathrm{Fin}\,t$ ($\rk_O(L_{\mathrm{none}}) = r, a_{\mathrm{none}} = 1$; $\rk_O(L_{\mathrm{some}\,e}) = 1, a_{\mathrm{some}\,e} = D.t$) yields $\le 2 f(r + t/D.t)\mathrm{loss}(D, \ell) \le 4 r f\,\mathrm{loss}(D, \ell)$.
+\end{proof}
+
+% ==============================================================================
+\section{Global Arithmetic Budgets and Fit-Family Existence}\label{sec:gap8-fit}
+% ==============================================================================
+
+\begin{proposition}[Global prime-sum budgets; \lean{FitTwistsExist.lean:38--54}]\label{prop:global-budgets}
+For every finite set $T$ of rational primes,
+\[
+\sum_{\ell \in T} \mathrm{rowBudget}(D, \ell)\log\ell \le B_0
+\qquad\text{and}\qquad
+\sum_{\ell \in T} 9\,\mathrm{crudeUnit}(\ell, D)\log\ell \le x^{999}.
+\]
+\end{proposition}
+\begin{proof}
+Using $\sum_{\ell \in T} v_\ell(a)\log\ell \le \log^+ a$ and $\sum_{\ell \in T} 2^{-\ell}\log\ell \le \sum_{n=0}^\infty n 2^{-n} = 2$, the crude-unit sum is $\le 9(\log M_k + 2) \le x^{999}$. For the row-budget sum, Theorem~\ref{thm:odd-sha} ($X \le 2^{4(N_{\mathrm{cyc}} + D.t + 3)^{27}} h_E$) and Minkowski's class-number bound give $h_2^{27}\sum_{\ell \in T} (\mathrm{crudeUnit}(\ell, D) + v_\ell(X))\log\ell \le B_0 / 2$, while bounding the product in $\lambda_\ell(h_2, b_1)$ by $(b_1 + 30 h_2^3)^{60 h_2^3}$ gives $4 f \sum_{\ell \in T} \mathrm{loss}(D, \ell)\log\ell \le B_0 / 2$. Summing gives $\le B_0$.
+\end{proof}
+
+\begin{theorem}[Existence of a fit family of twists; \lean{Data.exists\_isFitFamily}, \lean{FitTwistsExist.lean:24}]\label{thm:fit-family}
+For every admissible datum $D : \lean{Data P}$, there exists a family $\theta : \PP \to D.\mathrm{MFoldTwist}$ satisfying $D.\mathrm{IsFitFamily}(\theta)$:
+\begin{enumerate}[label=(\roman*)]
+  \item $\gcd(\ell, \theta_\iota.\mathrm{levelNorm}) = 1$ for every $\iota = (\ell, \iota_\ell) \in \PP$;
+  \item for each $1 \le j \le m$, $\gamma(\ell) = \mathrm{rowBudget}(D, \ell)\log\ell$ satisfies $\sum_{\ell \in T} \gamma(\ell) \le B_0$ and $\mathrm{DenominatorLe}(\iota_\ell, \dots, \gamma(\ell))$ holds for both $\im(D.\mathrm{goodLift}((\theta_\iota)^j, j))$ and every rank-one line $\C \cdot p.\mathrm{trivialLift}((\theta_\iota)^j)$ ($p.\mathrm{IsRankOne}\,j$);
+  \item for every $1 \le j \le m$, ramified pair $p$, and $s \in \{\pm 1\}$, $\HeightLe(x^{999},\, \iota \mapsto \rho_p((\theta_\iota)^j, s)^{-1})$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+At each $\kappa = (\ell, \iota_\ell) \in \PP$, Theorem~\ref{thm:gap7-rows}(ii) supplies a finite collection of twist-free rows covering all good eigensystems on $W_m$ (which contain all good eigensystems on every $W_j$ by Theorem~\ref{thm:trace-transfer}(iii), bypassing \lean{LabelRigidity.lean}) and all rank-one pairs $(p, j)$. Applying Theorem~\ref{thm:twist-selection}(ii) at modulus $M = \lfloor D.r \cdot \mathrm{rowBudget}(D, \ell) \rfloor + 1$ produces a single $\theta_\kappa \in D.\mathrm{MFoldTwist}$ whose first $m$ powers work simultaneously for all rows and ramified pairs. Coprimality~(i) follows from \lean{coprime\_q\_of\_isAuxiliary}; denominator bounds~(ii) follow from Theorem~\ref{thm:denominator-bound} (discharged unconditionally by Theorem~\ref{thm:sum-blockloss}) and Proposition~\ref{prop:global-budgets}; and height bounds~(iii) follow from Theorem~\ref{thm:twist-selection}(ii)(c) and Proposition~\ref{prop:global-budgets}. No appeal is made to \lean{IsFitFamily} or Theorem~\ref{thm:C}, so the argument is completely non-circular.
+\end{proof}
+
+% ==============================================================================
+\section{Final Height Comparison and Proof of Theorem~C}\label{sec:assembly}
+% ==============================================================================
+
+\begin{proposition}[Inverse chain-volume height; \lean{Data.heightLe\_volume\_ratio\_sq}, \lean{LongForms.lean:19}]\label{prop:lower-height}
+For every fit family $\theta$ (\lean{Data.IsFitFamily}),
+\[
+\HeightLe\!\left(2 d_R (2\BB\log b - h_{\mathrm{main}}),\; \iota \mapsto \frac{\mathfrak{z}(1)^2}{\mathfrak{z}(\theta_\iota)^2}\right).
+\]
+\end{proposition}
+\begin{proof}
+By Theorem~\ref{thm:volume-factorization}, $0 \neq \mathfrak{z}(\vartheta) = |c(\vartheta)|^{d_R} \prod_{j=1}^m \lambda_j(\vartheta)$ with $D.\mathrm{CostsSquares}(m^2, c)$. Multiplying Theorem~\ref{thm:single-lift-height} over $j = 1, \dots, m$ (\lean{HeightLe.prod}) and using $m k B_0 = \BB$, $m k \UU = h_{\mathrm{main}}$ gives
+\[
+\HeightLe\!\left(d_R(\BB\log b - h_{\mathrm{main}}),\; \iota \mapsto \prod_{j=1}^m \frac{\lambda_j(1)}{\lambda_j(\theta_\iota)}\right),
+\]
+whose square (\lean{HeightLe.pow 2}) has height $2 d_R(\BB\log b - h_{\mathrm{main}})$. By $D.\mathrm{CostsSquares}(m^2, c)$ and $2 m^2 t x^{999} \le 2\BB\log b$ (\lean{D.le\_of\_hasLogBound}), raising $|c(\theta_\iota)/c(1)|^{-2}$ to the $d_R$-th power gives $\HeightLe(2 d_R \BB\log b,\, |c(1)/c(\theta_\iota)|^{2 d_R})$. Multiplying the two bounds via \lean{HeightLe.mul} yields $\HeightLe(2 d_R(2\BB\log b - h_{\mathrm{main}}),\, \mathfrak{z}(1)^2/\mathfrak{z}(\theta_\iota)^2)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:C} (\lean{Data.integral\_forms\_long}, \lean{LongForms.lean:63--71})]
+By Theorem~\ref{thm:fit-family}, there exists a fit family $\theta : \PP \to D.\mathrm{MFoldTwist}$ satisfying $D.\mathrm{IsFitFamily}(\theta)$. By Theorem~\ref{thm:volume-factorization}, $\mathfrak{z}(\vartheta) \neq 0$ for every $\vartheta \in D.\mathrm{MFoldTwist}$. Squaring the upper-side height bound of Theorem~\ref{thm:upper-height} ($\HeightLe(V + 2\delta + b d_R,\, \mathfrak{z}(\theta_\iota)/\mathfrak{z}(1))$) and multiplying by Proposition~\ref{prop:lower-height} yields, on the identity $(\mathfrak{z}(\theta_\iota)/\mathfrak{z}(1))^2 (\mathfrak{z}(1)^2/\mathfrak{z}(\theta_\iota)^2) = 1$,
+\[
+\HeightLe\!\left(2(V + 2\delta + b d_R) + 2 d_R(2\BB\log b - h_{\mathrm{main}}),\; \iota \mapsto 1\right).
+\]
+By the product-formula positivity law \lean{HeightLe.nonneg},
+\[
+0 \le 2(V + 2\delta + b d_R) + 2 d_R(2\BB\log b - h_{\mathrm{main}}).
+\]
+Dividing by $2$ and applying the exact datum inequality $b \le \BB\log b$ (\lean{D.le\_of\_hasLogBound}) gives
+\[
+d_R\bigl(h_{\mathrm{main}} - 3\BB\log b\bigr) \le d_R\bigl(h_{\mathrm{main}} - 2\BB\log b - b\bigr) \le V + 2\delta. \qedhere
+\]
+\end{proof}
+
+% ==============================================================================
+\section*{Frozen Lean Correspondence Summary}
+% ==============================================================================
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Section & Frozen \texttt{grh-compact/src/} Declaration & Status \\
+\midrule
+\S\ref{sec:setup} & \lean{Data.integral\_forms\_long}, \lean{Data.exists\_family\_covolumeSq\_le}, \lean{HeightLe}, \lean{Data.IndexLe} & Verified \\
+\S\ref{sec:gap4} & \lean{Data.crude\_rows}, \lean{Data.hasRoute\_succ}, \lean{Data.heightLe\_volume\_rows} & Verified \\
+\S\ref{sec:gap5-exchange} & \lean{exchange\_theorem}, \lean{exists\_stdExchange\_removing\_planes}, \lean{exists\_equalRankThetaRatio\_value} & Verified after repair \\
+\S\ref{sec:gap5-volume} & \lean{one\_square}, \lean{exists\_isTriangle}, \lean{exists\_common\_hecke\_rallis}, \lean{volume\_iota\_eq\_prod\_liftVolume} & Verified + Ext.\ transfer \\
+\S\ref{sec:gap6} & \lean{eq\_zero\_of\_integral\_fNatural\_tableTheta}, \lean{exists\_comparison\_forms}, \lean{heightLe\_liftVolume\_ratio} & Verified \\
+\S\ref{sec:gap7} & \lean{sphericalCompat\_std}, \lean{Attached.isLabelledAt}, \lean{IsLabelledColumn.isRow}, \lean{exists\_hasRow\_auxPair} & Verified + Classical \\
+\S\ref{sec:gap8-pencils} & \lean{exists\_isIntegralMeasure}, \lean{IsRow.eventually\_isBalanced}, \lean{exists\_isPencil}, \lean{exists\_mFoldTwist\_selmerLengthLe} & Verified \\
+\S\ref{sec:gap8-sha} & \lean{exists\_length\_shaOdd\_le}, \lean{exists\_isPrimeTriangle}, \lean{hasTriangleCost\_tateTwist} & Verified \\
+\S\ref{sec:gap8-ribet} & \lean{ribet\_first\_order}, \lean{ribet\_columns}, \lean{BaseLevel.exists\_tie}, \lean{denominatorLe\_rowBudget} & Verified \\
+\S\ref{sec:gap9-core} & \lean{exists\_depth\_step}, \lean{killsCokernel\_of\_isUnramified}, \lean{ScaledCupBounds.of\_isSafe}, \lean{scaledCupBounds\_of\_points\_at\_cuts} & Verified after repair \\
+\S\ref{sec:gap9-estimates} & \lean{tame\_types\_exponent}, \lean{scaledCupBounds\_sparse\_thick}, \lean{few\_low\_jumps}, \lean{block\_defect\_le\_at\_place} & Verified \\
+\S\ref{sec:gap8-fit}--\ref{sec:assembly} & \lean{Data.exists\_isFitFamily}, \lean{Data.heightLe\_volume\_ratio\_sq}, \lean{Data.integral\_forms\_long} & Verified \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{99}
+\bibitem{BLGGT14a} T. Barnet-Lamb, T. Gee, D. Geraghty, and R. Taylor, \emph{Potential automorphy and change of weight}, Ann.\ of Math.\ (2) \textbf{179} (2014), 501--609.
+\bibitem{BLGGT14b} T. Barnet-Lamb, T. Gee, D. Geraghty, and R. Taylor, \emph{Local-global compatibility for $l = p$, II}, Ann.\ Sci.\ \'Ec.\ Norm.\ Sup\'er.\ (4) \textbf{47} (2014), 165--179.
+\bibitem{BK90} S. Bloch and K. Kato, \emph{$L$-functions and Tamagawa numbers of motives}, Grothendieck Festschrift, Vol.\ I, Birkh\"auser (1990), 333--400.
+\bibitem{Brox26} J. Brox, \emph{Good-form multiplicities from two split cuspidal types}, \texttt{JoseBrox/GRH\_distillation}, commit \texttt{cb86f1ca} (2026).
+\bibitem{Car12} A. Caraiani, \emph{Local-global compatibility and the action of monodromy on nearby cycles}, Duke Math.\ J.\ \textbf{161} (2012), 2313--2413.
+\bibitem{CH13} G. Chenevier and M. Harris, \emph{Construction of automorphic Galois representations, II}, Cambridge J.\ Math.\ \textbf{1} (2013), 53--73.
+\bibitem{CD90} L. Clozel and P. Delorme, \emph{Le th\'eor\`eme de Paley--Wiener invariant pour les groupes de Lie r\'eductifs II}, Ann.\ Sci.\ \'Ec.\ Norm.\ Sup\'er.\ (4) \textbf{23} (1990), 193--228.
+\bibitem{CHT08} L. Clozel, M. Harris, and R. Taylor, \emph{Automorphy for some $l$-adic lifts of automorphic mod $l$ Galois representations}, Publ.\ Math.\ IH\'ES \textbf{108} (2008), 1--181.
+\bibitem{CS74} J. Coates and W. Sinnott, \emph{An analogue of Stickelberger's theorem for the higher $K$-groups}, Invent.\ Math.\ \textbf{24} (1974), 149--162.
+\bibitem{Con11} B. Conrad, \emph{Lifting global representations with local properties}, preprint (2011).
+\bibitem{Fon94} J.-M. Fontaine, \emph{Le corps des p\'eriodes $p$-adiques}, Ast\'erisque \textbf{223} (1994), 59--111.
+\bibitem{Gre55} J. A. Green, \emph{The characters of the finite general linear groups}, Trans.\ Amer.\ Math.\ Soc.\ \textbf{80} (1955), 402--447.
+\bibitem{Gro99} B. H. Gross, \emph{Algebraic modular forms}, Israel J.\ Math.\ \textbf{113} (1999), 61--93.
+\bibitem{HL04} M. Harris and J.-P. Labesse, \emph{Conditional base change for unitary groups}, Asian J.\ Math.\ \textbf{8} (2004), 653--684.
+\bibitem{HT01} M. Harris and R. Taylor, \emph{The Geometry and Cohomology of Some Simple Shimura Varieties}, Ann.\ of Math.\ Stud.\ \textbf{151}, Princeton Univ.\ Press (2001).
+\bibitem{Her98} L. Herr, \emph{Sur la cohomologie galoisienne des corps $p$-adiques}, Bull.\ Soc.\ Math.\ France \textbf{126} (1998), 563--600.
+\bibitem{Kat78} N. M. Katz, \emph{$p$-adic $L$-functions for CM fields}, Invent.\ Math.\ \textbf{49} (1978), 199--297.
+\bibitem{Kis06} M. Kisin, \emph{Crystalline representations and $F$-crystals}, Algebraic Geometry and Number Theory, Birkh\"auser (2006), 459--496.
+\bibitem{Lab11} J.-P. Labesse, \emph{Changement de base CM et s\'eries discr\`etes}, in \emph{On the Stabilization of the Trace Formula}, Vol.\ 1, Int.\ Press (2011), 429--470.
+\bibitem{Mil06} J. S. Milne, \emph{Arithmetic Duality Theorems}, 2nd ed., BookSurge (2006).
+\bibitem{Ral84} S. Rallis, \emph{On the Howe duality conjecture}, Compositio Math.\ \textbf{51} (1984), 333--399.
+\bibitem{Rub00} K. Rubin, \emph{Euler Systems}, Ann.\ of Math.\ Stud.\ \textbf{147}, Princeton Univ.\ Press (2000).
+\bibitem{Ser68} J.-P. Serre, \emph{Abelian $\ell$-Adic Representations and Elliptic Curves}, Benjamin (1968).
+\bibitem{Tad86} M. Tadi\'c, \emph{Classification of unitary representations in irreducible representations of general linear group}, Ann.\ Sci.\ \'Ec.\ Norm.\ Sup\'er.\ (4) \textbf{19} (1986), 335--382.
+\bibitem{TY07} R. Taylor and T. Yoshida, \emph{Compatibility of local and global Langlands correspondences}, J.\ Amer.\ Math.\ Soc.\ \textbf{20} (2007), 467--493.
+\end{thebibliography}
+
+\end{document}

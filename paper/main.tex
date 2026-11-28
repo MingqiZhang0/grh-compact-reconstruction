@@ -1,0 +1,165 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,amsfonts,mathtools}
+\usepackage{bm}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[margin=1.1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+% Theorem environments
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{hypothesis}[theorem]{Hypothesis}
+\newtheorem{construction}[theorem]{Construction}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{gap}[theorem]{Reconstruction Gap}
+
+% Standard mathematical macros
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\A}{\mathbb{A}}
+\newcommand{\Qp}{\mathbb{Q}_p}
+\newcommand{\Qell}{\mathbb{Q}_\ell}
+\newcommand{\Zp}{\mathbb{Z}_p}
+\newcommand{\Zell}{\mathbb{Z}_\ell}
+\newcommand{\Qbar}{\overline{\mathbb{Q}}}
+\newcommand{\Qellbar}{\overline{\mathbb{Q}}_\ell}
+\newcommand{\Qpbar}{\overline{\mathbb{Q}}_p}
+
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\EE}{\mathcal{E}}
+\newcommand{\PP}{\mathcal{P}}
+\newcommand{\BB}{\mathcal{B}}
+\newcommand{\RR}{\mathcal{R}}
+\newcommand{\MM}{\mathcal{M}}
+\newcommand{\UU}{\mathsf{U}}
+\newcommand{\GG}{\mathsf{G}}
+\newcommand{\lean}[1]{\texttt{#1}}
+
+\DeclareMathOperator{\RePart}{Re}
+\DeclareMathOperator{\ImPart}{Im}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\SL}{SL}
+\DeclareMathOperator{\Ugp}{U}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\Norm}{N}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\vol}{vol}
+\DeclareMathOperator{\rk}{rk}
+\DeclareMathOperator{\codim}{codim}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Ind}{Ind}
+\DeclareMathOperator{\Res}{Res}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator{\Sel}{Sel}
+\DeclareMathOperator{\Sha}{Sha}
+\DeclareMathOperator{\Frob}{Frob}
+\DeclareMathOperator{\id}{id}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rd}{rd}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\covol}{covol}
+\DeclareMathOperator{\HeightLe}{HeightLe}
+\DeclareMathOperator{\IndexLe}{IndexLe}
+
+\title[Reconstruction of \texttt{grh-compact}]{A Conventional Mathematical Reconstruction of the \texttt{grh-compact} Proof of the Generalized Riemann Hypothesis for Dirichlet $L$-Functions}
+
+\author[]{GRH-Compact Mathematical Reconstruction Project (\texttt{MingqiZhang0/grh-compact-reconstruction})}
+
+\date{November 2026 --- v0.1.1 Public Release}
+
+\subjclass[2020]{Primary 11M26, 11M06; Secondary 11F27, 11F70, 11G15, 11F80, 11R42, 14F30}
+\keywords{Generalized Riemann Hypothesis, Dirichlet $L$-functions, Riemann zeta function, theta correspondence, Kudla seesaw, complex multiplication, supersingular formal groups, Katz $p$-adic $L$-functions, Galois representations, Selmer groups, Breuil--Kisin modules}
+
+\begin{document}
+
+\begin{center}
+{\large\bfseries AI-Assisted Conventional Mathematical Reconstruction --- Not Peer Reviewed}
+\end{center}
+\vspace{0.5em}
+
+\begin{abstract}
+This manuscript studies \texttt{grh-compact} (commit \texttt{72fead10}), the compact Lean~4 formalization of a proof of the Generalized Riemann Hypothesis for Dirichlet $L$-functions. It is an AI-assisted, source-guided reconstruction into conventional mathematical language (not a newly proposed proof of GRH). The upstream project reports successful machine verification of its Lean~4 proof using only the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}; however, the present manuscript is \emph{not} an independently certified mathematical proof, and the reported machine verification of the upstream Lean proof does not certify the correctness or completeness of this manuscript. Errors, omissions, and misinterpretations may remain. Under the governing source-fidelity assessment (\texttt{verification/SOURCE\_FIDELITY\_COMPLETION\_REPORT.md}), the reconstruction is classified as \emph{Outcome~C}: a working conventional reconstruction whose mathematical completeness remains undetermined at specified interfaces, with no locally reproduced Lean build and no human mathematical peer review. The purpose of this publication is to enable mathematical researchers to read, study, criticize, teach, and examine the mathematical ideas contained in the formal proof.
+
+Within the reconstructed framework, we present conventional expositions of the analytic reduction (Chapter~\ref{sec:analytic-reduction}, including the Gaussian-theta, Mellin-transform, Hadamard three-lines, and Jacobi-symbol moment proof of the simultaneous zero-free quadratic twist theorem), Theorem~A (\emph{Short Forms}, Chapters~\ref{sec:cm-theta}--\ref{sec:short-forms}), Theorem~B (\emph{Enough Forms}, Chapter~\ref{sec:enough-forms}), Theorem~C (\emph{Integral Forms Are Long}, Chapters~\ref{sec:heights}--\ref{sec:crystalline}, including the global family height calculus $\HeightLe$ and rational product-formula positivity), and the principal arithmetic inequality $(\star)$, exact main-term cancellation of $h_{\mathrm{main}}$, second-scale elimination, and conditional deduction of GRH from Theorems~A, B, and~C (Chapter~\ref{sec:endgame}). In Theorem~B, a finite subset $T \subseteq \GG$ of translates satisfies $|T|\dim_{\C} C \le 5\, d_T \log(1 + b^2)$ and $\dim_{\C}(\sum_{s \in T} \im P_s) \ge (1 - 4/b^2) d_T$, where $C = \mathrm{Column}$ and $d_T = \dim_{\C}(\mathrm{rows})$.
+\end{abstract}
+
+\maketitle
+
+\vspace{-0.4em}
+\begin{center}
+\fbox{\parbox{0.93\textwidth}{\footnotesize
+\textbf{Working Conventional Reconstruction --- Verification Boundaries (Outcome C)}\smallskip
+
+This manuscript is an AI-assisted conventional reconstruction of the compact Lean~4 formalization (\texttt{grh-compact}, commit \texttt{72fead10}) of the Generalized Riemann Hypothesis for Dirichlet $L$-functions.
+
+The conventional reconstruction incorporates substantive repairs (including spherical attachment via discrete and residual constituents, the conjugated archimedean embedding $c\sigma c$, combined-character Galois normalization, and corrected polar-window and crystalline bounds), while mathematical completeness remains undetermined at several interfaces across Theorems~A--C. The five RH and Dirichlet-GRH deductions remain conditional on their quantitative inputs. See \texttt{RESEARCH\_STATUS.md} and \texttt{verification/SOURCE\_FIDELITY\_COMPLETION\_REPORT.md}.
+
+The upstream project reports formal verification. This project checked frozen source identity at the pinned commit, but did not independently reproduce a full local Lean build or obtain human mathematical peer review.
+
+}}
+\end{center}
+
+\medskip
+\begin{center}
+\parbox{0.93\textwidth}{\footnotesize\emph{Attribution and Provenance.}
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
+\item \textbf{Original formal proof:} Levent Alp\"oge, with Claude (see \url{https://alpo.ge/remark.pdf}).
+\item \textbf{Compact formalization (\texttt{grh-compact}):} Luke Sernau, colleagues at Anthropic, and Claude (\url{https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact}, frozen commit \texttt{72fead102f663d5c7a407964a13dc0cf9d977207}, Lean~4 \texttt{v4.35.0}, Mathlib commit \texttt{56a005855ea17e0b0958f73ec801ae140b0a1679}; Copyright 2026 Anthropic, PBC, Apache License 2.0).
+\item \textbf{This reconstruction project:} Coordinated under GitHub project \texttt{MingqiZhang0/grh-compact-reconstruction}, with substantial AI assistance from Gemini and Codex for source reading, mathematical interpretation, proof reconstruction, independent AI audit, and manuscript preparation.
+\end{itemize}
+This reconstruction is an independent project and does not imply endorsement by the original proof authors, Anthropic, Google, OpenAI, or any academic institution.}
+\end{center}
+
+\tableofcontents
+
+\input{chapters/ch01_introduction}
+\input{chapters/ch02_overview}
+\input{chapters/ch03_analytic_reduction}
+\input{chapters/ch04_arithmetic_setup}
+\input{chapters/ch05_cm_theta_divisibility}
+\input{chapters/ch06_short_forms}
+\input{chapters/ch07_enough_forms}
+\input{chapters/ch08_heights_product_formula}
+\input{chapters/ch09_chain_volume_factorization}
+\input{chapters/ch10_katz_lratios_comparison}
+\input{chapters/ch11_galois_representations}
+\input{chapters/ch12_selmer_ribet_twists}
+\input{chapters/ch13_padic_hodge_crystalline}
+\input{chapters/ch14_spine_and_endgame}
+\input{chapters/ch15_interpretation}
+
+\appendix
+\input{appendices/appA_background}
+\input{appendices/appB_parameters_scales}
+\input{appendices/appC_local_computations}
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+
+\end{document}

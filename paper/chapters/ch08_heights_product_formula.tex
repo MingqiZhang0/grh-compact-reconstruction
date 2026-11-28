@@ -1,0 +1,154 @@
+\section{Global Family Heights, Crude Rows, and the Upper-Side Height Bound}\label{sec:heights}
+
+This chapter reconstructs the Diophantine engine behind Theorem~C: the global family height $\HeightLe$ (\lean{src/New/Heights/Heights.lean}), the Hermitian Gram-determinant lemma \lean{one\_determinant} (\lean{src/New/Heights/OneDeterminant.lean}), the crude algebraic spanning set \lean{Data.crude\_rows} (\lean{src/New/Exchange/CrudeRows.lean}), the short-enough family \lean{Data.exists\_family\_covolumeSq\_le}, and the upper-side height bound \lean{Data.heightLe\_volume\_rows} (\lean{src/New/Endgame/LongForms.lean}). The finite-place height normalization and product-formula positivity are checked here; the completeness of the crude-row height construction remains an undetermined verification interface (see Appendix~\ref{app:background}).
+
+\subsection{Why Family Heights Are Needed}
+
+In Theorem~C, we wish to bound from below the untwisted archimedean covolume $\covol^2(\Theta_1 \circ y)_\sigma$ of a nearly spanning family $y = (y_1, \dots, y_n)$ of forms in $\mathrm{rows}$. At each prime $\ell$ and field isomorphism $\iota : \C \simeq \Qellbar$, bounding congruence denominators and $L$-value valuations requires twisting the theta-lifting chain by an anticyclotomic character $\theta_\iota$ \emph{depending on $\iota$}. One cannot apply the ordinary Weil height to a single algebraic number because $\theta_\iota$ varies with $\iota$. Instead, \texttt{grh-compact} introduces a height predicate on families $(y_\iota)$ indexed by $\mathcal{P} := \{(\ell, \iota) : \ell \text{ prime},\ \iota : \C \simeq \Qellbar\}$ (\lean{PrimePadicIso}), mediated by a \emph{single} global witness $H \in \C^\times$ independent of $\iota$.
+
+\begin{definition}[Global Family Height; \lean{HeightLe}]\label{def:heightLe}
+Let $c \in \R$ and let $y = (y_\iota)_{\iota \in \mathcal{P}}$ be a family of complex numbers indexed by $\mathcal{P}$. We say that $y$ has \emph{height at most $c$}, written $\HeightLe(c, y)$, if there exist a nonzero complex number $H \in \C^\times$, a real number $\alpha \in \R$, and a function $e : \N \to \R$ such that:
+\begin{enumerate}[label=(\arabic*)]
+\item $|\sigma(H)| \le e^\alpha$ for every field automorphism $\sigma \in \Aut(\C)$;
+\item $|\iota(H \cdot y_\iota)|_\ell \le e^{e(\ell)}$ for every $(\ell, \iota) \in \mathcal{P}$;
+\item $\alpha + \sum_{\substack{\ell < M \\ \ell \text{ prime}}} e(\ell) \le c$ for all sufficiently large $M \in \N$.
+\end{enumerate}
+\end{definition}
+
+\begin{proposition}[Properties of $\HeightLe$ and Product-Formula Positivity; \lean{Heights.lean}]\label{prop:heightLe-props}
+Let $c, c' \in \R$ and $y, y' : \mathcal{P} \to \C$.
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Monotonicity (\lean{HeightLe.mono}):} If $\HeightLe(c, y)$, $c \le c'$, and $|\iota(y'_\iota)|_\ell \le |\iota(y_\iota)|_\ell$ for all $(\ell, \iota) \in \mathcal{P}$, then $\HeightLe(c', y')$.
+\item \emph{Subadditivity (\lean{HeightLe.mul}, \lean{HeightLe.prod}, \lean{HeightLe.pow}):} If $\HeightLe(c, y)$ and $\HeightLe(c', y')$, then $\HeightLe(c + c', y \cdot y')$. In particular, $\HeightLe(c, y)$ implies $\HeightLe(n c, y^n)$ for every $n \in \N$.
+\item \emph{Product-formula positivity (\lean{HeightLe.nonneg}):} If $\HeightLe(c, 1)$ holds for the constant family $y_\iota \equiv 1$, then $c \ge 0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Use the same witness $(H, \alpha, e)$. (b) If $(H, \alpha, e)$ witnesses $\HeightLe(c, y)$ and $(K, \beta, f)$ witnesses $\HeightLe(c', y')$, then $(HK, \alpha + \beta, e + f)$ witnesses $\HeightLe(c + c', y \cdot y')$ because $HK \neq 0$, $|\sigma(HK)| \le e^{\alpha + \beta}$, and $|\iota(HK y_\iota y'_\iota)|_\ell \le e^{e(\ell) + f(\ell)}$.
+
+(c) Suppose $(H, \alpha, e)$ witnesses $\HeightLe(c, 1)$. First, $H$ is algebraic over $\Q$: if $H$ were transcendental over $\Q$, there would exist field isomorphisms $\iota : \C \simeq \Qellbar$ sending $H$ to elements of arbitrarily large $\ell$-adic norm, contradicting $|\iota(H)|_\ell \le e^{e(\ell)}$ (\lean{isAlgebraic\_of\_padic}). Thus $L := \Q(H)$ is a number field of degree $D := [L : \Q] \ge 1$, and $q := \Norm_{L/\Q}(H) \in \Q^\times$.
+
+Every field embedding $\tau : L \hookrightarrow \C$ extends to some $\sigma \in \Aut(\C)$, so $|q|_\infty = \prod_{\tau : L \hookrightarrow \C} |\tau(H)| \le e^{D\alpha}$, whence $\frac{1}{D}\log|q|_\infty \le \alpha$. Similarly, for every prime $\ell$, every embedding $\tau : L \hookrightarrow \Qellbar$ extends to some $\iota : \C \simeq \Qellbar$, so $|q|_\ell = \prod_{\tau : L \hookrightarrow \Qellbar} |\tau(H)|_\ell \le e^{D e(\ell)}$, whence $\frac{1}{D}\log|q|_\ell \le e(\ell)$. Choose $M$ sufficiently large that all prime factors of the numerator and denominator of $q$ are $< M$ and $\alpha + \sum_{\ell < M} e(\ell) \le c$. By the rational product formula $\log|q|_\infty + \sum_{\ell < M} \log|q|_\ell = 0$ (\lean{log\_product\_formula}),
+\[
+0 = \frac{1}{D}\left(\log|q|_\infty + \sum_{\ell < M} \log|q|_\ell\right) \le \alpha + \sum_{\ell < M} e(\ell) \le c. \qedhere
+\]
+\end{proof}
+
+\subsection{Hermitian Gram Determinants and the Origin of $2\delta$ (\lean{one\_determinant})}
+
+For a linear map $u : W \to H$ between finite-dimensional complex Hilbert spaces, define its squared volume $\mathrm{normDet}(u)^2 := \det(u^* u) \ge 0$; for any basis $x = (x_1, \dots, x_d)$ of $W$, if $G(u \circ x)_{ij} := \langle u(x_i), u(x_j)\rangle$ is the Gram matrix, then $\det G(u \circ x) = \mathrm{normDet}(u)^2 \cdot \det G(x)$. Consequently, for any two maps $u(\vartheta)$ and $u(o)$ out of $W$ with $u(o)$ injective, the ratio $\mathrm{normDet}(u(\vartheta))^2 / \mathrm{normDet}(u(o))^2 = \det G(u(\vartheta) \circ x) / \det G(u(o) \circ x)$ is independent of the inner product on $W$.
+
+\begin{proposition}[One-Determinant Height Bound; \lean{one\_determinant}]\label{prop:one-determinant}
+Let $W$ be a $d$-dimensional complex inner-product space with basis $x = (x_1, \dots, x_d)$, let $u(\vartheta) : W \to H_\vartheta$ ($\vartheta \in \Theta$) be linear maps into complex inner-product spaces with $u(o)$ injective, and let $\theta : \mathcal{P} \to \Theta$. Suppose:
+\begin{enumerate}[label=(\arabic*)]
+\item $|\sigma(\det G(u(o) \circ x))| \le e^\alpha$ for every $\sigma \in \Aut(\C)$;
+\item $\gamma : \mathcal{P} \to \C^\times$ satisfies $\HeightLe(g, \iota \mapsto |\gamma_\iota|^{-2})$;
+\item $e : \N \to \R$ satisfies $\sum_{\ell \in U} e(\ell) \le \delta$ for all finite $U$;
+\item for each $\iota = (\ell, \iota_0) \in \mathcal{P}$ and $j \in \{\iota_0, \iota_0 \circ \mathrm{conj}\}$, there are sets $\Lambda(\iota, j) \subseteq H_{\theta(\iota)}$ such that $|\iota_0\langle v, w\rangle|_\ell \le 1$ whenever $v \in \Lambda(\iota, \iota_0 \circ \mathrm{conj})$ and $w \in \Lambda(\iota, \iota_0)$, and there exist matrices $M_j \in M_d(\C)$ with $|j(\det M_j)|_\ell \ge e^{-e(\ell)} |j(\gamma_\iota)|_\ell^k$ such that $\sum_{r=1}^d (M_j)_{ir}\, u(\theta(\iota))(x_r) \in \Lambda(\iota, j)$ for all $i$.
+\end{enumerate}
+Then
+\begin{equation}\label{eq:one-det}
+\HeightLe\!\left(\alpha + 2\delta + k g,\; \iota \mapsto \frac{\mathrm{normDet}(u(\theta(\iota)))^2}{\mathrm{normDet}(u(o))^2}\right).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Set $H := \det G(u(o) \circ x) \neq 0$ (nonzero since $u(o)$ is injective and $x$ is a basis). By definition of $\mathrm{normDet}$,
+\[
+H \cdot \frac{\mathrm{normDet}(u(\theta(\iota)))^2}{\mathrm{normDet}(u(o))^2} = \det G\bigl(u(\theta(\iota)) \circ x\bigr).
+\]
+Fix $\iota = (\ell, \iota_0) \in \mathcal{P}$, and write $j := \iota_0$, $j^* := \iota_0 \circ \mathrm{conj}$. Because the inner product on $H_{\theta(\iota)}$ is conjugate-linear in one argument and linear in the other, the matrix
+\[
+N := \overline{M_{j^*}}\, G\bigl(u(\theta(\iota)) \circ x\bigr)\, M_j^T
+\]
+has $(a, b)$-entry $\bigl\langle \sum_r (M_{j^*})_{ar}\, u(\theta(\iota))(x_r),\; \sum_s (M_j)_{bs}\, u(\theta(\iota))(x_s)\bigr\rangle$. By hypothesis~(4), every entry of $N$ satisfies $|j(N_{ab})|_\ell \le 1$, so by ultrametricity $|j(\det N)|_\ell \le 1$. Taking determinants and noting $j(\overline{\det M_{j^*}}) = j^*(\det M_{j^*})$,
+\[
+|j(\det G(u(\theta(\iota)) \circ x))|_\ell \le |j^*(\det M_{j^*})|_\ell^{-1}\, |j(\det M_j)|_\ell^{-1} \le e^{2 e(\ell)}\, |j(\overline{\gamma_\iota}\gamma_\iota)|_\ell^{-k} = e^{2 e(\ell)}\, |j(|\gamma_\iota|^2)|_\ell^{-k}.
+\]
+The factor of $2$ in $2 e(\ell)$ arises precisely because the Hermitian Gram matrix requires clearing denominators at \emph{both} $\iota_0$ and $\iota_0 \circ \mathrm{conj}$. Thus $H$ witnesses $\HeightLe(\alpha + 2\delta, \iota \mapsto \frac{\mathrm{normDet}(u(\theta(\iota)))^2}{\mathrm{normDet}(u(o))^2} \cdot |\gamma_\iota|^{2k})$. Multiplying by $\HeightLe(k g, \iota \mapsto |\gamma_\iota|^{-2k})$ via Proposition~\ref{prop:heightLe-props}(b) yields~\eqref{eq:one-det}.
+\end{proof}
+
+\subsection{Crude Algebraic Spanning Set of Principal-Level Forms (\lean{Data.crude\_rows})}
+
+We distinguish carefully between the three chain-lift maps (\lean{GradingsOfY.lean}, \lean{RowVolume.lean}):
+\begin{itemize}
+\item $\iota_\vartheta : \mathrm{principalForms}(Y_0) \to \mathrm{AlgForm}(Y_m, \mathrm{columnsY}, \mathrm{lastEntry}_m)$ (\texttt{Data.}$\iota$), the $m$-step theta-lift chain $\mathrm{liftChainY}_\vartheta$ composed with $\mathrm{toAlgForm}$;
+\item $\mathrm{iotaAtLevel}_\vartheta : \mathrm{principalForms}(Y_0) \to \mathrm{LevelForm}(\mathrm{lastResLevel}_\vartheta, \mathrm{lastLevelChar}_\vartheta)$ (\lean{Data.iotaAtLevel}), the codomain restriction of $\iota_\vartheta$;
+\item $\Theta_\vartheta := \mathrm{iotaAtLevel}_\vartheta|_{\mathrm{rows}}$ (\texttt{Data.}$\Theta$), the restriction to the good-form subspace $\mathrm{rows} = \operatorname{im}(e_0) \subseteq \mathrm{principalForms}(Y_0)$.
+\end{itemize}
+A scalar family $c : \mathrm{MFoldTwist} \to \C$ \emph{costs $n$ squares} (\lean{Data.CostsSquares}), written $\mathrm{CostsSquares}(n, c)$, if for every fit family $\theta$ (\lean{Data.IsFitFamily}),
+\[
+\HeightLe\!\left(n \cdot (2 t x^{999}),\; \iota \mapsto \left|\frac{c(\theta_\iota)}{c(1)}\right|^{-2}\right).
+\]
+This property is subadditive in products (\lean{CostsSquares.mul}), assigns cost $0$ to powers of modulus norms $|\mathcal{O}_E/\mathfrak{m}(\vartheta, e)|^k$ (\lean{of\_norm\_sq\_eq\_mul\_card\_zpow}), and assigns cost $1$ to $L$-value products $\mathrm{lValueProd}$ of length $z \le t$ (\lean{exists\_isTameFor\_costsSquares\_one}).
+
+\begin{theorem}[Crude Rows; \lean{Data.crude\_rows}, \lean{CrudeRows.lean:191}]\label{thm:crude-rows}
+There exists a family $c : \mathrm{MFoldTwist} \to \C^\times$ satisfying $\mathrm{CostsSquares}(2 m^2, c)$ such that $\mathrm{principalForms}(Y_0)$ is spanned over $\C$ by elements $y$ satisfying:
+\begin{enumerate}[label=(\arabic*)]
+\item For every $\vartheta \in \mathrm{MFoldTwist}$, every rational prime $\ell \nmid \vartheta.\mathrm{levelNorm}$, and every $\ell$-adic place $\iota$, $(c(\vartheta)/c(1)) \cdot \mathrm{iotaAtLevel}_\vartheta(y) \in \mathrm{LevelForm.integralForms}(\iota)$;
+\item For every $\sigma \in \Aut(\C)$ and every $g \in G_f(Y_m)$, $\mathrm{weylNormSq}(\sigma \circ (\iota_1 y)(g)) \le \exp(x_1^2 b^2)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof (full derivation in \texttt{research/long\_forms/gap04\_crude\_rows\_and\_height.md}, with exchange and triangle inputs proved in Chapter~\ref{sec:chain-factorization})]
+The construction proceeds in four modules:
+
+\emph{Step 1: Surjectivity and initial grid-period representation (\lean{exists\_isTidy\_integral\_eq\_gridPeriod}).}
+Consider the two $(m+1) \times (m+1)$ grids of Hermitian spaces $V_{i,j}$ (rank $r + (i+j)t$, $V_{0,j} = Y_j$) and $Z_{i,j}$ (rank $r + 1 + i(t+1) + j(t-1)$, $Z_{0,0} = Y_0 \oplus \langle 1 \rangle$), with diagonal decompositions $Z_{j,j} \cong V_{j,j} \oplus \langle (-1)^j \rangle$, subdiagonal identifications $Z_{j,j+1} \cong V_{j+1,j}$, and definite final columns $V_{i,m}, Z_{i,m}$.
+By theta-lift/descent adjointness (\lean{iotaPlus\_adjoint\_weightedChain}), the untwisted descent $\iota_0 = \mathrm{iotaPlus}_1(\mathrm{true}, 0)$ maps $\mathrm{gridLevelForms}(m)$ into $\mathrm{gridLevelForms}(0)$; orthogonality plus the injectivity half of \lean{exists\_isTriangle} ($z = \mathrm{true}$) shows $\iota_0$ is surjective (\lean{gridLevelForms\_eq\_map\_iotaPlus}).
+Using the steep Harish-Chandra parameters (\lean{exists\_isSteep}) and the two-factor Laplace method (already reconstructed in Chapter~\ref{sec:enough-forms}) together with the deep-level Poincaré coset-separation bound (\lean{norm\_poincare\_period\_sub\_le}) and cusp-decay halving, there exists $g \in G_\infty(Z_{0,0})$ such that any $y \in \mathrm{principalForms}(Y_0)$ orthogonal to all restrictions $x \mapsto \varphi((x \oplus 1)g)$ ($\varphi \in \mathrm{gridLevelForms}(0)$) vanishes (\lean{eq\_zero\_of\_orthogonal\_gridLevelForms}).
+The Riesz adjoint $r : \mathrm{gridLevelForms}(0) \to \mathrm{principalForms}(Y_0)$ of the untwisted bordered period is twist-independent on all forms of principal level $\mathrm{levelPlaces}(\vartheta)$ by compact-mean averaging over $\mathrm{chosenLevel}$ (\lean{exists\_restrict\_bordered}).
+Binding the $2m$ vertical edges and averaging over coset representatives of $\mathrm{nodeLevel}$ upgrades `IsLevelTidy (2m)` to `IsTidy (4m)` on $\mathrm{path}(0)$ (\lean{exists\_isTidy\_diagonalPeriodForm\_eq}), yielding a twist-free surjection $r_{\mathrm{tot}} : \mathrm{gridLevelForms}(m) \twoheadrightarrow \mathrm{principalForms}(Y_0)$ and a constant $\alpha \in \C$ with
+\[
+[K_0 : \mathcal{J}_m(\vartheta)] \int_{[U(Y_m)]} \Xi(x)\, (\mathrm{liftChainY}_\vartheta(r_{\mathrm{tot}}\varphi))(x)\, dx = \alpha \cdot \mathrm{gridPeriod}(\Lambda, (\vartheta, \Xi, \varphi), 0, g).
+\]
+
+\emph{Step 2: Climbing the $m \times m$ grid (\lean{hasRoute\_succ}, \lean{gridPeriod\_climb}).}
+To move from $\mathrm{path}(j)$ to $\mathrm{path}(j+1)$ ($0 \le j < m$), we first move the vertical descent past $j$ horizontal lifts in each grid via \lean{descent\_past\_gridPathMap} (applying \lean{one\_square} $\leftarrow$ \lean{exchange\_theorem} and \lean{IsTidy.exists\_square\_move} $j$ times per grid, increasing tidy order by $4j$ and costing $2j$ squares). Next, using $Z_{j,j+1} \cong V_{j+1,j}$, we apply the line-flip Fourier identity (\lean{exists\_modKernel\_flip\_line}, cost $0$ squares), one diagonal square move (\lean{exists\_squareLaw\_grid}, cost $1$ square, tidy order $+2$), and two applications of \lean{seesaw\_periods}. The step scalar $d_j$ costs $2j + 1 \le 4j + 2$ squares and raises tidy order by $4j + 2$. Composing $j = 0, \dots, m-1$ via \lean{CostsSquares.mul} yields a single nonzero family $c(\vartheta)$ with $\mathrm{CostsSquares}(\sum_{j=0}^{m-1}(4j+2), c) = \mathrm{CostsSquares}(2 m^2, c)$ and terminal tidy data $\Phi(\vartheta)$ of order $4m + 2m^2$ on $\mathrm{path}(m)$.
+
+\emph{Step 3: Terminal end-period integrality and conjugate bounds (\lean{exists\_mul\_endPeriod\_mem\_embValRing}, \lean{endPeriod\_le}).}
+Along the definite final column $j = m$, \lean{gridPeriod\_eq\_endPeriod} reduces $\mathrm{gridPeriod}(\Phi, (\vartheta, \Xi, \varphi), m, g)$ to $\beta_0 \cdot \mathrm{endPeriod}(\Phi(\vartheta), (\Xi, \varphi))$, paired by the integer branching matrix $B = \mathrm{endBranching}$ with determinant exponents $L : \Phi \to \Z$.
+By \lean{endPeriod\_mem}, tidy equivariance and the short-sum bound decompose $\mathrm{endPeriod}$ into at most $\mathrm{tupleBound}(\vartheta)^{4m + 2m^2} \prod_{z, j} |\mathrm{StdClasses}(\mathrm{endLevel})|$ terms.
+Setting the uniform auxiliary integer multiplier
+\[
+N_{\mathrm{aux}} := \left(\prod_{\tau \in \Phi} \bigl((g_0 g_1)^{b_1} N_1\bigr)^{m |L(\tau)|}\right) \cdot (\nu_{\mathrm{step}}^m)^2 \le \exp(x^{99} b^2)
+\]
+(where $\nu_{\mathrm{step}}$ is the uniform jet-raising denominator from \lean{mem\_raises\_of\_dvd} and \lean{smul\_vacuumDatum\_mem\_standardData}) clears all raising denominators and $\mathrm{flipScalar}^m$ factors simultaneously, making $N_{\mathrm{aux}} \cdot \mathrm{endPeriod}(\Phi(\vartheta), y) \in \mathrm{embValRing}(\iota_p)$ uniformly for all $\vartheta$, $p \nmid \vartheta.\mathrm{levelNorm}$, and $p$-integral $y$.
+At $\vartheta = 1$, applying \lean{endPeriod\_mem} with $G = \exp(x^{99} b^2)$ and the theta-jet norm bound \lean{norm\_jet\_le\_of\_isAdmissibleComb} yields
+\[
+|\sigma(\mathrm{endPeriod}(\Phi(1), y))| \le \exp(x^{200} b^2)\,\sqrt{B_{\mathrm{false}}}\,\sqrt{B_{\mathrm{true}}}.
+\]
+
+\emph{Step 4: Dual pairing, delta test forms, and rescaling.}
+Set $\beta := \alpha \beta_1$ and pick $t \in \C^\times$ with $\beta t = \beta/\beta \in \{0, 1\}$. By \lean{span\_isShort\_eq\_top}, $\mathrm{gridLevelForms}(m)$ is spanned by $\exp(x^{99} b^2)$-short forms $\varphi$. Let $A, C$ be the integer dual-pairing matrices with $C A = \eta I$ ($\eta = \mathrm{hookNumber} > 0$, \lean{exists\_dual\_pairing\_of\_isHCParam}), and define the rescaled spanning elements $y_\varphi := (t\, c(1)\, \eta\, N_{\mathrm{aux}} / d_W) \cdot r_{\mathrm{tot}}(\varphi)$ ($d_W = |\mathrm{WeylIndex}|$). Testing against delta forms $\Xi(\vartheta, x, v)$ gives
+\[
+v^T A \left(\frac{c(\vartheta)}{c(1)}\,\iota_\vartheta(y_\varphi)\right)(x) = \eta \cdot \frac{\beta}{\beta} \cdot \Bigl(N_{\mathrm{aux}} \cdot \mathrm{endPeriod}\bigl(\Phi(\vartheta), (\Xi(\vartheta, x, v), \varphi)\bigr)\Bigr).
+\]
+Multiplying by $C$, canceling $\eta \neq 0$, and invoking Step~3 gives condition~(1) at all $\ell \nmid \vartheta.\mathrm{levelNorm}$. At $\vartheta = 1$, evaluating $\sigma$ against the isometric partner $w$ of $\sigma \circ (\iota_1 y_\varphi)(x)$ and applying Step~3 gives $\mathrm{weylNormSq}(\sigma \circ (\iota_1 y_\varphi)(x)) \le \eta^2 \exp((3 x^{99} + 2 x^{200}) b^2) \le \exp(x_1^2 b^2)$.
+\end{proof}
+
+\subsection{Basis Completion and Upper-Side Volume Height (\lean{Data.heightLe\_volume\_rows})}
+
+For any $m$-fold twist $\vartheta$, define the chain volume $\mathfrak{z}(\vartheta) := \mathrm{normDet}(\Theta_\vartheta)^2$ (\lean{Data.z}).
+
+\begin{proposition}[Upper-Side Ratio Height; \lean{Data.heightLe\_volume\_rows}]\label{prop:heightLe-volume-rows}
+Let $y = (y_1, \dots, y_n)$ be linearly independent in $\mathrm{rows}$ with $n \ge (1 - 4/b^2)d_T$, $\IndexLe(y, \delta)$, and $\covol^2(\Theta_1 \circ y)_\sigma \le e^V$ for all $\sigma \in \Aut(\C)$. For any fit family of twists $\theta : \mathcal{P} \to \lean{MFoldTwist}$ (\lean{Data.IsFitFamily}),
+\begin{equation}\label{eq:heightLe-volume-rows}
+\HeightLe\!\left(V + 2\delta + d_T b,\; \iota \mapsto \frac{\mathfrak{z}(\theta_\iota)}{\mathfrak{z}(1)}\right).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Let $(\gamma, S_{\mathrm{crude}})$ be given by Theorem~\ref{thm:crude-rows}, with $\mathrm{CostsSquares}(2 m^2, \gamma)$ (so $|\gamma(\theta_\iota)/\gamma(1)|^{-2}$ has $\HeightLe$ at most $g_{\mathrm{crude}} = 4 m^2 t x^{999}$). The good-projection map $\mathrm{goodProjTranslate}_1 = |\GG| e_0 : \mathrm{principalForms}(Y_0) \twoheadrightarrow \mathrm{rows}$ is surjective, so $\mathrm{goodProjTranslate}_1(S_{\mathrm{crude}})$ spans $\mathrm{rows}$. By \lean{exists\_extend\_basis\_of\_span\_eq\_top}, extend $y$ to a basis $y \oplus z$ of $\mathrm{rows}$ by adjoining $k_0 = d_T - n \le \frac{4}{b^2} d_T$ elements $z_a = \mathrm{goodProjTranslate}_1(\psi_a)$ ($\psi_a \in S_{\mathrm{crude}}$).
+
+Because $|\GG| e_0(t)$ is an algebraic integer for all $t \in \GG$ and $\mathrm{groupLift}_\vartheta(t) \in K_f$, \lean{goodProjTranslate\_mem\_integralForms} shows that $(\gamma(\theta_\iota)/\gamma(1))\,\Theta_{\theta_\iota}(z_a) \in \mathrm{integralForms}(j)$ for every $\iota = (\ell, \iota_0)$ and $j \in \{\iota_0, \iota_0 \circ \mathrm{conj}\}$. At $\vartheta = 1$, \lean{normSqAt\_goodProjTranslate\_le} gives $\|\Theta_1(z_a)\|^2_\sigma \le \exp(x^{99} + x_1^2 b^2)$. By Fischer's block-determinant inequality (\lean{covolumeSq\_elim\_le}) and \lean{norm\_map\_det\_gram\_le},
+\[
+\bigl|\sigma(\det G(\Theta_1 \circ (y \oplus z)))\bigr| \le \exp\bigl(V + k_0(x^{99} + x_1^2 b^2)\bigr).
+\]
+Since $\Theta_1$ is injective (\lean{Data.iotaAtLevel\_injective}) and class stabilizers at $\mathrm{lastResLevel}$ are trivial (\lean{norm\_inner\_le\_one}), we may apply Proposition~\ref{prop:one-determinant} with the block-diagonal local matrices $M_j = \mathrm{diag}(U_j, (\gamma(\theta_\iota)/\gamma(1)) I_{k_0})$ (extending the $\IndexLe(y, \delta)$ matrices $U_j$ on the complement), obtaining
+\[
+\HeightLe\!\left(V + 2\delta + k_0\bigl(x^{99} + x_1^2 b^2 + 4 m^2 t x^{999}\bigr),\; \iota \mapsto \frac{\mathfrak{z}(\theta_\iota)}{\mathfrak{z}(1)}\right).
+\]
+By the scale hierarchy (\lean{Data.le\_of\_hasLogBound}), $x^{99} + x_1^2 b^2 + 4 m^2 t x^{999} \le \frac{1}{4} b^3$, and since $k_0 \le \frac{4}{b^2} d_T$, we obtain $k_0 \cdot \frac{1}{4} b^3 \le d_T b$, proving~\eqref{eq:heightLe-volume-rows}.
+\end{proof}

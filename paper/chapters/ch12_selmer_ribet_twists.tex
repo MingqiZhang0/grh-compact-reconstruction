@@ -1,0 +1,85 @@
+\section{Selmer Groups, Vandiver-Free Ribet Congruences, and Fit Twisting Families}\label{sec:selmer-ribet}
+
+This chapter reconstructs the complete GAP-8 mechanism that constructs, for each prime $\ell$ and isomorphism $\iota_\ell : \C \simeq \Qellbar$, an $m$-fold anticyclotomic twist $\theta_\iota$ (\lean{Data.exists\_isFitFamily} in \lean{src/New/Selmer/FitTwistsExist.lean}) whose projection-denominator bounds (\lean{denominatorLe\_rowBudget} in \lean{DenominatorBound.lean}) sum over all primes $\ell$ to at most $B_0 = \BB / (mk)$, leaving only the local crystalline-defect bound \lean{block\_defect\_le\_at\_place} (Chapter~\ref{sec:crystalline}, GAP-9) as an explicitly isolated dependency. Detailed step-by-step proofs of all eight modules (A--H) are recorded in \texttt{research/gap08/} and audited in \texttt{verification/GAP08\_MATHEMATICAL\_AUDIT.md}.
+
+\subsection{Quantifier Structure: $\forall \iota\,\exists \theta_\iota$}
+
+We highlight the exact quantifier order of \lean{Data.exists\_isFitFamily}:
+\[
+\forall (\ell, \iota_\ell : \C \simeq \Qellbar),\quad \exists \theta_\iota \in D.\lean{MFoldTwist} \text{ (with $\gcd(\ell, N(Q_\iota)) = 1$)}
+\]
+such that the $m$ powers $\theta_\iota, \theta_\iota^2, \dots, \theta_\iota^m$ simultaneously satisfy the denominator bounds at $(\ell, \iota_\ell)$ for all good-lift spaces $\im(\mathrm{goodLift}(\theta_\iota^j, j))$ and all rank-one lines $\C\Xi_p$, and keep all ramified-pair $L$-value ratios controlled at $(\ell, \iota_\ell)$. The global family height $\HeightLe$ of Chapter~\ref{sec:heights} combines these $\iota$-dependent twists inside one rational product-formula inequality.
+
+\subsection{Module A: Integral Critical-Value Families (\lean{ValueFamilies.lean})}
+
+For every ramified pair $p = (\nu, z) : D.\mathrm{Pair}$, \lean{Data.Pair.exists\_isIntegralMeasure} constructs an integral group-ring measure $F : D.\mathrm{TameChar} \to \C$, a subset $K \subseteq \{0, 1\}$, and $a \in \{0, 1\}$ with $F(1) \neq 0$,
+\[
+F(\vartheta) = F(1)\, N(\vartheta.Q)^a\, \rho_p(\vartheta)^{a+1},
+\]
+and Euler-factor insertion law $F(\vartheta') = F(\vartheta) \prod_{k \in K}\prod_{\epsilon \in \{\pm 1\}}(1 - y^\epsilon q_v^{k - z})$ when $v \notin \vartheta.Q$ is adjoined without changing the character ($y = (p.\nu \cdot \vartheta)^{\mathrm{bc}}(\varpi_v)$):
+\begin{itemize}
+\item For $z \ge 2$, $F = p.\mathrm{intAlgPart}$ (rank-one theta-lift norm, $K = \{0\}$, $a = 0$), with $F(1) \neq 0$ by absolute convergence of $L(z, \nu^{-1})$.
+\item For $z = 1$, $F(\vartheta) = \|M_k \cdot N \cdot \Lambda(\vartheta)\|^2$ is the squared norm of the rank-two determinant period $\Lambda(\vartheta)$ on $U(2)$ ($K = \{0, 1\}$, $a = 1$), where $M_k = D.\mathrm{chosenGroupOrder}$ clears stabilizer denominators and $N$ clears the determinant-kernel denominators.
+\end{itemize}
+Transferring $F$ to the Galois side via Hilbert's Theorem~90 for $U(1)$ and tame Artin reciprocity (\lean{exists\_tameChar\_invAvatar\_eq}) yields an \lean{IsFamily} $(\nu, \mathrm{val})$ (\lean{exists\_isFamily}) satisfying $v_\ell(\nu_i(\sigma_w) - 1) \le v_\ell(q_w - 1)$ at the chosen tame generator $\sigma_w$ ($w \nmid \ell$), and the implication $v_\ell(\mathrm{val}(\tau.Q, \tau.\mathrm{invAvatar})) \le c + v_\ell(\mathrm{val}(\emptyset, 1)) \implies v_\ell(\iota_\ell(\rho_p(\tau, s))) \le c$.
+
+\subsection{Module B: Balanced Rows and Local Selmer Conditions (\lean{RowBalanced.lean}, \lean{CrystallineRank.lean})}
+
+Using the GAP-7 row representations, \lean{finrank\_crysCocycles\_eq\_add\_neg\_jumps} establishes $\rk_O Z_f(L) = \rk_O(L) + \sum_{\sigma \mid w} \#\{\text{negative jumps at }\sigma\}$ from the characteristic-zero Bloch--Kato rank formula over $\Z_\ell$. Via the Artin--Rees graph-subrepresentation construction (\lean{obeyingCocycles.exists\_graph\_subrepresentation}), projective lifting to $L/\ell^m L$, and integral Tate local duality, \lean{relLength\_obeyingCocycles\_le} bounds the relative length of torsion cocycles obeying the matrix relations modulo \lean{crysRels} by $\mathrm{relLength}_O(Z_f(L^\vee(1)), \mathrm{cupOrthogonal})$. Combining spanning lattices, conjugate-self-dual scalar inertia, and tame determinant valuations at $S_g \setminus S_\ell$, \lean{IsRow.eventually\_isBalanced} proves that every row $R$ of rank $n$ admits a balanced lattice (\lean{IsBalanced}) for all large $O$ with
+\[
+\operatorname{normLength}_O\Bigl(\beta + \sum_{b \in \{0, 1\}} v_O\bigl(\det(u(\sigma_w^{(b)}) - I_n)\bigr)\Bigr) \le 10 f n \,\mathrm{crudeUnit}(\ell, D).
+\]
+
+\subsection{Module C: Anticyclotomic Pencils and Simultaneous Twist Selection (\lean{TiltingLemma.lean}, \lean{TwistTheorem.lean}, \lean{TwistForRows.lean})}
+
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Pencils and cost of dropping ties:} A pencil (\lean{IsPencil}) consists of an auxiliary set $J$ with helper prime $P_0 \in J$, anticyclotomic characters $h_w : G_E \to \Z/\ell^N$, and slopes $t_v$ satisfying $h_w(\varphi_v) = \delta_{w, P_0}$ for $v \neq P_0$. Along the line $y_j = 1 + t_j(u - 1)$ ($y_{P_0} = u$, $u^{\ell^k} = 1$, $k + 2M \le N$), commuting tame affine actions show (\lean{IsPencil.length\_le\_of\_drop\_ties}) that dropping ties at $I \subseteq J$ raises the Selmer length mod $\ell^M$ by at most $\sum_{P \in I}\sum_{b} v_{O'}(\det(u \rho(\varphi_P^{(b)}) - I))$.
+\item \emph{Mirror detection and uniform pencils:} If a tied Selmer module mod $a \mid \ell^M$ contains a primitive cocycle and no admissible new prime shortens it, the mirror lemma (\lean{card\_le\_torsion\_of\_isotropic}) and global Poitou--Tate reciprocity (\lean{IsPencil.length\_le\_of\_unseen\_class}) force its length to be $\le \beta$. Otherwise, the tilting lemma (\lean{tilting}) selects a nonzero slope avoiding at most $4n + 2 < |k_O|$ residues that strictly decreases the length mod $\varpi a$ without increasing the length mod $a$. Inducting on $a \mid \ell^M$ yields a bound $J_0$ \emph{independent of $N$} (\lean{exists\_isPencil}).
+\item \emph{Degree-free roots-of-unity specialization:} Using Gauss norms of radii $\rho_j = r^{\ell^{-j}}$ and harmonic-series divergence $\sum_{j < N} \frac{1}{j+1} \to \infty$, \lean{exists\_root\_of\_unity\_eval\_large} and \lean{exists\_roots\_of\_unity\_ellVal\_le} specialize first along the 1D line and then to a single tuple $\zeta \in (O')^J$ of $\ell^N$-th roots of unity keeping all sharp Fitting polynomials (\lean{exists\_sharp\_fitting\_poly}) and value families low for all powers $1 \le d \le m$ simultaneously (\lean{exists\_anticyclotomic\_twist}).
+\item \emph{Project $m$-fold twist:} \lean{exists\_mFoldTwist\_selmerLengthLe} produces a single $\tau \in D.\mathrm{MFoldTwist}$ whose first $m$ powers $\vartheta = \tau^n$ are nontrivial at every $v \in Q$, satisfy \lean{SelmerLengthLe} with bound $(10 f \operatorname{rank}(R_i) + 1)\mathrm{crudeUnit}(\ell, D)$ for all rows $R_i$, and satisfy $\|\iota_\ell(\rho_p(\vartheta, s)^{-1})\|_\ell \le \exp(9\,\mathrm{crudeUnit}(\ell, D)\log \ell)$ for all ramified pairs $p$.
+\end{enumerate}
+
+\subsection{Module D: Uniform Odd Sha and Triangular Primes (\lean{OddShaBound.lean}, \lean{TrianglePrimes.lean}, \lean{TateTwistSteps.lean})}
+
+\begin{itemize}
+\item \emph{Uniform odd $\Sha$ bound (\lean{exists\_length\_shaOdd\_le}):} For $E \subseteq \Q(\zeta_N)$ and $y := N + t + 3$, setting $Y_e := 4\varphi(N)(4 X_e^2)$ (with Coates--Sinnott Stickelberger integers $X_e \le 2^{y^6}$) and $X := (\prod_{e=1}^{t-1} Y_e)^{y^{20}} h_E \le 2^{4(N+t+3)^{27}} h_E$, we prove $\operatorname{length}_O \mathrm{shaOdd}(\ell, E, O, e, n) \le v_O(X)$ for \emph{all} primes $\ell$ (including $\ell = 2$), all $0 \le e < t$, and all $n$: $e = 0$ uses the class group; for $e > 0$, Stickelberger annihilation (\lean{nsmul\_component\_eq\_zero}) kills every odd component by $4 X_e^2$, while small primes ($\ell \le y^2$) use the ray-class-group detecting set of size $\le y^{20}$ (\lean{exists\_detecting\_points\_cocycles}) and large primes ($\ell > y^2$) use Kolyvagin--Rubin Gauss-sum Euler systems (\lean{exists\_detecting\_points\_component}, $\le v_\ell(X_e) + 1$ points per component). Neither Vandiver's conjecture nor any bound on even classes is used.
+\item \emph{Triangular Taylor--Wiles primes and elimination of even classes:} Using cyclotomic separation (\lean{exists\_cycChar\_pow\_sub\_one\_dvd}) and odd Kummer reciprocity laws over $E^+$ (\lean{exists\_isLaw}, using $f \ge 4$), \lean{exists\_isPrimeTriangle} recursively constructs an ordered prime triangle $J = \{1, \dots, t-1\} \times_{\mathrm{lex}} s_0$ at every level $\ell^\nu$ with costs $h_2 h$ and $h_2^{22} h$. In \lean{hasTriangleCost\_tateTwist}, mapping a cocycle $z$ to its odd part $z \circ c - z \in \mathrm{shaOdd}$ has kernel consisting of even classes, which are killed by $4(\chi_{\mathrm{cyc}}^{-e}(\gamma) - 1)^2 \mid \ell^h$ via \lean{IsPrimeTriangle.coboundary} and the Ribet normalizer's coboundary annihilation. Even classes therefore contribute zero uncontrolled $\Sha$ length.
+\end{itemize}
+
+\subsection{Module E: Higher-Rank Ribet Method (\lean{RibetFirstOrder.lean}, \lean{RibetElement.lean})}
+
+Given a trace ideal (\lean{IsTraceIdeal}) containing $p\operatorname{tr}(u_x(g))$ and the tied-prime trace relations $\operatorname{tr}((u_x(\tau_i) - I)u_x(g)) - X_{k(i)}\operatorname{tr}(((T-1)\varepsilon_{k(i)})(u_x(\varphi_i))u_x(g))$ (extended to conjugate-inverses with the \emph{same} variable $X_j$ via \lean{isTraceIdeal\_withConjInv}), \lean{exists\_mem\_fittingIdeal\_block} uses triangular induction on dual cocycle modules under \lean{HasTriangleCost} to place $G \prod_{j \in I} X_j$ in the Fitting ideal with $v_O(G(0)) \le b + (|I| + |s|)v_O(C)$. Working modulo the monomial ideal $\mathfrak{q}$ of monomials not dividing $\prod_{j \in J} X_j$, and combining the blockwise Fitting ideals with the Ribet normalizer (\lean{ribetNormaliser}) and double Cramer's rule (\lean{exists\_ribet\_element\_cramer}, Amitsur integrality), \lean{ribet\_first\_order} constructs $f \in S$ with $f \cdot \beta \in \mathcal{J}$ such that on genuine lifts $\mathcal{X}$, $\beta(x) = 0$ and $[X^d] f(x) = 0$ for every $d < \mathbf{1}_J$, while controlling $v_O([X^{\mathbf{1}_J}] f(\pi))$. Applying this to labelled columns (\lean{ribet\_columns}) and absorbing all tame, odd-$\Sha$, and triangle-prime losses into $h_2^{27}$ yields
+\[
+v_\ell\bigl(M_k^3 \, d\bigr) \le r \cdot \mathrm{rowBudget}(D, \ell)
+:= r\Bigl(h_2^{27}\bigl(\mathrm{crudeUnit}(\ell, D) + v_\ell(X)\bigr) + 4 f \operatorname{loss}(D, \ell)\Bigr),
+\]
+with \lean{sum\_blockLoss\_le} $\le 4 r f \operatorname{loss}(D, \ell)$ discharged unconditionally via \lean{relLength\_obeyingCocycles\_le} and the GAP-9 local crystalline-defect bound \lean{block\_defect\_le\_at\_place} (Theorem~\ref{thm:crystalline-defect}).
+
+\subsection{Module F: Hecke Strings, One-Prime Ties, and Projection Denominators (\lean{HeckeString.lean}, \lean{OnePrimeTie.lean}, \lean{DenominatorBound.lean})}
+
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Weak lifts and Hecke strings:} For any weak lift (where $N_x(g)$ has eigenvalue $1$ for all $g$), Tadi\'c's spherical unitary dual classification (\lean{isRoot\_hecke\_string}) forces the full string $\{\nu_w q_w^i : 0 \le i < n - r\}$ as roots of the Hecke polynomial, and at generic Frobenii the cofactor divides an integral $e$ with $e(1) = 1$ (\lean{eventually\_heckePoly\_eq\_string\_mul}).
+\item \emph{One-prime operator and multilinear coefficient extraction:} At each added Taylor--Wiles prime $w_j$, \lean{exists\_line\_stabilizer\_log} and \lean{one\_prime\_first\_order} (using the quadratic weight $f(x) = -v(x)(v(x) + n!)$ and the transfer of the line-stabilizer character) construct an integral local operator $F_j$ (\lean{BaseLevel.exists\_tie}) using the Tadi\'c--Casselman--CHT chain lemma so that $(2 n!)$ times the deformed trace operator $L$ kills $\mathcal{J}$ and lifts do not move. Because $[X^d]f(x) = 0$ for all $d < \mathbf{1}_J$ on $\mathcal{X}$, \lean{BaseLevel.exists\_diagOp\_mem\_ellIntegralForms} isolates the multilinear coefficient $f_{\mathbf{1}_J}$ as an integral diagonal operator clearing the projection denominator.
+\item \emph{Impostor elimination and \lean{denominatorLe\_rowBudget}:} A generic normalizer $\theta$ makes $\beta(x) \neq 0$ on all non-weak-lifts $x \notin s_{\mathrm{weak}}$, while the tested comparison-form hypothesis (\lean{AuxPair.IsTested}) kills the projection of $y'_b - \operatorname{pr}_Z(y'_b)$ onto every weak-lift impostor $x \in s_{\mathrm{weak}}$. Combining with \lean{norm\_gram\_det\_le\_of\_operators} and tracking the three factors of $M_k = D.\mathrm{chosenGroupOrder}$ establishes \lean{DenominatorLe} with bound $\mathrm{rowBudget}(D, \ell)\log\ell$ unconditionally (using Theorem~\ref{thm:crystalline-defect}).
+\end{enumerate}
+
+\subsection{Modules G \& H: Global Budgets and Fit-Family Existence (\lean{FitTwistsExist.lean})}
+
+For every finite set $T$ of primes, using $\sum_{\ell \in T} v_\ell(a)\log\ell \le \log^+ a$, $\sum_{\ell \in T} 2^{-\ell}\log\ell \le \sum_{n \ge 0} n 2^{-n} = 2$, Minkowski's class-number bound, and the datum scale hierarchy, we prove unconditionally (independently of GAP-9):
+\[
+\sum_{\ell \in T} \mathrm{rowBudget}(D, \ell)\log \ell \le \frac{B_0}{2} + \frac{B_0}{2} = B_0 = \frac{f a (\log b)^3}{m k}
+\qquad \text{and} \qquad
+\sum_{\ell \in T} 9\,\mathrm{crudeUnit}(\ell, D)\log \ell \le x^{999}.
+\]
+
+\begin{theorem}[Existence of a Fit Family of Twists; \lean{Data.exists\_isFitFamily}]\label{thm:fit-family}
+Combining Modules~A--H with the local crystalline-defect bound \lean{block\_defect\_le\_at\_place} established in Chapter~\ref{sec:crystalline} (Theorem~\ref{thm:crystalline-defect}), every admissible datum $D : \lean{Data P}$ admits a family $\theta : \mathcal{P} \to D.\lean{MFoldTwist}$ satisfying \lean{Data.IsFitFamily} (coprimality to $\ell$, denominator budget $\le B_0$ at each lift $1 \le j \le m$ for both good-lift spaces and rank-one lines, and crude-unit height $\le x^{999}$ for ramified-pair inverse ratios).
+\end{theorem}
+
+\begin{proof}
+At each $\kappa = (\ell, \iota_\ell) \in \mathcal{P}$, GAP-7 (\lean{exists\_hasRow\_auxPair} and \lean{exists\_row\_for\_all\_twists}) provides a finite collection of twist-free rows covering all good eigensystems across $1 \le j \le m$ (transferred across $j$ via the validated trace transfer of Chapter~\ref{sec:enough-forms}) and all rank-one pairs $(p, j)$. Module~C (\lean{exists\_mFoldTwist\_selmerLengthLe}) selects a single $\theta_\kappa \in D.\mathrm{MFoldTwist}$ at modulus $M = \lfloor D.r \cdot \mathrm{rowBudget}(D, \ell)\rfloor + 1$; Module~F (\lean{denominatorLe\_rowBudget}) establishes all denominator bounds with $\gamma(\ell) = \mathrm{rowBudget}(D, \ell)\log\ell$ (with \lean{sum\_blockLoss\_le} discharged by Theorem~\ref{thm:crystalline-defect}); and Module~G verifies both global prime sums $\le B_0$ and $\le x^{999}$.
+\end{proof}
+
+\begin{remark}[Verification Boundaries]\label{gap:selmer-ribet}
+Theorem~\ref{thm:fit-family} depends on the Galois attachment and labelled local compatibility inputs of Chapter~\ref{sec:galois-reps} together with the crystalline-defect bound \lean{block\_defect\_le\_at\_place} of Chapter~\ref{sec:crystalline}. Under the current source-fidelity assessment (\texttt{verification/SOURCE\_FIDELITY\_COMPLETION\_REPORT.md}), the crystalline branch inequalities and letter-root compatibility have been repaired, while the completeness of parts of the integral fit-family construction and labelled ramified compatibility remains an undetermined verification interface.
+\end{remark}

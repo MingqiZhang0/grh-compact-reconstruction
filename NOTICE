@@ -1,0 +1,12 @@
+GRH-Compact Mathematical Reconstruction (Conjectural Reconstruction — Not Peer Reviewed)
+
+This repository contains an independent AI-assisted conventional mathematical reconstruction
+studying the `grh-compact` Lean 4 formalization:
+  https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact
+  Commit: 72fead102f663d5c7a407964a13dc0cf9d977207
+
+Upstream `grh-compact` is Copyright 2026 Anthropic, PBC, licensed under the Apache License, Version 2.0,
+and is a rewriting of Levent Alpöge's Lean proof (with Claude; see https://alpo.ge/remark.pdf).
+This repository does not include upstream Lean source files or Mathlib build artifacts.
+All upstream Lean declaration names and mathematical structures referenced herein are attributed
+to the upstream project and its authors.

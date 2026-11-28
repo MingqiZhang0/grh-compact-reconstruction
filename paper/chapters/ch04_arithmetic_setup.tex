@@ -1,0 +1,145 @@
+\section{Arithmetic Setup, Cyclotomic CM Tower, and Existence of Admissible Data}\label{sec:arithmetic-setup}
+
+This chapter reconstructs the arithmetic data package \lean{Data P} (\lean{src/New/Data/AdmissibleData.lean}, \lean{Magnitudes.lean}, \lean{Weights.lean}, \lean{DataExist.lean}, \lean{src/New/Seesaw/IndexTypes.lean}, and \lean{src/Lib/Analytic/Primes/AuxiliaryPrimes.lean}) and proves that admissible data exist for every fixed base parameter pair $P = (N_0, d)$ and all sufficiently large $x$ (\lean{exists\_data}).
+
+\subsection{Base Parameters $P = (N_0, d)$ and the Imaginary Quadratic Field $K$}
+
+\begin{definition}[Base Parameters; \lean{Parameters}]\label{def:parameters}
+A \emph{base parameter pair} $P = (N_0, d)$ consists of an integer $N_0 \ge 1$ and a rational prime $d$ such that
+\begin{equation}\label{eq:base-params}
+18480 \mid N_0 \qquad (18480 = 2^5 \cdot 3 \cdot 5 \cdot 7 \cdot 11) \qquad \text{and} \qquad d \equiv \frac{N_0}{2} - 1 \pmod{N_0}.
+\end{equation}
+Let $K := \Q(\sqrt{-d})$, and let $\chi_d(n) := \left(\frac{n}{d}\right)$ be the Legendre symbol modulo $d$.
+\end{definition}
+
+\begin{lemma}[Arithmetic Properties of $P = (N_0, d)$]\label{lem:base-param-props}
+For any base parameter pair $P = (N_0, d)$:
+\begin{enumerate}[label=(\alph*)]
+\item $d \equiv 15 \pmod{16}$ (in particular $d \equiv 7 \pmod 8$ and $d > 64$), $\gcd(N_0, d) = 1$, $K$ has fundamental discriminant $-d$, $\OO_K = \Z[\frac{1 + \sqrt{-d}}{2}]$, and $\OO_K^\times = \{\pm 1\}$.
+\item Every prime $p \mid 6N_0$ (in particular every prime $p \le 11$) splits in $K$, i.e.\ $\chi_d(p) = +1$. Consequently, every prime $p$ with $\chi_d(p) \neq 1$ satisfies $p \ge 13$.
+\item For every integer $n \ge 0$, $d^n \not\equiv -1 \pmod{N_0}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Since $32 \mid N_0$, $16 \mid (N_0/2)$, so $d \equiv N_0/2 - 1 \equiv -1 \equiv 15 \pmod{16}$. Any prime $p \mid \gcd(N_0, d)$ would divide $N_0/2 - d \equiv 1 \pmod{N_0/2}$ if $p$ is odd, impossible, and $d$ is odd. Thus $\gcd(N_0, d) = 1$, $-d \equiv 1 \pmod 4$ is fundamental, and $d \ge 15 > 4$ forces $\OO_K^\times = \{\pm 1\}$.
+
+(b) For $p = 2$, $d \equiv 7 \pmod 8$ gives $\chi_d(2) = +1$. For any odd prime $p \mid 6N_0$, since $N_0 \mid 2(d + 1)$ and $6 \mid N_0$, we have $p \mid \frac{d + 1}{4} = \Norm_{K/\Q}(\frac{1 + \sqrt{-d}}{2})$, so $-d \equiv 1 \pmod p$ is a nonzero square modulo $p$, whence $\left(\frac{-d}{p}\right) = +1$; since $d \equiv 3 \pmod 4$, quadratic reciprocity gives $\chi_d(p) = \left(\frac{p}{d}\right) = \left(\frac{-d}{p}\right) = +1$. Since $18480 = 2^5\cdot 3\cdot 5\cdot 7\cdot 11 \mid N_0$, all primes $p \le 11$ split, so any non-split prime satisfies $p \ge 13$.
+
+(c) Since $N_0/2$ is even, $(N_0/2 - 1)^2 \equiv 1 \pmod{N_0}$, so $d^n \equiv 1 \pmod{N_0}$ for even $n$ and $d^n \equiv N_0/2 - 1 \not\equiv -1 \pmod{N_0}$ for odd $n$.
+\end{proof}
+
+\subsection{The Cyclotomic CM Field $E$, Infinite Places $\Phi$, \texttt{tops}, and \texttt{thick}}
+
+Given $P = (N_0, d)$ and a positive integer $s$, define the tower degree and cyclotomic conductor
+\begin{equation}\label{eq:tower-deg}
+D_{\mathrm{tow}}(s) := 3^{\lfloor \log_3 s \rfloor + 5} \cdot 2^s, \qquad N_1 := N_0 \cdot D_{\mathrm{tow}}(s), \qquad M_\omega(s) := (N_0 d)^{s + 6}.
+\end{equation}
+Define the abelian CM field $E := K(\zeta_{N_1}) \subset \Q(\zeta_{N_1 d})$. Since the only prime factors of $D_{\mathrm{tow}}(s)$ are $2$ and $3$, $\gcd(N_1, d) = 1$; thus $K \cap \Q(\zeta_{N_1}) = \Q$ (as $d$ ramifies in $K$ and is unramified in $\Q(\zeta_{N_1})$). Hence
+\[
+\Gal(E/K) \xrightarrow{\;\sim\;} \Gal(\Q(\zeta_{N_1})/\Q) \xrightarrow{\;\sim\;} (\Z/N_1\Z)^\times, \qquad [E:\Q] = 2\varphi(N_1) = 2f,
+\]
+where the number of complex places of $E$ is $f = |\Phi| = \varphi(N_1) = \varphi(N_0)\, D_{\mathrm{tow}}(s)$ (since $6 \mid N_0$). Fixing a complex embedding of $K$ identifies the set $\Phi$ of infinite places of $E$ with the group $\Gal(E/K) \cong (\Z/N_1\Z)^\times$, written multiplicatively; for an integer $\nu$ coprime to $N_1$, we write $\mathrm{placeOfInt}(\nu) \in \Phi$ for the element corresponding to $\nu \pmod{N_1}$.
+
+\begin{definition}[Tops and Thick Places]\label{def:tops-thick}
+The set of \emph{top places} is
+\[
+\mathrm{tops} := \{\tau \in \Phi : \tau \equiv 1 \pmod{N_0}\}, \qquad \#\mathrm{tops} = D_{\mathrm{tow}}(s) = \frac{f}{\varphi(N_0)}.
+\]
+A finite subset $\mathrm{thick} \subseteq \Phi$ satisfies the \emph{coset and three-term conditions} (\lean{thick\_eq\_neg\_one\_mod}, \lean{three\_term}) if:
+\begin{enumerate}[label=(\arabic*)]
+\item every $\sigma \in \mathrm{thick}$ satisfies $\sigma \equiv -1 \pmod{N_0 \cdot 3^{\lfloor \log_3 s \rfloor + 5}}$;
+\item letting $\varphi : \Phi \to (\Z/2^{s+1}\Z)^\times$ (or modulo the $2$-part of $N_1$) be the projection to the $2$-primary quotient, for all integers $0 < i < j \le 324 s$ and all $\sigma, \tau, \rho \in \mathrm{thick}$,
+\begin{equation}\label{eq:three-term}
+\varphi(\tau/\sigma)^j = \varphi(\rho/\sigma)^i \implies \varphi(\tau/\sigma) = 1.
+\end{equation}
+\end{enumerate}
+\end{definition}
+
+\begin{proposition}[Multi-Equation Behrend Construction; \lean{exists\_three\_term\_free}]\label{prop:behrend}
+Let $\varphi : G \to H$ be a homomorphism of abelian groups, $c, g \in G$, and $n, M, L \ge 1$ integers such that $(LM)^n \le \ord(\varphi(g))$. Then there exists a finite subset $T \subseteq \{c g^e : e \in \N\}$ such that
+\[
+|T| \ge \frac{M^n}{n M^2}
+\]
+and for all $0 < i < j \le L$ and $\sigma, \tau, \rho \in T$, $\varphi(\tau/\sigma)^j = \varphi(\rho/\sigma)^i \implies \varphi(\tau/\sigma) = 1$.
+\end{proposition}
+
+\begin{proof}
+Consider the integer box $B := \{0, 1, \dots, M - 1\}^n \subset \Z^n$. For every $v \in B$, $\|v\|_2^2 = \sum_{\ell=1}^n v_\ell^2 \in \{0, 1, \dots, n(M - 1)^2\}$, so by the pigeonhole principle there exists $k \in \{0, \dots, n M^2 - 1\}$ such that the sphere $S_k := \{v \in B : \|v\|_2^2 = k\}$ has cardinality $|S_k| \ge M^n / (n M^2)$. Define the base-$LM$ encoding $\iota(v) := \sum_{\ell=0}^{n-1} v_\ell (LM)^\ell \in [0, (LM)^n)$ and set $T := \{c g^{\iota(v)} : v \in S_k\}$. Since $(LM)^n \le \ord(\varphi(g))$, the map $v \mapsto \varphi(g)^{\iota(v)}$ is injective on $\{0, \dots, LM - 1\}^n$, so $|T| = |S_k| \ge M^n/(n M^2)$.
+
+Suppose $\sigma = c g^{\iota(u)}$, $\tau = c g^{\iota(v)}$, $\rho = c g^{\iota(w)} \in T$ satisfy $\varphi(\tau/\sigma)^j = \varphi(\rho/\sigma)^i$ with $0 < i < j \le L$. Writing $j = i + a$ with $a \ge 1$, this means $\varphi(g)^{(i+a)\iota(v)} = \varphi(g)^{i \iota(w) + a \iota(u)}$. Because every coordinate of $(i+a)v$ and $iw + au$ lies in $[0, j(M-1)] \subset [0, LM)$, there are no carries in base $LM$, and injectivity of $e \mapsto \varphi(g)^e$ on $[0, (LM)^n)$ forces $(i+a)v = i w + a u$ coordinatewise in $\Z^n$. Taking squared $\ell^2$-norms and using $\|u\|_2^2 = \|v\|_2^2 = \|w\|_2^2 = k$:
+\[
+\sum_{\ell=1}^n (i+a)\bigl(a(u_\ell - v_\ell)^2 + i v_\ell^2\bigr) = \sum_{\ell=1}^n i(i w_\ell^2 + a u_\ell^2) \implies (i+a) a \|u - v\|_2^2 = 0.
+\]
+Since $a > 0$ and $i + a > 0$, $u = v$, so $\tau = \sigma$ and $\varphi(\tau/\sigma) = 1$.
+\end{proof}
+
+\subsection{Scales, Ranks, Weights, Auxiliary Primes, and the Level Prime $N$}
+
+\begin{definition}[Admissible Data Package; \lean{Data P}]\label{def:admissible-data}
+Fix $P = (N_0, d)$ and let $C_P \ge 64$ be the explicit constant \lean{Parameters.c P} depending only on $P$ (bounding $N_0$, $d$, $|\ell_d|$, and the cyclotomic derivative constant at $N_0$). An \emph{admissible data package} $D : \lean{Data P}$ consists of real scales $x = e^{\log x}$, $x_1 = e^{\log x_1}$, $b = e^{\log b}$, integers $s, m, r \ge 1$, a subset $\mathrm{thick} \subseteq \Phi$, two primes $g_0 \neq g_1$, and an integer $\pi_G \in \OO_K$ such that:
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Scale hierarchy:}
+\begin{equation}\label{eq:scale-hierarchy}
+10^{12} C_P \le \log\log b, \quad (\log b)^{100} \le x, \quad x^{10^6} \le x_1, \quad x_1^{10^6} \le b, \quad (\log x_1)^6 \le \log b.
+\end{equation}
+\item \emph{Ranks and chain length:} $m = 2^{e_m + 1} \in [\sqrt{x}, 2\sqrt{x}]$, $s = 22(e_m + 1) \le 32\log x$, $r = 3^{e_r + 1} \in [x^5, 3x^5]$. We set
+\begin{equation}\label{eq:ranks}
+k := r + 1 - m, \qquad t := 5r, \qquad n_j := k + j(t + 1), \qquad \varrho := \frac{m}{2} - 1, \qquad h_2 := r^8, \qquad h := 2h_2.
+\end{equation}
+\item \emph{Thick set:} $\mathrm{thick} \subseteq \Phi$ satisfies Definition~\ref{def:tops-thick}(1)--(2).
+\item \emph{Auxiliary primes $g_0 \neq g_1$:} $g_0, g_1 \in [b^{10}, b^{11}]$ are distinct primes with $g_i \equiv 1 \pmod{N_1 d}$ and $M_\omega(s)^2 \mid (g_i - 1)$, and $\pi_G \in \OO_K$ satisfies $\pi_G \overline{\pi_G} = g_0 g_1 =: g \in [b^{20}, b^{22}]$.
+\item \emph{Prime windows:} For every $U \in [100\log b, 2^s]$, there exists a prime $p \equiv 1 \pmod{M_\omega(s)^2}$ with $\log p \in [U, U + \sqrt{\log b}]$.
+\end{enumerate}
+From these data we define:
+\begin{itemize}
+\item the rounded weights $a := N_1 \lceil xb / N_1\rceil \in [xb, xb + N_1]$, $b_1 := N_1\lceil (a/x)/N_1\rceil$, $b_2 := N_1\lceil (a/x_1)/N_1\rceil$;
+\item the nominal weight $w(\sigma) := a/x$ if $\sigma \in \mathrm{thick}$ and $a/x_1$ if $\sigma \notin \mathrm{thick}$, and integer step weights $w_j(\sigma) := b_1 + jh + h_2$ ($\sigma \in \mathrm{thick}$) or $b_2 + jh + h_2$ ($\sigma \notin \mathrm{thick}$);
+\item the logarithmic level target
+\begin{equation}\label{eq:logLevelTarget}
+\lambda := m\left(\frac{1}{f}\sum_{\sigma \in \Phi} \log w(\sigma)\right) + (m - 1)\log\!\left(\frac{g\,\rd_E}{2\pi}\right) - \frac{15}{2}\log b \in [m\log b, 29 m\log b],
+\end{equation}
+where $\rd_E = |\Delta_{E/\Q}|^{1/(2f)} \in [x^{10}, x^{12}]$ is the root discriminant of $E$ (\lean{hasLogBound\_rootDisc});
+\item the \emph{level prime} $N \equiv 1 \pmod{M_\omega(s)^2}$ chosen via~(5) with $\log N \in [\lambda, \lambda + \sqrt{\log b}]$ (hence $\log N \in [m\log b, 30 m\log b]$), together with $\pi \in \OO_E$ satisfying $\pi\bar{\pi} = N$ (\lean{exists\_pi\_mul\_star}).
+\end{itemize}
+\end{definition}
+
+\begin{lemma}[Class-Group Pigeonhole; \lean{exists\_mul\_principal}]\label{lem:pigeonhole-principal}
+Let $K$ be a number field of class number $h_K$, and let $(I_i, J_i)$ ($0 \le i \le h_K$) be $h_K + 1$ pairs of prime ideals of $\OO_K$ such that $I_i J_i$ is principal for every $i$. Then there exist $i \neq j$ such that $I_i J_j$ is principal.
+\end{lemma}
+
+\begin{proof}
+By the pigeonhole principle on the $h_K + 1$ ideal classes $[I_i] \in \mathrm{Cl}(K)$, there exist $i \neq j$ with $[I_i] = [I_j]$. Then $[I_i J_j] = [I_j J_j] = 1$, so $I_i J_j$ is principal.
+\end{proof}
+
+\begin{proposition}[Prime in a Long Window Modulo $M^k$; \lean{exists\_prime\_modEq\_one\_log\_mem}]\label{prop:prime-window}
+Let $M \ge 1$ be an integer divisible by $4$, and let $A \ge 1$. For all sufficiently large $W > 0$, all integers $k \ge 2$ with $M^k \le W^A$, and all $U \in [W, W^A]$, there exists a prime $p \equiv 1 \pmod{M^k}$ such that $\log p \in [U, U + W]$.
+\end{proposition}
+
+\begin{proof}
+Use the unconditional Siegel--Walfisz theorem in its uniform form $\psi(Y;q,1)=Y/\varphi(q)+O_{A,B}(Y(\log Y)^{-B})$ for $q\le(\log Y)^A$ (\cite[Proposition~4.2]{Green2005Primes}, in the equivalent von Mangoldt normalization). Put $Y=e^U$ and $q=M^k$. Since $q\le W^A\le U^A$, it applies at $Y$ and $2Y$. The main term in their difference is $Y/\varphi(q)\ge Y/U^A$, whereas the error is $O_{A,B}(Y/U^B)$. Take $B>A+1$. Removing prime powers costs $O(Y^{1/2}(\log Y)^2)$, so the progression contains a prime in $(Y,2Y]$ for all sufficiently large $W$, uniformly in $k$ and $U\ge W$. Since $\log 2<W$, this proves the window assertion. Only an eventual threshold is used in the admissible-data construction.
+\end{proof}
+
+\begin{theorem}[Existence of Admissible Data; \lean{exists\_data}]\label{thm:exists-data}
+Fix a base parameter pair $P = (N_0, d)$ and $\varepsilon \in (0, \tfrac{1}{100})$. For all sufficiently large $x > 0$, there exists an admissible data package $D : \lean{Data P}$ with $D.x = x$, $\log D.x_1 = x^{\varepsilon/6} \ge (10^6 \log x)^2$, $\log\log D.b = \varepsilon \log x$, and $\#D.\mathrm{thick} \ge D_{\mathrm{tow}}(D.s)/\log D.b$.
+\end{theorem}
+
+\begin{proof}
+Set $W := x^{\varepsilon/6}$ (so $\log b = W^6 = x^\varepsilon$, $\log x_1 = W$, and $\log\log b = \varepsilon \log x$), and fix an integer $n > \max(6, 99 N_0 d / (\varepsilon/6))$. For large $x$:
+\begin{enumerate}[label=(\arabic*)]
+\item Choose $e_m, e_r \ge 0$ so that $m = 2^{e_m + 1} \in [\sqrt{x}, 2\sqrt{x}]$ and $r = 3^{e_r + 1} \in [x^5, 3x^5]$, and set $s = 22(e_m + 1) \le 32\log x$. Then $M_\omega(s)^2 = (N_0 d)^{2(s+6)} \le W^n$ and $2^s \le W^n$.
+\item Since $4 \mid N_0 d$, Proposition~\ref{prop:prime-window} with $M = N_0 d$ and $A = n$ applies at scale $W$ to produce primes $p \equiv 1 \pmod{M_\omega(s)^2}$ in every window $[U, U + W]$ with $U \in [W, W^n]$ (and since $W \le \sqrt{\log b} = W^3$, this verifies Definition~\ref{def:admissible-data}(5) for all $U \in [100\log b, 2^s]$).
+\item Picking $h_K + 1$ disjoint windows $[10 W^6 + 2i W, 10 W^6 + (2i + 1)W]$ ($0 \le i \le h_K$) yields $h_K + 1$ distinct split primes $p_i \in [b^{10}, b^{11}]$ congruent to $1 \pmod{M_\omega(s)^2}$. Factoring $(p_i)\OO_K = I_i J_i$ and applying Lemma~\ref{lem:pigeonhole-principal} yields $i \neq j$ with $I_i J_j = (\pi_G)$ principal; setting $g_0 = p_i$, $g_1 = p_j$ gives $\pi_G \overline{\pi_G} = g_0 g_1$.
+\item Apply Proposition~\ref{prop:behrend} with $G = \Phi$, $H = (\Z/2^{s+1}\Z)^\times$, $c = \mathrm{placeOfInt}(-1)$, $g = \mathrm{placeOfInt}(N_0 3^{\lfloor \log_3 s\rfloor + 5} + 1)$, $L = 324 s$, dimension $n$, and $M = 2^k$ chosen so that $(2^k)^n \asymp 2^s / W$. The order of $1+N_0 3^{\lfloor\log_3 s\rfloor+5}$ modulo $2^{s+1}$ is $2^{s+1-v_2(N_0)}$ for large $s$, by the $2$-adic lifting-the-exponent formula, since $4\mid N_0$. Hence $(LM)^n\ll_{P,n}s^n2^s/W$ is eventually below that order. The resulting set $T = \mathrm{thick}$ satisfies Definition~\ref{def:tops-thick} and $\#\mathrm{thick}\ge M^n/(nM^2)$. Here $M^n\gg_n 2^s/W$ and $M^2\le (2^s)^{2/n}\le W^2$. Since $D_{\mathrm{tow}}(s)=3^{\lfloor\log_3 s\rfloor+5}2^s\ll s2^s$ and $s=O(\log x)$, this cardinality is eventually at least $D_{\mathrm{tow}}(s)/W^6$.
+\end{enumerate}
+All scale inequalities~\eqref{eq:scale-hierarchy} hold for large $x$: since $\log x_1 = x^{\varepsilon/6}$ and $\log b = x^\varepsilon$, we have $(\log x_1)^6 = x^\varepsilon = \log b$ (equality) and $\log x_1=W$ eventually exceeds $(10^6\log x)^2$. Also $10^6 W\le W^6$, $\varepsilon\log x\ge10^{12}C_P$, and $100\varepsilon<1$ gives $(\log b)^{100}\le x$.
+\end{proof}
+
+\subsection{Hermitian Spaces, Unitary Groups, and the Good Idempotent $e_0$}
+
+We record the geometric objects attached to $D : \lean{Data P}$ (\lean{IndexTypes.lean}, \lean{GoodIdempotent.lean}, \lean{ColumnDefs.lean}):
+\begin{itemize}
+\item \emph{Principal different and Weil splitting (\lean{Different.lean}, \lean{WeilDataOfE.lean}):} The different $\mathfrak{D}_{E/\Q} = (\varpi_E)$ is principal with purely imaginary generator $\varpi_E$, giving $\rd_E \in [x^{10}, x^{12}]$ and an explicit metaplectic splitting character $\upsilon$ on $\A_E^\times / E^\times$.
+\item \emph{Hermitian spaces:} $X_j$ ($0 \le j \le m$) are totally positive definite standard Hermitian spaces over $E$ of rank $n_j = k + j(t + 1)$; in particular $\rk X_0 = k$. The space $Y_0$ has rank $r = k + 2\varrho + 1$ with $\varrho$ hyperbolic planes, $X_0$, and a middle vector (\lean{Data.shape}); $Y_j$ ($0 \le j \le m$) has rank $r + jt$, ending at totally definite $Y_m$ of rank $r + mt = n_m - 1$.
+\item \emph{Finite level group $\GG$ and good idempotent $e_0$:} Above $\overline{\pi_G}$ lie $2f$ primes of $\OO_E$ ($f$ above $g_0$, $f$ above $g_1$), each of residue degree $1$. Let $\GG := \prod_{i \in \{0, 1\}}\prod_{w \in \mathrm{Chosen}_i} \GL_r(\F_w)$. A tuple $c = (c_w)$ of monic degree-$r$ polynomials over $\F_w$ is \emph{good} (\lean{goodTupleFamilies}) if no root of any $c_w$ has multiplicative order dividing $M_\omega(s)$ and for each $i \in \{0, 1\}$ at least one $c_w$ above $g_i$ is irreducible over $\F_{g_i}$. The central idempotent $e_0 := \sum_{c \text{ good}} \mathrm{tupleIdem}(c) \in \C[\GG]$ cuts out $\mathrm{rows}$ inside the cusp forms on $\Ugp(Y_0)$ of level $K(g)$.
+\end{itemize}

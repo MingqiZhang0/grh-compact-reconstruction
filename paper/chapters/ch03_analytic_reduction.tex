@@ -1,0 +1,433 @@
+\section{Analytic Reduction: Polar Remainders, Quadratic Twists, and One-Sided Landau Theory}\label{sec:analytic-reduction}
+
+In this chapter we reconstruct the complete analytic reduction of Theorem~\ref{thm:grh-halfplane} to a one-sided power-saving upper bound on weighted non-split primes in the residue class $1 \pmod{N_0}$, together with the polar moment window inequality used to eliminate the auxiliary scale $x_1$. Every proof in this chapter is reconstructed directly from \lean{src/New/Endgame/PrimeError.lean}, \lean{src/Lib/Analytic/Landau/PolarLandau.lean}, \lean{src/Lib/Analytic/DirichletTheta/MellinTheta.lean}, \lean{src/Lib/Analytic/PolyaVinogradov/PolyaVinogradov.lean}, \lean{src/Lib/Analytic/QuadraticTwist/ZeroFreeTwist.lean}, and \lean{src/New/Endgame/OneSidedCriterion.lean}. None of the arguments assume GRH, the absence of real (Siegel) zeros, or unproved zero-density estimates.
+
+\subsection{The Weighted Non-Split Prime Remainder $R_{d, M}(x)$}
+
+Let $M \ge 1$ be an integer and let $d$ be an odd prime satisfying $\gcd(M, d) = 1$ and $d \equiv 7 \pmod 8$. Let $\chi_d(n) := \left(\frac{n}{d}\right)$ denote the Legendre symbol modulo $d$ (\lean{chiK d}). Since $d \equiv 7 \pmod 8$, $\chi_d$ is a primitive odd quadratic Dirichlet character modulo $d$ with $\chi_d(-1) = -1$ and $\chi_d(2) = +1$, coinciding with the Kronecker character of the imaginary quadratic field $K = \Q(\sqrt{-d})$ of fundamental discriminant $-d$.
+
+For any Dirichlet character $\xi$ modulo $M$, define its \emph{entire $L$-function} $\widetilde{L}(s, \xi)$ (\lean{entireL}) by
+\begin{equation}\label{eq:entireL}
+\widetilde{L}(s, \xi) := \begin{cases}
+L(s, \xi) & \text{if } \xi \neq \chi_{0, M}, \\
+(s - 1)\,L(s, \chi_{0, M}) & \text{if } \xi = \chi_{0, M},
+\end{cases}
+\end{equation}
+extended holomorphically to $s = 1$ when $\xi = \chi_{0, M}$ by $\widetilde{L}(1, \chi_{0, M}) = \prod_{p \mid M}(1 - p^{-1}) \neq 0$. Then $\widetilde{L}(s, \xi)$ is entire on $\C$ and nonvanishing on $\{\RePart(s) \ge 1\}$ (\lean{analyticAt\_entireL}, \lean{entireL\_ne\_zero}; cf.\ \cite[Chapter~13]{Davenport2000}).
+
+For any $\xi \pmod M$ and odd prime $d$ with $\gcd(M, d) = 1$, define the quadratic twist $\xi \otimes \chi_d$ (\lean{quadTwist}) modulo $Md$ by $(\xi \otimes \chi_d)(n) = \xi(n)\left(\frac{n}{d}\right)$. By the Chinese Remainder Theorem, picking $a \in (\Z/d\Z)^\times$ with $\left(\frac{a}{d}\right) = -1$ and $n \equiv 1 \pmod M$, $n \equiv a \pmod d$ gives $(\xi \otimes \chi_d)(n) = -1 \neq 1$, so $\xi \otimes \chi_d$ is \emph{never} principal (\lean{quadTwist\_ne\_one}). Hence $\widetilde{L}(s, \xi \otimes \chi_d) = L(s, \xi \otimes \chi_d)$ for every $\xi \pmod M$.
+
+\begin{definition}[Weighted Non-Split Prime Remainder]\label{def:primeError}
+For $M \ge 1$ and $d \equiv 7 \pmod 8$ prime with $\gcd(M, d) = 1$:
+\begin{enumerate}[label=(\arabic*)]
+\item Define the non-negative arithmetic weight (\lean{lambdaClass})
+\begin{equation}\label{eq:lambdaClass}
+\lambda_{d, M}(n) := \mathbf{1}_{n \equiv 1 \pmod M}\, \Lambda(n)\bigl(1 - \chi_d(n)\bigr) \qquad (n \ge 1),
+\end{equation}
+where $\Lambda$ is the von Mangoldt function. Then $0 \le \lambda_{d, M}(n) \le 2\Lambda(n) \le 2\log n \le 2n$.
+\item Define the mean logarithmic derivative (\lean{logDerivMean})
+\begin{equation}\label{eq:logDerivMean}
+\MM_{d, M}(s) := \frac{1}{\varphi(M)} \left( \sum_{\xi \pmod M} \left( \frac{\widetilde{L}'}{\widetilde{L}}(s, \xi \otimes \chi_d) - \frac{\widetilde{L}'}{\widetilde{L}}(s, \xi) \right) - 1 \right).
+\end{equation}
+\item For real $x > 0$, define the normalized remainder (\lean{primeError})
+\begin{equation}\label{eq:primeError-def}
+R_{d, M}(x) := \sum_{1 \le n \le x} \lambda_{d, M}(n)\left(\frac{1}{n} - \frac{1}{x}\right) - \frac{\log x}{\varphi(M)} - \RePart\bigl(\MM_{d, M}(1)\bigr).
+\end{equation}
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}[Exact Finite Identity and $M = 1$ Constant; \lean{primeError\_eq\_sum}, \lean{re\_logDerivMean\_one}]\label{lem:primeError-identities}
+Let $u_+ := \max(u, 0)$.
+\begin{enumerate}[label=(\alph*)]
+\item For every integer $A \ge 1$ and every real $z \in (0, A]$,
+\begin{equation}\label{eq:primeError-finite}
+R_{d, M}(z) = \frac{1}{A} \sum_{n=1}^{A} \lambda_{d, M}(n)\left(\frac{A}{n} - \frac{A}{z}\right)_+ - \frac{\log z}{\varphi(M)} - \RePart\bigl(\MM_{d, M}(1)\bigr).
+\end{equation}
+\item When $M = 1$, letting $\gamma$ denote Euler's constant and defining the Chowla--Selberg constant
+\begin{equation}\label{eq:chowla-const}
+\ell_d := \gamma - \RePart\frac{L'}{L}(1, \chi_d),
+\end{equation}
+one has
+\begin{equation}\label{eq:M-one-const}
+\RePart\bigl(\MM_{d, 1}(1)\bigr) = -1 - \ell_d.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(a), if $1 \le n \le z$ then $\frac{A}{n} - \frac{A}{z} \ge 0$, so $\frac{1}{A}(\frac{A}{n} - \frac{A}{z})_+ = \frac{1}{n} - \frac{1}{z}$; if $z < n \le A$ then the positive part vanishes. Comparing with~\eqref{eq:primeError-def} gives~\eqref{eq:primeError-finite}.
+
+For~(b), when $M = 1$ there is only the trivial character $\xi = \mathbf{1}$, for which $\widetilde{L}(s, \mathbf{1}) = (s - 1)\zeta(s) = 1 + \gamma(s - 1) + O((s - 1)^2)$ near $s = 1$, so $\frac{\widetilde{L}'}{\widetilde{L}}(1, \mathbf{1}) = \gamma$. Substituting into~\eqref{eq:logDerivMean} with $\varphi(1) = 1$ yields $\RePart(\MM_{d, 1}(1)) = \RePart\frac{L'}{L}(1, \chi_d) - \gamma - 1 = -1 - \ell_d$.
+\end{proof}
+
+\subsection{Polar Laplace Transforms and Landau's Lemma With Real Poles}
+
+\begin{definition}[Polar Functions; \lean{IsPolar}]\label{def:polar}
+A measurable function $E : \R \to \R$ is called \emph{polar} with residue function $r : \C \to \C$ if there exist a constant $C > 0$ and a meromorphic function $\Phi$ on $\C$ such that:
+\begin{enumerate}[label=(\roman*)]
+\item $|E(v)| \le C e^v$ for all $v \ge 0$;
+\item for all $s \in \C$ with $\RePart(s) > 2$, $\Phi(s) = \int_0^\infty E(v) e^{(1 - s)v}\,dv$;
+\item $\Phi$ is holomorphic on an open neighborhood of $\{\RePart(s) \ge 1\}$, with its holomorphic value at $s=1$ if the continuation initially has a removable singularity there. In the frozen formulation the pointwise product $(s-1)\Phi(s)$ is analytic there. Its value at $1$ is zero because $\Phi$ takes a finite complex value there. The Taylor expansion of the product is therefore divisible by $s-1$, giving the same holomorphic continuation.
+\item for every $\rho \in \C$ with $\RePart(\rho) > 0$, $\lim_{z \to \rho} (z - \rho)\Phi(z) = r(\rho)$.
+\end{enumerate}
+\end{definition}
+
+\begin{proposition}[Polarity of $R_{d, M}(e^v)$; \lean{isPolar\_primeError}]\label{prop:polar-primeError}
+Let $M \ge 1$ and let $d \equiv 7 \pmod 8$ be prime with $\gcd(M, d) = 1$. Then $E(v) := R_{d, M}(e^v)$ is polar with meromorphic Laplace transform
+\begin{equation}\label{eq:Phi-formula}
+\Phi(s) = \frac{\MM_{d, M}(s)/s - \kappa}{s - 1}, \qquad \kappa := \RePart\bigl(\MM_{d, M}(1)\bigr),
+\end{equation}
+which is analytic on an open neighborhood of $\{\RePart(s) \ge 1\}$, and residue function $r$ with $r(1)=0$ and, for $\RePart(\rho)>0$ and $\rho\ne1$,
+\begin{equation}\label{eq:residue-formula}
+r(\rho) = \frac{1}{\varphi(M)\,\rho(1 - \rho)} \sum_{\xi \pmod M} \Bigl(\ord_{s=\rho} \widetilde{L}(s, \xi) - \ord_{s=\rho} \widetilde{L}(s, \xi \otimes \chi_d)\Bigr).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Set $S_0(y) := \sum_{1 \le n \le y} \frac{\lambda_{d, M}(n)}{n}$ and $S_1(y) := \frac{1}{y}\sum_{1 \le n \le y} \lambda_{d, M}(n)$. Since $0 \le \lambda_{d, M}(n) \le 2n$, for all $v \ge 0$ we have $|S_j(e^v)| \le 2e^v$ ($j \in \{0, 1\}$), so $|R_{d, M}(e^v)| \le 4e^v + v + |\kappa| \le (|\kappa| + 5)e^v$, verifying~(i).
+
+For $\RePart(s) > 1$, $-\frac{L'}{L}(s, \chi_{0, M}) = \frac{1}{s - 1} - \frac{\widetilde{L}'}{\widetilde{L}}(s, \chi_{0, M})$, whereas for $\xi \neq \chi_{0, M}$ and for every $\xi \otimes \chi_d \neq \mathbf{1}$, $-\frac{L'}{L} = -\frac{\widetilde{L}'}{\widetilde{L}}$. By character orthogonality modulo $M$,
+\begin{align}
+\sum_{n=1}^\infty \lambda_{d, M}(n) n^{-s}
+&= \frac{1}{\varphi(M)} \sum_{\xi \pmod M} \sum_{n=1}^\infty \bigl(\xi(n) - (\xi \otimes \chi_d)(n)\bigr)\Lambda(n) n^{-s} \notag \\
+&= \frac{1}{\varphi(M)} \left( \frac{1}{s - 1} + \sum_{\xi \pmod M} \left( \frac{\widetilde{L}'}{\widetilde{L}}(s, \xi \otimes \chi_d) - \frac{\widetilde{L}'}{\widetilde{L}}(s, \xi) \right) \right) \notag \\
+&= \MM_{d, M}(s) + \frac{s}{\varphi(M)(s - 1)}, \label{eq:Lseries-lambda}
+\end{align}
+since $\frac{1}{s - 1} + 1 = \frac{s}{s - 1}$.
+
+For $\RePart(s) > 2$ and $j \in \{0, 1\}$, Fubini's theorem gives
+\[
+(s + j - 1) \int_0^\infty S_j(e^v) e^{(1 - s)v}\,dv = (s + j - 1) \sum_{n=1}^\infty \lambda_{d, M}(n) n^{j - 1} \int_{\log n}^\infty e^{(1 - s - j)v}\,dv = \sum_{n=1}^\infty \lambda_{d, M}(n) n^{-s}.
+\]
+Dividing the $j = 0$ identity by $s - 1$ and the $j = 1$ identity by $s$, subtracting, and using $\int_0^\infty v e^{(1 - s)v}\,dv = (s - 1)^{-2}$ and $\int_0^\infty e^{(1 - s)v}\,dv = (s - 1)^{-1}$, we obtain from~\eqref{eq:Lseries-lambda}:
+\begin{align*}
+\int_0^\infty R_{d, M}(e^v) e^{(1 - s)v}\,dv
+&= \left(\frac{1}{s - 1} - \frac{1}{s}\right)\left(\MM_{d, M}(s) + \frac{s}{\varphi(M)(s - 1)}\right) - \frac{1}{\varphi(M)(s - 1)^2} - \frac{\kappa}{s - 1} \\
+&= \frac{\MM_{d, M}(s)}{s(s - 1)} - \frac{\kappa}{s - 1} = \frac{\MM_{d, M}(s)/s - \kappa}{s - 1},
+\end{align*}
+establishing~(ii) and~\eqref{eq:Phi-formula}.
+
+Since $\widetilde{L}(s, \eta)$ is entire and nonvanishing on $\{\RePart(s) \ge 1\}$, $g(s) := (s - 1)\Phi(s) = \MM_{d, M}(s)/s - \kappa$ is analytic on an open neighborhood $U$ of $\{\RePart(s) \ge 1\}$. Because $R_{d, M}(e^v)$ is real-valued, $g(s)$ is real for all real $s > 2$; by analytic continuation along $[1, \infty) \subset U$, $\ImPart g(s) = 0$ for all real $s \ge 1$. In particular $\ImPart \MM_{d, M}(1) = 0$, so $\MM_{d, M}(1) = \kappa$ and $g(1) = 0$. Hence $s = 1$ is a removable singularity of $\Phi$, which is therefore analytic on $U$ (verifying~(iii) with $r(1) = 0$).
+
+Finally, for any $\rho \in \C$ with $\RePart(\rho) > 0$ and $\rho \neq 1$, $\lim_{z \to \rho}(z - \rho)\frac{\widetilde{L}'}{\widetilde{L}}(z, \eta) = \ord_{s=\rho}\widetilde{L}(s, \eta)$ (\lean{tendsto\_sub\_mul\_logDeriv\_entireL}), so
+\[
+\lim_{z \to \rho}(z - \rho)\Phi(z) = \frac{1}{\varphi(M)\,\rho(\rho - 1)} \sum_{\xi \pmod M} \Bigl(\ord_{s=\rho}\widetilde{L}(s, \xi \otimes \chi_d) - \ord_{s=\rho}\widetilde{L}(s, \xi)\Bigr),
+\]
+which equals~\eqref{eq:residue-formula} because $\rho(\rho - 1) = -\rho(1 - \rho)$. At $\rho = 1$, both sides vanish.
+\end{proof}
+
+\begin{theorem}[Polar Landau Lemma Allowing Real Poles of Non-Negative Residue; \lean{IsPolar.landau}]\label{thm:polar-landau}
+Let $E : \R \to \R$ be polar with residue function $r : \C \to \C$, and let $\beta > 0$. Suppose that:
+\begin{enumerate}[label=(\arabic*)]
+\item $\RePart(r(u)) \ge 0$ for every real $u > \beta$;
+\item there exists $Y \ge 0$ such that $E(v) \le e^{(\beta - 1)v}$ for all $v \ge Y$.
+\end{enumerate}
+Then $r(\rho) = 0$ for every $\rho \in \C$ with $\RePart(\rho) > \beta$.
+\end{theorem}
+
+\begin{proof}
+Let $C > 0$ be the growth constant from Definition~\ref{def:polar}(i), and set $K := \max(1, |C| e^{2Y}) > 0$. For $v \ge Y$, hypothesis~(2) gives $E(v)e^v \le e^{\beta v} \le K e^{\beta v}$; for $0 < v < Y$, $|E(v)|e^v \le C e^{2v} \le |C| e^{2Y} \le K < K e^{\beta v}$. Hence $w(v) := K e^{\beta v} - E(v) e^v \ge 0$ for all $v > 0$.
+
+For $\RePart(s) > \max(2, \beta)$, the Laplace transform of the non-negative function $w(v)$ is
+\[
+\Psi(s) := \int_0^\infty w(v) e^{-sv}\,dv = \frac{K}{s - \beta} - \Phi(s),
+\]
+which extends meromorphically to $\C$. Define the abscissa of convergence
+\[
+a := \sup\Bigl(\{\beta\} \cup \Bigl\{x \in \R : \int_0^\infty w(v) e^{-xv}\,dv = +\infty\Bigr\}\Bigr) \in [\beta, \beta + 2].
+\]
+For $\RePart(s) > a$, the integral $G(s) := \int_0^\infty w(v) e^{-sv}\,dv$ converges absolutely, defines a holomorphic function on $\{\RePart(s) > a\}$, and coincides with $\Psi(s)$ on $\{\RePart(s) > a\}$ by the identity theorem.
+
+Suppose for contradiction that $a > \beta$. For real $s > a$, $G(s) \ge 0$ gives $(s - a)\Psi(s) = (s - a)G(s) \ge 0$. Letting $s \to a^+$ and using $a > \beta$,
+\[
+0 \le \lim_{s \to a^+} (s - a)\Psi(s) = -\lim_{s \to a^+} (s - a)\Phi(s) = -r(a).
+\]
+By hypothesis~(1), $\RePart(r(a)) \ge 0$, while $\ImPart(r(a)) = 0$ by reality on $(a, \infty)$; thus $r(a) = 0$. Since $\Phi$ has at most a simple pole at $a$, $s = a$ is a removable singularity of $\Psi$, so $\Psi$ is analytic on an open disc $D(a, \delta)$ for some $\delta \in (0, a - \beta)$.
+
+Choose real $z \in (a, a + \delta/2)$ and real $\sigma \in (\max(\beta, z - \delta/2), a)$ with $\int_0^\infty w(v) e^{-\sigma v}\,dv = +\infty$. Since $D(z, \delta/2) \subset D(a, \delta)$, the Taylor series of $\Psi$ at $z$ converges at $\sigma$ (\lean{summable\_taylor\_of\_removable}). Because $(-1)^k \Psi^{(k)}(z) = \int_0^\infty v^k w(v) e^{-zv}\,dv \ge 0$ and $z - \sigma > 0$, Tonelli's theorem yields
+\[
+\int_0^\infty w(v) e^{-\sigma v}\,dv = \int_0^\infty w(v) e^{-zv} \sum_{k=0}^\infty \frac{(z - \sigma)^k v^k}{k!}\,dv = \sum_{k=0}^\infty \frac{(z - \sigma)^k}{k!} (-1)^k \Psi^{(k)}(z) = \Psi(\sigma) < +\infty,
+\]
+contradicting the choice of $\sigma$. Hence $a = \beta$, so $\Psi$ is holomorphic on $\{\RePart(s) > \beta\}$ and $r(\rho) = 0$ for all $\RePart(\rho) > \beta$.
+\end{proof}
+
+\subsection{Gaussian Theta Series, Three-Lines Bound, and Zero-Free Quadratic Twists}\label{subsec:zero-free-twist}
+
+We now reconstruct faithfully the compact edition's proof of the simultaneous zero-free quadratic twist theorem (\lean{exists\_entireL\_quadTwist\_ne\_zero} in \lean{src/Lib/Analytic/QuadraticTwist/ZeroFreeTwist.lean}, relying on \lean{MellinTheta.lean} and \lean{PolyaVinogradov.lean}). Rather than using a Dirichlet-polynomial mollifier or an approximate functional equation, \texttt{grh-compact} combines:
+\begin{enumerate}[label=(\arabic*)]
+\item the Mellin transform of Gaussian theta series for $\chi$ and $\chi\mu$ together with Hadamard's three-lines theorem on the strip $\frac{1}{2} \le \RePart(z) \le 2$;
+\item P\'olya--Vinogradov for Jacobi symbols $\left(\frac{-v}{m}\right)$ whenever neither $m$ nor $2m$ is a square;
+\item a smoothed second-moment estimate for Gaussian theta series twisted by Jacobi symbols, integrated over $t \in [1/T, \infty)$.
+\end{enumerate}
+
+\subsubsection{Gaussian theta series and Mellin transforms (\lean{MellinTheta.lean})}
+
+For $j \in \{0, 1\}$, define the Gaussian monomial, theta series, tail integral, and gamma factor:
+\begin{align}
+g_j(x) &:= x^j e^{-\pi x^2} \qquad (x \in \R), \label{eq:gaussianMonomial} \\
+\theta_j(c, t) &:= \sum_{n=1}^\infty c(n)\, g_j(nt) \qquad (t > 0,\ c : \N \to \C), \label{eq:gaussianTheta} \\
+\mathcal{I}_j(c, r) &:= \int_r^\infty \frac{|\theta_j(c, t)|}{\sqrt{t}}\,dt \qquad (r \ge 0), \label{eq:thetaTailIntegral} \\
+\Gamma_j(s) &:= \int_0^\infty g_j(t)\, t^{s-1}\,dt = \frac{1}{2}\pi^{-(s+j)/2}\Gamma\!\left(\frac{s+j}{2}\right) \qquad (\RePart s > 0). \label{eq:gaussianMellin}
+\end{align}
+
+\begin{lemma}[Basic Properties of $\theta_j$ and $\Gamma_j$; \lean{MellinTheta.lean}]\label{lem:mellin-theta}
+Let $j \in \{0, 1\}$.
+\begin{enumerate}[label=(\alph*)]
+\item (\lean{norm\_gaussianMonomial\_le}, \lean{summable\_and\_norm\_gaussianTheta\_le}) For $t \ge 0$, $0 \le g_j(t) \le 3 e^{-2t}$. Consequently, whenever $|c(n)| \le 1$ for all $n \ge 1$ and $t > 0$, the series~\eqref{eq:gaussianTheta} converges absolutely and satisfies
+\begin{equation}\label{eq:theta-triv}
+|\theta_j(c, t)| \le \frac{3 e^{-t}}{t}.
+\end{equation}
+\item (\lean{mellin\_gaussianTheta}, \lean{mellin\_gaussianTheta\_char}) If $|c(n)| \le 1$ for all $n$ and $\RePart(s) > 1$, then $\int_0^\infty \theta_j(c, t) t^{s-1}\,dt = \Gamma_j(s) \sum_{n=1}^\infty c(n) n^{-s}$. If $\chi \pmod q$ is non-principal with $\chi(-1) = (-1)^j$, then $|\theta_j(\chi, t)| \le 3 q e^{1 - t}$ for all $t > 0$, and the Mellin identity
+\begin{equation}\label{eq:mellin-char}
+\int_0^\infty \theta_j(\chi, t)\, t^{s-1}\,dt = \Gamma_j(s)\, L(s, \chi)
+\end{equation}
+holds for all $\RePart(s) > 0$.
+\item (\lean{norm\_gaussianTheta\_functional\_equation}, \lean{thetaTailIntegral\_zero\_le\_two\_mul}) If $\chi \pmod q$ is primitive, non-principal, and satisfies $\chi(-1) = (-1)^j$, then for all $t > 0$,
+\begin{equation}\label{eq:theta-fe}
+\sqrt{q}\, t\, |\theta_j(\chi, t)| = \left|\theta_j\!\left(\chi, \frac{1}{qt}\right)\right|.
+\end{equation}
+In particular, for any $T > 0$ with $q \le T^2$,
+\begin{equation}\label{eq:tail-double}
+\mathcal{I}_j(\chi, 0) \le 2\,\mathcal{I}_j(\chi, T^{-1}).
+\end{equation}
+\item (\lean{gaussianMellin\_differentiableOn\_and\_bdd}, \lean{exists\_pos\_le\_norm\_gaussianMellin}) $\Gamma_j(s)$ is holomorphic on $\{\RePart s > 0\}$, bounded by a constant $G_j$ on $\{\frac{1}{2} \le \RePart s \le 2\}$, and bounded below in modulus by a positive constant $c_{j, K} > 0$ on every compact subset $K \subset \{\RePart s > 0\}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Since $t^j \le t + 1 \le e^t$ and $\pi > 3$, we have $g_j(t) \le e^{t - 3t^2} = e^{-2t} e^{-3(t - 1/2)^2 + 3/4} \le 3 e^{-2t}$ (as $e^{3/4} < 3$). Summing the geometric series over $n \ge 1$ gives $|\theta_j(c, t)| \le 3 \sum_{n=1}^\infty e^{-2nt} = \frac{3 e^{-2t}}{1 - e^{-2t}} = \frac{3 e^{-t}}{e^t - e^{-t}} \le \frac{3 e^{-t}}{t}$ because $e^t - e^{-t} \ge e^t - 1 \ge t$.
+
+(b) For $\RePart(s) > 1$, Fubini's theorem exchanges $\int_0^\infty t^{s-1}\,dt$ and $\sum_{n=1}^\infty c(n) g_j(nt)$, substituting $u = nt$. For non-principal $\chi \pmod q$ with $\chi(-1) = (-1)^j$, Poisson summation on $g_j$ modulo $q$ yields $t|\theta_j(\chi, t)| = |\theta_j(\widehat{\chi}, (qt)^{-1})|$ where $\widehat{\chi}(n) = q^{-1}\sum_{a \pmod q} \chi(a) e^{2\pi i a n/q}$ satisfies $|\widehat{\chi}(n)| \le 1$ (\lean{gaussianTheta\_poisson\_summation}). For $t \ge 1$, \eqref{eq:theta-triv} gives $|\theta_j(\chi, t)| \le 3 e^{-t} \le 3 q e^{1 - t}$; for $0 < t < 1$, Poisson summation plus~\eqref{eq:theta-triv} at $(qt)^{-1}$ gives $|\theta_j(\chi, t)| = t^{-1}|\theta_j(\widehat{\chi}, (qt)^{-1})| \le 3 q e^{-(qt)^{-1}} \le 3 q e^{1 - t}$. Hence the Mellin integral of $\theta_j(\chi, t)$ is holomorphic on $\{\RePart s > 0\}$ and extends~\eqref{eq:mellin-char} by analytic continuation.
+
+(c) When $\chi$ is primitive, $\widehat{\chi}(n) = \frac{\tau(\chi)}{q}\overline{\chi}(n)$ with $|\tau(\chi)| = \sqrt{q}$ (\lean{norm\_gaussSum\_of\_isPrimitive}), so $|\theta_j(\widehat{\chi}, u)| = q^{-1/2}|\theta_j(\chi, u)|$, giving~\eqref{eq:theta-fe}. Changing variables $u = (qt)^{-1}$ on $(0, T^{-1})$ maps $(0, T^{-1})$ onto $((q/T)^{-1}, \infty) \subseteq (T^{-1}, \infty)$ since $q \le T^2$, and
+\[
+\int_0^{T^{-1}} \frac{|\theta_j(\chi, t)|}{\sqrt{t}}\,dt = \int_{T/q}^\infty \frac{|\theta_j(\chi, u)|}{\sqrt{u}}\,du \le \int_{T^{-1}}^\infty \frac{|\theta_j(\chi, u)|}{\sqrt{u}}\,du = \mathcal{I}_j(\chi, T^{-1}),
+\]
+yielding~\eqref{eq:tail-double}.
+
+(d) Immediate from~\eqref{eq:gaussianMellin}, the nonvanishing of $\Gamma$ on $\{\RePart z > 0\}$, and the decay $g_j(t) \le 3 e^{-t}$ (which bounds $|\Gamma_j(s)|$ uniformly on $\frac{1}{2} \le \RePart s \le 2$).
+\end{proof}
+
+\subsubsection{Hadamard three-lines bound from a zero (\lean{three\_lines\_bound\_of\_LFunction\_eq\_zero})}
+
+\begin{lemma}[Three-Lines Bound From a Zero]\label{lem:three-lines}
+For each $j \in \{0, 1\}$, there exists a constant $C_j > 0$ (explicitly $C_j = 9 + G_j^2$, where $G_j = \sup_{\frac{1}{2} \le \RePart z \le 2} |\Gamma_j(z)|$) such that whenever $\eta > 0$, $T > 0$, $q \ge 1$ with $q \le T^2$, $\chi \pmod q$ is primitive and non-principal with $\chi(-1) = (-1)^j$, and $s \in \C$ satisfies $\frac{1}{2} + 9\eta \le \RePart(s) \le 1$ and $L(s, \chi) = 0$: if
+\begin{equation}\label{eq:tail-hyp}
+\mathcal{I}_j(\chi, T^{-1}) + \mathcal{I}_j(\chi\mu, T^{-1}) \le T^{2\eta},
+\end{equation}
+then
+\begin{equation}\label{eq:three-lines-conc}
+|\Gamma_j(s)|^2 \le \frac{C_j}{T^{2\eta}}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Note first that $T^2 \ge q \ge 1$ implies $T \ge 1$, so $T^{2\eta} \ge 1$, and $|\chi(n)\mu(n)| \le 1$ for all $n \ge 1$ (\lean{norm\_mul\_moebius\_le\_one}). Let $f(t) := \mathbf{1}_{t > T^{-1}}\, \theta_j(\chi\mu, t)$. For $t > T^{-1}$, \eqref{eq:theta-triv} gives $|f(t)| \le 3 e^{-t}/t \le 3 T e^{-t}$, while $f(t) = 0$ for $t \le T^{-1}$. Hence the Mellin transform
+\[
+M_f(z) := \int_{T^{-1}}^\infty \theta_j(\chi\mu, t)\, t^{z-1}\,dt
+\]
+is holomorphic and bounded on the closed strip $S := \{\frac{1}{2} \le \RePart(z) \le 2\}$. By Lemma~\ref{lem:mellin-theta}(b),(d), the function
+\[
+F(z) := \Gamma_j(z)^2 - \Gamma_j(z) L(z, \chi) M_f(z)
+\]
+is holomorphic and bounded on $S$, and at the zero $z = s$ of $L(s, \chi)$ it takes the value $F(s) = \Gamma_j(s)^2$.
+
+Set $A := (9 + G_j^2)\, T^{4\eta}$. We bound $|F(z)|$ on the two boundary lines of $S$:
+\begin{itemize}
+\item \emph{Left line $\RePart(z) = \frac{1}{2}$.} By~\eqref{eq:mellin-char} and~\eqref{eq:tail-double}, $|\Gamma_j(z) L(z, \chi)| \le \mathcal{I}_j(\chi, 0) \le 2\,\mathcal{I}_j(\chi, T^{-1})$, and directly $|M_f(z)| \le \mathcal{I}_j(\chi\mu, T^{-1})$. Using $2ab \le a^2 + b^2 \le (a + b)^2$ and~\eqref{eq:tail-hyp},
+\[
+|F(z)| \le G_j^2 + 2\,\mathcal{I}_j(\chi, T^{-1})\,\mathcal{I}_j(\chi\mu, T^{-1}) \le G_j^2 + \bigl(\mathcal{I}_j(\chi, T^{-1}) + \mathcal{I}_j(\chi\mu, T^{-1})\bigr)^2 \le G_j^2 + T^{4\eta} \le A.
+\]
+\item \emph{Right line $\RePart(z) = 2$.} For $\RePart(z) = 2$, the Dirichlet series $L(z, \chi) \cdot \sum_{n=1}^\infty \chi(n)\mu(n) n^{-z} = 1$ converge absolutely, so by Lemma~\ref{lem:mellin-theta}(b),
+\[
+\Gamma_j(z)^2 = \bigl(\Gamma_j(z) L(z, \chi)\bigr) \int_0^\infty \theta_j(\chi\mu, t)\, t^{z-1}\,dt.
+\]
+Subtracting $\Gamma_j(z) L(z, \chi) M_f(z)$ leaves
+\[
+F(z) = \bigl(\Gamma_j(z) L(z, \chi)\bigr) \int_0^{T^{-1}} \theta_j(\chi\mu, t)\, t^{z-1}\,dt.
+\]
+For any $|c(n)| \le 1$, $\RePart(z) = 2$, and $t > 0$, \eqref{eq:theta-triv} gives $|t^{z-1}\theta_j(c, t)| = t|\theta_j(c, t)| \le 3 e^{-t}$. Therefore $|\Gamma_j(z) L(z, \chi)| \le \int_0^\infty 3 e^{-t}\,dt = 3$, and $\bigl|\int_0^{T^{-1}} \theta_j(\chi\mu, t) t^{z-1}\,dt\bigr| \le \int_0^{T^{-1}} 3 e^{-t}\,dt \le \frac{3}{T}$. Consequently,
+\[
+|F(z)| \le \frac{9}{T} \le \frac{A}{T}.
+\]
+\end{itemize}
+Applying Hadamard's three-lines theorem to $F$ on $S = \{\frac{1}{2} \le \RePart(z) \le 2\}$ at $z = s$ with $\sigma := \RePart(s) \in [\frac{1}{2} + 9\eta, 1]$ gives
+\[
+|\Gamma_j(s)|^2 = |F(s)| \le A^{1 - \frac{\sigma - 1/2}{3/2}} \left(\frac{A}{T}\right)^{\frac{\sigma - 1/2}{3/2}} = A \cdot T^{-\frac{2}{3}(\sigma - 1/2)} \le (9 + G_j^2)\, T^{4\eta - 6\eta} = \frac{9 + G_j^2}{T^{2\eta}},
+\]
+because $\frac{2}{3}(\sigma - \frac{1}{2}) \ge \frac{2}{3}(9\eta) = 6\eta$.
+\end{proof}
+
+\subsubsection{P\'olya--Vinogradov for Jacobi symbols and smoothed second moment}
+
+\begin{lemma}[P\'olya--Vinogradov Bound for Jacobi Symbols; \lean{norm\_sum\_jacobiSym\_le}]\label{lem:jacobi-pv}
+Let $m \ge 1$ be an integer such that neither $m$ nor $2m$ is a perfect square. Then for every integer $X \ge 1$,
+\begin{equation}\label{eq:jacobi-pv}
+\left|\sum_{v=1}^X \left(\frac{-v}{m}\right)\right| \le 2\sqrt{m}\,(1 + \log m),
+\end{equation}
+where $\left(\frac{\cdot}{m}\right)$ denotes the Jacobi symbol (with $\left(\frac{u}{2}\right) := \mathbf{1}_{2 \nmid u}$ as the principal character modulo $2$, extended multiplicatively in $m$).
+\end{lemma}
+
+\begin{proof}
+By induction on prime factors of $m$, the map $v \mapsto \left(\frac{v}{m}\right)$ is a Dirichlet character $\psi_m$ modulo $m$ (equal to the product of the Legendre symbols modulo the odd prime factors of $m$ and the principal character modulo $2$ for each factor of $2$). Write $m = a c^2$ with $a$ squarefree. Since neither $m$ nor $2m$ is a square, $a \notin \{1, 2\}$, so $a$ is divisible by some odd prime $p$. Writing $a = p b$ with $p \nmid b$, the character $\psi_m$ is induced from the character modulo $p b$ obtained by twisting $\psi_b$ by the Legendre symbol $\left(\frac{\cdot}{p}\right)$, which is non-principal by \lean{quadTwist\_ne\_one}. Hence $\psi_m \neq \mathbf{1}$. Since $|\psi_m(-1)| = 1$, the classical P\'olya--Vinogradov inequality for non-principal Dirichlet characters (\lean{polya\_vinogradov}; \cite[Theorem~9.18]{MontgomeryVaughan2007}) yields
+\[
+\left|\sum_{v=1}^X \left(\frac{-v}{m}\right)\right| = \left|\sum_{v=1}^X \psi_m(v)\right| \le 2\sqrt{m}\,(1 + \log m). \qedhere
+\]
+\end{proof}
+
+\begin{proposition}[Second-Moment and Tail-Integral Bounds; \lean{sum\_sq\_gaussianTheta\_jacobiSym\_le}, \lean{sum\_thetaTailIntegral\_le}]\label{prop:jacobi-moment}
+Let $j \in \{0, 1\}$ and $\eta > 0$.
+\begin{enumerate}[label=(\alph*)]
+\item There exists a constant $C_1 = C_1(j, \eta) > 0$ such that for all $T > 0$, $t \ge T^{-1}$, $X \in \N$ with $X \le T^2$, and every sequence $c : \N \to \C$ with $|c(n)| \le 1$,
+\begin{equation}\label{eq:sq-moment}
+\sum_{v=1}^X \left|\theta_j\!\left(n \mapsto c(n)\left(\frac{-v}{n}\right),\, t\right)\right|^2 \le C_1\, T^2\, t^{-1 - 2\eta}.
+\end{equation}
+\item Consequently, with $C_2 = \sqrt{C_1}/\eta$, for all $T > 0$, $X \le T^2$, and $|c(n)| \le 1$,
+\begin{equation}\label{eq:tail-moment}
+\sum_{v=1}^X \mathcal{I}_j\!\left(n \mapsto c(n)\left(\frac{-v}{n}\right),\, T^{-1}\right) \le C_2\, T^{2 + \eta}.
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) For any $\ell > 0$ and $x > 0$, $g_j(x) \le 3 e^{-2x} \le 3 e^{-x} \le 3 \ell^\ell x^{-\ell}$ (since $x/\ell - \log(x/\ell) \ge 1 > 0$). Thus there exist constants $A, B > 0$ depending only on $(j, \eta)$ such that
+\begin{equation}\label{eq:g-decay}
+|g_j(x)| \le A\, x^{-1/2 - \eta} \qquad \text{and} \qquad |g_j(x)| \le B\, x^{-3/2 - \eta} \qquad (x > 0).
+\end{equation}
+Expanding the absolute square and interchanging the absolutely convergent sums over $n, m \ge 1$ and $1 \le v \le X$ gives
+\[
+\sum_{v=1}^X \left|\sum_{n=1}^\infty c(n)\left(\frac{-v}{n}\right) g_j(nt)\right|^2 = \sum_{n, m \ge 1} c(n)\overline{c(m)}\, g_j(nt) g_j(mt) \sum_{v=1}^X \left(\frac{-v}{nm}\right).
+\]
+We split the pairs $(n, m) \in \N_{\ge 1}^2$ into two classes:
+\begin{itemize}
+\item \emph{Square / twice-square products ($knm = \square$ for some $k \in \{1, 2\}$).} Using the trivial bound $\bigl|\sum_{v=1}^X (\frac{-v}{nm})\bigr| \le X \le T^2$ and the first bound of~\eqref{eq:g-decay}, each such pair contributes at most
+\[
+T^2 \cdot A^2 (nt)^{-1/2 - \eta}(mt)^{-1/2 - \eta} = A^2\, T^2\, t^{-1 - 2\eta}\, (nm)^{-1/2 - \eta}.
+\]
+Parametrizing solutions of $k n m = r^2$ by triples $(a, p, u) \in \N_{\ge 1}^3$ with $kn = a p^2$, $m = a u^2$ (via $g = \gcd(kn, r)$, $p = kn/g$, $u = r/g$, $a = g/p$), we have $k n m = (a p u)^2$, so $(nm)^{-1/2 - \eta} = k^{1/2 + \eta} (a p u)^{-1 - 2\eta}$. Summing over $k \in \{1, 2\}$ and $(a, p, u) \in \N_{\ge 1}^3$ yields the convergent constant
+\[
+\left(\sum_{k \in \{1, 2\}} A^2 k^{1/2 + \eta}\right) \zeta(1 + 2\eta)^3 \cdot T^2 t^{-1 - 2\eta}.
+\]
+\item \emph{Remaining products (neither $nm$ nor $2nm$ is a square).} Here Lemma~\ref{lem:jacobi-pv} bounds the $v$-sum by $2\sqrt{nm}(1 + \log(nm)) = 2\sqrt{nm}\log(e n m)$. Using $\log(e n m) \le \frac{2}{\eta}(e n m)^{\eta/2}$ and the second bound of~\eqref{eq:g-decay}, each pair contributes at most
+\[
+B^2 (nt)^{-3/2 - \eta}(mt)^{-3/2 - \eta} \cdot 2\sqrt{nm}\cdot \frac{2}{\eta}(enm)^{\eta/2} = \frac{4 B^2 e^{\eta/2}}{\eta}\, t^{-3 - 2\eta}\, (nm)^{-1 - \eta/2}.
+\]
+Since $t \ge T^{-1}$, we have $t^{-2} \le T^2$, so $t^{-3 - 2\eta} \le T^2 t^{-1 - 2\eta}$! Summing $(nm)^{-1 - \eta/2}$ over all $n, m \ge 1$ gives $\zeta(1 + \eta/2)^2 < \infty$, yielding~\eqref{eq:sq-moment}.
+\end{itemize}
+
+(b) Interchanging the finite $v$-sum with $\int_{T^{-1}}^\infty \frac{dt}{\sqrt{t}}$ and applying Cauchy--Schwarz to the $v$-sum ($X \le T^2$) together with~\eqref{eq:sq-moment} yields
+\begin{align*}
+\sum_{v=1}^X \int_{T^{-1}}^\infty \frac{|\theta_j(c(\cdot)(\frac{-v}{\cdot}), t)|}{\sqrt{t}}\,dt
+&\le \int_{T^{-1}}^\infty \sqrt{X}\, \sqrt{C_1 T^2 t^{-1 - 2\eta}}\,\frac{dt}{\sqrt{t}} \\
+&\le \sqrt{C_1}\, T^2 \int_{T^{-1}}^\infty t^{-1 - \eta}\,dt = \frac{\sqrt{C_1}}{\eta}\, T^{2 + \eta}. \qedhere
+\end{align*}
+\end{proof}
+
+\subsubsection{Zero-density bound and simultaneous zero-free quadratic twist}
+
+\begin{proposition}[Zero-Density Bound for Quadratic Twists; \lean{zero\_density\_quadTwist}]\label{prop:zero-density}
+Let $M \ge 1$, let $\xi$ be a Dirichlet character modulo $M$, let $\eta > 0$, and let $y \in \R$. As $X \to \infty$, the number of primes $d \le X$ with $d \equiv 7 \pmod 8$ and $\gcd(M, d) = 1$ for which $\widetilde{L}(s, \xi \otimes \chi_d)$ has a zero in the region $\{\RePart(s) \ge \frac{1}{2} + 9\eta,\ |\ImPart(s)| \le y\}$ is $O_{M, \xi, \eta, y}\bigl(X^{1 - \eta/2}\bigr)$.
+\end{proposition}
+
+\begin{proof}
+Let $\psi \pmod{M'}$ ($M' \mid M$) be the primitive character inducing $\xi$, and choose $j \in \{0, 1\}$ such that $\psi(-1) = -(-1)^j$. Let $K = C_j$ be the constant of Lemma~\ref{lem:three-lines}, let $C_2 = C_2(j, \eta)$ be the constant of Proposition~\ref{prop:jacobi-moment}(b), and let $c_0 > 0$ be the positive lower bound for $|\Gamma_j(s)|$ on the compact rectangle $[\frac{1}{2}, 1] \times [-y, y]$ from Lemma~\ref{lem:mellin-theta}(d).
+
+Consider $X \ge 1$ large enough that $X^{\eta} > K / c_0^2$, and set $T := \sqrt{M' X} > 0$ (so $X \le T^2$ and $T^{2\eta} = (M' X)^\eta \ge X^\eta > K/c_0^2$). Suppose $d \le X$ is a prime with $d \equiv 7 \pmod 8$, $\gcd(M, d) = 1$, and $\widetilde{L}(s, \xi \otimes \chi_d) = 0$ for some $s$ with $\RePart(s) \ge \frac{1}{2} + 9\eta$ and $|\ImPart(s)| \le y$.
+\begin{enumerate}[label=(\arabic*)]
+\item Since $\widetilde{L}(s, \xi \otimes \chi_d) \neq 0$ for $\RePart(s) \ge 1$, we have $\frac{1}{2} + 9\eta \le \RePart(s) < 1$.
+\item Because $\gcd(M', d) = 1$ and $d$ is an odd prime, the character $\chi := \psi \otimes \chi_d$ modulo $q := M' d \le M' X = T^2$ is \emph{primitive}, non-principal, and satisfies $\chi(-1) = \psi(-1)\left(\frac{-1}{d}\right) = -(-1)^j \cdot (-1) = (-1)^j$ (as $d \equiv 3 \pmod 4$). Since the extra Euler factors between $\xi \otimes \chi_d$ and $\psi \otimes \chi_d$ do not vanish in $\RePart(s) > 0$, we have $L(s, \chi) = 0$.
+\item Because $d \equiv 7 \pmod 8$, $\left(\frac{2}{d}\right) = 1$ and $\left(\frac{-1}{d}\right) = -1$; by quadratic reciprocity for odd $m$, $\left(\frac{m}{d}\right) = \left(\frac{-d}{m}\right)$, and since $\left(\frac{-d}{2}\right) = 1 = \left(\frac{2}{d}\right)$, we have $\chi(n) = \psi(n)\left(\frac{-d}{n}\right)$ for every $n \ge 1$.
+\item Since $|\Gamma_j(s)|^2 \ge c_0^2 > K / T^{2\eta}$, the contrapositive of Lemma~\ref{lem:three-lines} forces
+\[
+\mathcal{I}_j(\chi, T^{-1}) + \mathcal{I}_j(\chi\mu, T^{-1}) > T^{2\eta}.
+\]
+\end{enumerate}
+Summing over all such bad primes $d \le X$ and applying Proposition~\ref{prop:jacobi-moment}(b) to both $c(n) = \psi(n)$ and $c(n) = \psi(n)\mu(n)$ yields
+\[
+T^{2\eta} \cdot \#\{\text{bad } d \le X\} \le \sum_{v=1}^X \left(\mathcal{I}_j\!\left(\psi(\cdot)\!\left(\tfrac{-v}{\cdot}\right), T^{-1}\right) + \mathcal{I}_j\!\left(\psi(\cdot)\mu(\cdot)\!\left(\tfrac{-v}{\cdot}\right), T^{-1}\right)\right) \le 2 C_2\, T^{2 + \eta}.
+\]
+Dividing by $T^{2\eta}$ gives $\#\{\text{bad } d \le X\} \le 2 C_2\, T^{2 - \eta} = 2 C_2 (M')^{1 - \eta/2} X^{1 - \eta/2}$.
+\end{proof}
+
+\begin{theorem}[Simultaneous Zero-Free Quadratic Twist in a Residue Class; \lean{exists\_entireL\_quadTwist\_ne\_zero}]\label{thm:jutila-twist}
+Let $M \ge 1$, let $a \in (\Z/M\Z)^\times$ be a unit residue class such that every prime $d \equiv a \pmod M$ satisfies $d \equiv 7 \pmod 8$ and $\gcd(M, d) = 1$, let $\beta > \frac{1}{2}$, and let $y \in \R$. Then there exists a prime $d \equiv a \pmod M$ such that for \emph{every} Dirichlet character $\xi \pmod M$ and \emph{every} $s \in \C$ with $\RePart(s) \ge \beta$ and $|\ImPart(s)| \le y$,
+\[
+\widetilde{L}(s, \xi \otimes \chi_d) \neq 0.
+\]
+\end{theorem}
+
+\begin{proof}
+Choose $\eta > 0$ such that $9\eta < \min(1, \beta - \frac{1}{2})$ (so $\frac{1}{2} + 9\eta < \beta$ and $\eta < \frac{1}{9}$). Suppose for contradiction that for every prime $d \equiv a \pmod M$, there exist $\xi \pmod M$ and $s \in \C$ with $\RePart(s) \ge \beta$ and $|\ImPart(s)| \le y$ such that $\widetilde{L}(s, \xi \otimes \chi_d) = 0$.
+
+Then every prime $d \le X$ with $d \equiv a \pmod M$ belongs to the union over the finitely many characters $\xi \pmod M$ of the bad sets in Proposition~\ref{prop:zero-density}, so
+\[
+\#\{d \le X : d \text{ prime},\ d \equiv a \pmod M\} = O_{M, \eta, y}\bigl(X^{1 - \eta/2}\bigr).
+\]
+By partial summation, the Dirichlet series $\sum_{d \equiv a \pmod M} d^{-s}$ converges absolutely for $\RePart(s) > 1 - \frac{\eta}{2}$, and hence $\sum_{d \equiv a \pmod M} \frac{\log d}{d} < \infty$ (evaluating at $s = 1 > 1 - \frac{\eta}{4}$). This contradicts Dirichlet's theorem on primes in arithmetic progressions, which states that $\sum_{d \equiv a \pmod M} \frac{\log d}{d} = +\infty$ for every unit class $a \in (\Z/M\Z)^\times$ (\lean{not\_summable\_residueClass\_prime\_div}).
+\end{proof}
+
+\subsection{The One-Sided Prime Criterion and Second-Scale Window Lemma}
+
+\begin{theorem}[One-Sided Prime Criterion for Zero-Free Half-Planes; \lean{entireL\_ne\_zero\_of\_primeError\_le}]\label{thm:onesided-criterion}
+Let $M \ge 1$, let $\beta > \tfrac{1}{2}$, and let $a \in (\Z/M\Z)^\times$ be a unit residue class such that for \emph{every} prime $d \equiv a \pmod M$, one has $d \equiv 7 \pmod 8$, $\gcd(M, d) = 1$, and there exists a threshold $X_0(d)$ such that
+\begin{equation}\label{eq:onesided-hyp}
+R_{d, M}(x) \le x^{\beta - 1} \qquad \text{for all } x \ge X_0(d).
+\end{equation}
+Then for every Dirichlet character $\chi \pmod M$ and every $\rho \in \C$ with $\RePart(\rho) > \beta$, one has $\widetilde{L}(\rho, \chi) \neq 0$.
+\end{theorem}
+
+\begin{remark}[Quantifier Order]
+The hypothesis~\eqref{eq:onesided-hyp} is required for \emph{every} prime $d \equiv a \pmod M$, with an eventual threshold $X_0(d)$ that may depend arbitrarily on $d$. Only after establishing~\eqref{eq:onesided-hyp} for the entire family of such primes $d$ do we select, for a given $\rho$, a single prime $d = d(\rho)$ via Theorem~\ref{thm:jutila-twist}.
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:onesided-criterion}]
+Fix $\rho \in \C$ with $\RePart(\rho) > \beta$. If $\RePart(\rho) \ge 1$, $\widetilde{L}(\rho, \chi) \neq 0$ classically; assume $\beta < \RePart(\rho) < 1$. Apply Theorem~\ref{thm:jutila-twist} with $y = |\ImPart(\rho)|$ to obtain a prime $d \equiv a \pmod M$ such that $\widetilde{L}(s, \xi \otimes \chi_d) \neq 0$ for all $\xi \pmod M$ whenever $\RePart(s) \ge \beta$ and $|\ImPart(s)| \le |\ImPart(\rho)|$. In particular, $\widetilde{L}(\rho, \xi \otimes \chi_d) \neq 0$ and $\widetilde{L}(u, \xi \otimes \chi_d) \neq 0$ for all real $u > \beta$ (since $|\ImPart(u)| = 0 \le |\ImPart(\rho)|$).
+
+By Proposition~\ref{prop:polar-primeError}, $E(v) = R_{d, M}(e^v)$ is polar with residue function $r(s)$ given by~\eqref{eq:residue-formula}. For real $u > \beta$:
+\begin{itemize}
+\item if $u \ge 1$, then $r(u) = 0$ by analyticity of $\Phi$ on $\{\RePart(s) \ge 1\}$;
+\item if $\beta < u < 1$, then $u(1 - u) > 0$ and $\ord_{s=u}\widetilde{L}(s, \xi \otimes \chi_d) = 0$ for every $\xi \pmod M$, so
+\[
+r(u) = \frac{1}{\varphi(M)\,u(1 - u)} \sum_{\xi \pmod M} \ord_{s=u}\widetilde{L}(s, \xi) \ge 0.
+\]
+\end{itemize}
+Notice that any real (Siegel) zero of $\widetilde{L}(s, \xi)$ on $(\beta, 1)$ contributes a \emph{non-negative} term to $r(u)$, preserving hypothesis~(1) of Theorem~\ref{thm:polar-landau}. Moreover, setting $x = e^v$ in~\eqref{eq:onesided-hyp} gives $E(v) \le e^{(\beta - 1)v}$ for all $v \ge \log X_0(d)$. By Theorem~\ref{thm:polar-landau}, $r(\rho) = 0$. Since $\rho(1 - \rho) \neq 0$ and $\ord_{s=\rho}\widetilde{L}(s, \xi \otimes \chi_d) = 0$ for all $\xi \pmod M$, \eqref{eq:residue-formula} reduces to
+\[
+\sum_{\xi \pmod M} \ord_{s=\rho}\widetilde{L}(s, \xi) = 0.
+\]
+As each multiplicity is a non-negative integer, $\ord_{s=\rho}\widetilde{L}(s, \chi) = 0$, i.e.\ $\widetilde{L}(\rho, \chi) \neq 0$.
+\end{proof}
+
+\begin{proposition}[Good Second Scale in Every Quadratic Logarithmic Window; \lean{IsPolar.eventually\_moment\_le}, \lean{IsPolar.exists\_window\_sub\_mul\_le}]\label{prop:window-lemma}
+Let $E, E' : \R \to \R$ be polar functions whose Laplace transforms $\Phi, \Phi'$ are analytic on $\{\RePart(s) \ge 1\}$. Then for all sufficiently large $t > 0$ and every real multiplier $X \in [0, e^t]$, there exists $u \in [t, t^2]$ such that
+\begin{equation}\label{eq:window-bound}
+E(u) - X\, E'(u) \le e^{-t}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The two transforms are holomorphic on an open neighborhood of the compact disc $\overline{D}(4,3)$. Thus some disc $D(4,3+\varepsilon_0)$ lies in their common domain. Fix $3<R<R_*<\min(4,3+\varepsilon_0)$ and let $M_*$ bound both transforms on $|s-4|=R_*$. Cauchy's estimate gives $|\Phi^{(k)}(4)|,|\Phi'^{(k)}(4)|\le k!M_*R_*^{-k}\le k!M_*R^{-k}$ for every $k\ge0$. Differentiating $\Phi(s) = \int_0^\infty E(v)e^{(1-s)v}\,dv$ under the integral sign at $s = 4$ gives $\int_0^\infty v^k e^{-3v} E(v)\,dv = (-1)^k \Phi^{(k)}(4)$. Hence for all sufficiently large $t \ge \max(9, \frac{99}{\log(R/3)})$ and all $k \ge 0$,
+\begin{equation}\label{eq:moment-bound}
+|E(v)| \le t e^v,\quad |E'(v)| \le t e^v \quad (v \ge 0), \qquad \left|\int_0^\infty v^k e^{-3v} E(v)\,dv\right|,\; \left|\int_0^\infty v^k e^{-3v} E'(v)\,dv\right| \le \frac{k!\, t}{R^k}.
+\end{equation}
+
+Suppose for contradiction that for some such $t$ and $X \in [0, e^t]$, one has $E(v) - X E'(v) > e^{-t}$ for all $v \in [t, t^2]$. Set $k := \lceil t^2 / 9 \rceil \ge 1$, and define
+\[
+W(v) := v^k \Bigl( e^{7t - Rv} + e^{2t - t^2 - v} + e^{-3v}\bigl(E(v) - X E'(v) - e^{-t}\bigr) \Bigr) \qquad (v > 0).
+\]
+Then $W(v) \ge 0$ for all $v > 0$:
+\begin{itemize}
+\item if $v \in [t, t^2]$, all three terms inside the parentheses are positive;
+\item if $0 < v < t$, using~\eqref{eq:moment-bound} and $t + tX + 1 \le e^{2t}$ (as $X \le e^t$ and $t \ge 9$),
+\[
+e^{-3v}\bigl|E(v) - X E'(v) - e^{-t}\bigr| \le e^{2t - 2v} = e^{7t - Rv}\cdot e^{(R - 2)v - 5t} \le e^{7t - Rv}
+\]
+because $R < 4$ implies $(R - 2)v < 2t < 5t$;
+\item if $v > t^2$, similarly $e^{-3v}|E(v) - X E'(v) - e^{-t}| \le e^{2t - 2v} = e^{2t - t^2 - v} e^{t^2 - v} \le e^{2t - t^2 - v}$.
+\end{itemize}
+Integrating $W(v) \ge 0$ over $(0, \infty)$ using $\int_0^\infty v^k e^{-\alpha v}\,dv = k!/\alpha^{k+1}$ and~\eqref{eq:moment-bound} gives
+\[
+0 \le \int_0^\infty W(v)\,dv \le k! \left( \frac{e^{7t}}{R^{k+1}} + e^{2t - t^2} + \frac{t + tX}{R^k} - \frac{e^{-t}}{3^{k+1}} \right).
+\]
+Since $t + tX < e^{2t}$, $k \ge t^2/9$, and $t \ge \frac{99}{\log(R/3)}$, we have $(R/3)^k \ge e^{11t}$, so $\frac{e^{7t}}{R^{k+1}} < \frac{e^{-t}}{3^{k+2}}$ and $\frac{t + tX}{R^k} < \frac{e^{-t}}{3^{k+2}}$. Finally, since $k \le t^2/9 + 1$ and $\frac{\log 3}{9} < 0.13$, for $t \ge 9$ we have $3^{k+2} e^{3t - t^2} < 1$, so $e^{2t - t^2} < \frac{e^{-t}}{3^{k+2}}$. Summing these three strict inequalities yields $0 \le \int_0^\infty W(v)\,dv < 0$, a contradiction.
+\end{proof}

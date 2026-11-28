@@ -1,0 +1,87 @@
+\section{Complementary Theta Exchange, Triangle Injectivity, and Volume Factorization}\label{sec:chain-factorization}
+
+Having bounded $\HeightLe(\mathfrak{z}(\theta_\iota)/\mathfrak{z}(1))$ in Chapter~\ref{sec:heights}, we now reconstruct the complementary-rank theta exchange theorem (\lean{exchange\_theorem}), the one-square and finite Fourier laws (\lean{one\_square}, \lean{SquareLaw.sum\_fourier\_eq\_nextDatum}), the $m$-stage seesaw triangles and chain injectivity (\lean{exists\_isTriangle}, \lean{Data.iotaAtLevel\_injective}), the auxiliary-lift Rallis comparison and common Hecke operators (\lean{auxLift\_injective\_and\_hasSum\_inner}, \lean{Data.exists\_common\_hecke\_rallis}), and the global volume factorization \lean{Data.volume\_iota\_eq\_prod\_liftVolume} (\lean{src/New/Rows/RowVolume.lean}). Full declaration-level derivations are recorded in \texttt{research/gap05/}.
+
+\subsection{Complementary-Rank Theta Exchange (\lean{exchange\_theorem})}
+
+Let $W, V, V'$ be Hermitian spaces over the CM field $E$ with $\operatorname{rk} W = \operatorname{rk} V + \operatorname{rk} V'$, $\operatorname{rk} V = \operatorname{rk} V' + 2e$ ($e \in \N$), negative-sign counts $q_W = q_V + q_{V'}$, and $2 q_W + 2 \le \operatorname{rk} W \le 2\mu_v + 2 q_W$ for all $v \mid \infty$. For a finite-place modulus $\mathfrak{m}$ (disjoint from $\mathfrak{m}^*$), define
+\[
+\mathrm{lValueProd}(S, \nu, e) := \left(\prod_{w \in S} N w\right)^{e^2} \prod_{z = 1}^{e} |L^S(z, \nu)|^2, \qquad \gamma := \mathrm{rankTwist}(\nu^{-1}, n) = \nu^{-1}\upsilon^{\lfloor \operatorname{rk} W / 2\rfloor}.
+\]
+
+\begin{theorem}[Complementary-Rank Theta Exchange; \lean{exchange\_theorem}, \lean{ExchangeTheorem.lean:16}]\label{thm:exchange}
+For every rapid real Fock datum $v$ on $(V', W)$, there exist a constant $C \in \R$ and a rapid real datum $x$ on $(W, V)$ (both independent of $\mathfrak{m}, \nu, \chi$) such that for every $(\mathfrak{m}, \nu, \chi)$ satisfying \lean{IsTameFor}, there exists $c \in \C^\times$ with $|c|^2 = C \cdot \mathrm{lValueProd}(\mathfrak{m}.\mathrm{places}, \nu, e)$ such that for every partner pair $(\Phi, \Psi)$ (\lean{IsPartner}) modulo $\mathfrak{m}$ and every $g \in \Ugp(W)(\A_{E^+})$,
+\begin{equation}\label{eq:exchange-theorem}
+\mathrm{thetaIntegral}(W, V, \gamma, 1, \mathrm{modDatum}(\Phi, x))(g) = c \int_{[\Ugp(V')]} \mathrm{pairTheta}(V', W, \gamma, \gamma, \mathrm{modDatum}(\Psi, v))(h, g)\, dh.
+\end{equation}
+\end{theorem}
+
+\begin{proof}[Proof outline (full proof in \texttt{research/gap05/module\_A\_complementary\_exchange.md})]
+The proof proceeds in four stages:
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Top-of-tower exchange (\lean{exists\_stdExchange\_top}, \lean{stdExchange\_of\_periods}):} Using the smooth local Witt theorem (\lean{exists\_contDiff\_witt}) and mixed-model rapid sections (\lean{exists\_rapid\_with\_realSlice}), one constructs matched rapid data $(x, x')$ whose parabolic center Fourier coefficients match on $T = J_{V'}$ via stabilizer unfolding and vanish off the real class of $V'$ via circle-weight vanishing (\lean{centreCoeff\_eq\_zero\_of\_not\_negative}). By weak approximation, Freitag shear invariance, and matrix Gauss sums (\lean{IsEquivariantLift.apply\_stdColDatum\_eq\_zero}, \lean{partner\_mem\_of\_unimodular\_vanishing}), this yields \lean{StdExchange} at the top of the tower with factor $\mathrm{equalRankThetaRatio}(W_1, \mathfrak{c}, v_1) = |\mathrm{thetaLarge}(W_1, W_1, \mathfrak{c}, v_1, \mathrm{stdColDatum}_1)(1)|^2 / \mathrm{lValueProdInt}(\mathfrak{c}, \operatorname{rk} W_1 / 2)$ (well-defined because equal-rank theta integrals are constant in $g$, \lean{thetaLarge\_eq\_apply\_one\_of\_even\_rank}).
+\item \emph{Descent by removing hyperbolic planes (\lean{exists\_stdExchange\_removing\_planes}):} Integrating the large side over a line radical (\lean{exists\_constant\_term\_thetaLarge}, via global Tate integrals and Mellin analytic continuation on the strip) shifts $\mathrm{lValueProdInt}$ by $1$ and maps rapid data by a cone integral that is surjective on determinant vectors (\lean{surjOn\_cone\_integral\_detVectors}). On the small side, finite character invariance kills all nonzero rational constant-term orbits (\lean{name\_eq\_zero\_of\_invariant}), leaving `vacuumFactor` times the mixed-model zero slice, which composes compatibly (\lean{slice\_zero\_comp}: $\mathrm{slice}_0(A \circ B) = \mathrm{slice}_0(B) \circ \mathrm{slice}_0(A)$). Strong induction removes any number of hyperbolic planes.
+\item \emph{Nonvanishing and twist-independence of the equal-rank ratio (\lean{exists\_equalRankThetaRatio\_value}):} On $Y = \mathbb{H} \oplus X$ splitting over definite $J$ of rank $2k$ with zero-dimensional $Z$, assuming $\mathrm{equalRankThetaRatio} \equiv 0$ lets determinant-vector surjectivity lift `vacVector` to a zero exchange \lean{StdExchange J Z J.neg} at $(J, Z, J^-)$, where the large-side integral over $[\Ugp(Z)] = \{1\}$ evaluates to $\mathrm{vacElem}(0) \neq 0$ while the small-side integral over $[\Ugp(J^-)]$ has datum $0$, a contradiction. Otherwise, composing two applications of \lean{exchange\_of\_partners} for $(Z, J)$ and $(J, Z)$ via Petersson Fubini swaps cancels $\mathrm{lValueProdInt}(\mathfrak{c}, k)\,\mathrm{lValueProdInt}(\mathfrak{c}, -k) = 1$, proving $\mathrm{equalRankThetaRatio}(Y, \mathfrak{c}, v_1) = C_0 \neq 0$ independent of $\mathfrak{c}$.
+\item \emph{General partner exchange (\lean{exchange\_of\_partners} $\to$ \lean{exchange\_theorem}):} Flipping $V'$ to $\mathrm{flipSpace}(V')$, passing from standard column data to arbitrary locally constant partners via \lean{partner\_mem\_of\_stdColDatum}, and lifting the finite reduction $\pi : O \twoheadrightarrow R_{\mathfrak{m}}$ via its right inverse yields~\eqref{eq:exchange-theorem} with $c \neq 0$ and $|c|^2 = (C_0/C)\,\mathrm{lValueProd}(\mathfrak{m}.\mathrm{places}, \nu, e)$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\subsection{One-Square Law, Finite Fourier Identity, and Triangle Injectivity}
+
+\begin{proposition}[One-Square Exchange and Finite Fourier Laws; \lean{one\_square}, \lean{SquareLawFourier.lean}]\label{prop:one-square}
+For four compatible edge families between $U_1, U_2$ and complementary intermediate spaces $A, A'$ ($\operatorname{rk} A = \operatorname{rk} A' + 2e$, $q(U_1 \oplus U_2) = q(A) + q(A')$) and a family of tame characters $(\mathfrak{m}_i, \nu_i, \chi_i)$, there exist $C \in \R$ and $\kappa \in \C$ (independent of $i$; $\kappa$ may vanish) and scalars $c_i \in \C^\times$ with $|c_i|^2 = C\,\mathrm{lValueProd}(\mathfrak{m}_i.\mathrm{places}, \nu_i, e)$ such that lift-then-descent through $A$ and descent-then-lift through $A'$ satisfy \lean{SquareLaw} with scalar $\kappa / c_i$. Moreover, over any finite ring $R$ with primitive additive character $\psi$ and primitive multiplicative character $\chi$, \lean{SquareLaw} implies both the \lean{nextDatum} identity (\lean{SquareLaw.sum\_eq\_nextDatum}) and the Fourier-transformed identity (\lean{SquareLaw.sum\_fourier\_eq\_nextDatum}) with matrix Gauss-sum scalar $\gamma$ satisfying $|\gamma|^2 |R|^{t(t+2n)} = 1$.
+\end{proposition}
+
+\begin{proof}
+Applying Theorem~\ref{thm:exchange} to $(U_1 \oplus U_2, A, A')$ produces a rapid datum $x_0$, which is approximated in weighted norms by polynomial vectors $P_n \to x_0$. Rapid decay of cusp forms and polynomial theta-kernel growth (\lean{exists\_integrable\_kernel\_bound}) give integrable majorants; on pure tensors $P \otimes Q$, Fubini, Petersson convolution invariance, and tensor compatibility (\lean{modKernel\_sum\_left}) place every $P_n$-integral inside a single $1$-dimensional subspace, which is sequentially closed, yielding $\kappa$ (\lean{OneSquare.lean:71--134}). The finite identities follow from \lean{partner\_block}, upper-triangular shear averaging, and matrix Gauss sums (\lean{matrix\_gauss\_sum}). Full proof in \texttt{research/gap05/module\_B\_one\_square\_and\_fourier.md}.
+\end{proof}
+
+\begin{theorem}[Triangle Construction and Chain Injectivity; \lean{exists\_isTriangle}, \lean{Data.iotaAtLevel\_injective}]\label{thm:triangles}
+For each $z \in \{\mathrm{false}, \mathrm{true}\}$, the lifts \lean{Data.triLift z}, orders $w(\vartheta, n) = \mathrm{triangleOrder}(z, \vartheta, n)$, and recursively defined descents $e(\vartheta, i, n+1) = \mathrm{nextDatum}(e(\vartheta, i, n))$ starting from the opposite-space adjoint first arrow (\lean{IsEdgeFamily.exists\_adjoint\_first\_arrow}) satisfy \lean{IsTriangle} (with the second law and cost bound $G = \mathrm{True}$ for $z = \mathrm{false}$). Consequently:
+\begin{enumerate}[label=(\arabic*)]
+\item For both $z \in \{\mathrm{false}, \mathrm{true}\}$, every weighted chain $\mathrm{weightedChain}(w, a, \vartheta, i, n)$ is injective on the embedded base space (\lean{IsTriangle.eq\_zero\_of\_weightedChain}); in particular, \lean{Data.gridLevelForms\_eq\_map\_iotaPlus} ($z = \mathrm{true}$) and \lean{Data.iotaAtLevel\_injective} ($z = \mathrm{false}$) hold, transitively closing Chapter~\ref{sec:heights}.
+\item For $z = \mathrm{false}$ and first-arrow endomorphisms $S(\vartheta, i)$ on a subspace $U$ satisfying $w_0 \langle a_{i,0} x, a_{i,0} y\rangle = \langle x, S(\vartheta, i) y\rangle$, there exists $\kappa$ with $\mathrm{CostsSquares}(m^2, \kappa)$ and $T_\vartheta \in \End_\C(U)$ with $\det(T_\vartheta) = \prod_{k=0}^{m-1} \det(S(\vartheta, k))$ such that
+\begin{equation}\label{eq:chain-gram}
+\langle u_\vartheta x, u_\vartheta y\rangle = \kappa(\vartheta)\,\frac{w_0(\vartheta)\,w_1(\vartheta)^m}{w_m(\vartheta)}\,\langle x, T_\vartheta y\rangle.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof outline (full proof in \texttt{research/gap05/module\_C\_triangles\_and\_injectivity.md} and \texttt{module\_DEF\_aux\_hecke\_volume.md})]
+Each first arrow $a_{i,0}$ maps from rank $r + z.\mathrm{toNat}$ to rank $r + t = 6r > 2(r + z.\mathrm{toNat})$, strictly inside Weil's convergent range. Applying the doubling Rallis inner-product formula for sharp data (\lean{rallis\_inner\_product\_euler}, \lean{isSharp\_modDatum}) yields both first-arrow injectivity and the convergent coset-sum formula \lean{hasSum\_inner\_triLift}. Proposition~\ref{prop:one-square} yields the first weighted square law for both $z$, and for $z = \mathrm{false}$ (where $\mathfrak{m}(\vartheta, 1)$ is squarefree so $\chi$ is primitive) an equal-rank specialization of \lean{one\_square} combined with \lean{SquareLaw.sum\_fourier\_eq\_nextDatum} and \lean{exists\_conj\_modKernel\_eq\_swap} yields the second law with zero-cost scalar $\kappa_{\mathrm{adj}}$ and one-square-cost $\beta$. Induction along \lean{IsTriangle.weightedChain\_descent} proves (1) without dividing by $\beta$ or $\kappa$, and induction with $T = S(\vartheta, i) \circ T_n$ (requiring no commutativity) proves~\eqref{eq:chain-gram} with $\mathrm{CostsSquares}(m^2, \kappa)$.
+\end{proof}
+
+\subsection{Auxiliary Lifts, Common Hecke Operators, and Global Volume Factorization}
+
+\begin{lemma}[Gram Volume From a Self-Adjoint Endomorphism; \lean{normDet\_sq\_eq\_pow\_mul\_det}]\label{lem:normDet-end}
+Let $u : U \to V$ be a linear map of finite-dimensional complex Hilbert spaces, let $S \in \End_\C(U)$, and let $a \in \C$ be such that $\langle u(x), u(y)\rangle = a \langle x, S(y)\rangle$ for all $x, y \in U$. Then $\mathrm{normDet}(u)^2 = a^{\dim_\C U} \det(S)$.
+\end{lemma}
+
+\begin{proof}
+We have $u^* u = a S$ in $\End_\C(U)$, so $\mathrm{normDet}(u)^2 = \det(u^* u) = \det(a S) = a^{\dim_\C U}\det(S)$.
+\end{proof}
+
+For each $1 \le j \le m$, let $W_j = D.\mathrm{spaceW}\,j$ and define the single-step lift volume (incorporating the twist power $\vartheta^j$) by
+\[
+\mathrm{liftVolume}(\vartheta, j) := \mathrm{normDet}\bigl(D.\mathrm{goodLift}(\vartheta^j, j)\bigr)^2, \qquad \mathfrak{z}(\vartheta) := \mathrm{normDet}(D.\Theta\,\vartheta)^2.
+\]
+
+\begin{theorem}[Global Chain Volume Factorization; \lean{Data.volume\_iota\_eq\_prod\_liftVolume}, \lean{RowVolume.lean:37}]\label{thm:chain-factorization}
+There exists a scalar family $c : D.\mathrm{MFoldTwist} \to \C$ satisfying $\mathrm{CostsSquares}(m^2, c)$ (so for every fit family $\theta$, $\HeightLe(2 m^2 t x^{999}, \iota \mapsto |c(\theta_\iota)/c(1)|^{-2})$) such that for every admissible $m$-fold twist $\vartheta$:
+\begin{equation}\label{eq:chain-factorization}
+0 \neq \mathfrak{z}(\vartheta) = |c(\vartheta)|^{d_R} \prod_{j=1}^m \mathrm{liftVolume}(\vartheta, j).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Fix $0 \le i < m$ and set $j = i + 1$.
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Auxiliary-lift Rallis formula (\lean{auxLift\_injective\_and\_hasSum\_inner}):} On $W_j \to V_j$ (rank $r \to r + t = 6r > 2r$), \lean{rallis\_inner\_product\_euler} with sharp datum $\gamma \cdot \mathrm{levelIndicator}$ yields $A_j \neq 0$ (independent of $\vartheta$) such that $\mathrm{auxLift}(\vartheta^j, j)$ is injective and $\langle \mathrm{auxLift}(\vartheta^j, j)x, \mathrm{auxLift}(\vartheta^j, j)y\rangle = \sum_\gamma A_j \delta_1(\vartheta)\,\mathrm{rallisTerm}(\vartheta^j, j, W_j, x, y, \gamma)$, where $\delta_1(\vartheta) = (D.\mathrm{auxPair}\,\vartheta\,1).\mathrm{gramFactor}$ is independent of $j$.
+\item \emph{Common Hecke operator (\lean{Data.exists\_common\_hecke\_rallis}):} Because $\mathrm{principalForms}(Y_0)$ and $\mathrm{principalForms}(W_j)$ are finite-dimensional (requiring no label rigidity), the joint image of $D.\mathrm{heckeAlgebra}$ in $\mathrm{Sesq}(Y_0) \times \mathrm{Sesq}(W_j)$ is closed. Averaging each coset representative $r$ (trivial at all chosen places above $g_0 g_1$) over $K_{\mathrm{chosen}} / (K_{\mathrm{chosen}} \cap r K_{\mathrm{chosen}} r^{-1})$ produces finite Hecke operators whose sum converges to both Rallis pairings, yielding a \emph{single} $p_{\vartheta, i} \in D.\mathrm{heckeAlgebra}$ representing both pairings simultaneously.
+\item \emph{Level index, trace transfer, and assembly:} By \lean{stdLevelIndex\_lastResLevel\_eq} and \lean{inner\_iotaAtLevel}, $[K_0 : J_m(\vartheta)] = C_{\mathrm{lvl}} |R_{\mathfrak{m}(\vartheta, 0)}|^l \delta_1(\vartheta)^m w_m / (w_0 w_1^m)$, canceling $w_0 w_1^m / w_m$ in~\eqref{eq:chain-gram} identically. Applying Lemma~\ref{lem:normDet-end} to $\Theta_\vartheta$ on $\mathrm{rows}$ and to $\mathrm{goodLift}(\vartheta^j, j)$ on $\mathrm{goodForms}(W_j)$, and invoking the validated inner-form dimension and determinant transfer $\dim_\C(\mathrm{rows}) = \dim_\C(\mathrm{goodForms}(W_j)) = d_R$ and $\det_{\mathrm{rows}}(p_{\vartheta, i}) = \det_{\mathrm{goodForms}(W_j)}(p_{\vartheta, i})$ (Chapter~\ref{sec:enough-forms} and \texttt{research/trace\_transfer/good\_form\_trace\_transfer.md}, adapted from Brox~\texttt{cb86f1ca} and Harris--Labesse 2004, validly bypassing \lean{LabelRigidity.lean}), the factor $\delta_1(\vartheta)^{m d_R}$ cancels identically, giving~\eqref{eq:chain-factorization} with
+\[
+c(\vartheta) := \kappa(\vartheta)\left(\prod_{i=0}^{m-1} \frac{C_i}{A_{i+1}}\right) |\mathrm{WeylIndex}(Y_m, \mathrm{columnsY})|\, C_{\mathrm{lvl}}\, |R_{\mathfrak{m}(\vartheta, 0)}|^l.
+\]
+The conductor-power factor has cost $0$ (\lean{of\_norm\_sq\_eq\_mul\_card\_zpow}), so $\mathrm{CostsSquares}(m^2, c)$ holds. Finally, $\mathfrak{z}(\vartheta) \neq 0$ by injectivity of $\mathrm{iotaAtLevel}_\vartheta$ (Theorem~\ref{thm:triangles}(1)). \qedhere
+\end{enumerate}
+\end{proof}

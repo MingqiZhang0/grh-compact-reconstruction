@@ -1,0 +1,87 @@
+\section{Architecture of the Proof and Guide to the Spine}\label{sec:overview}
+
+Before entering technical constructions, we lay out the logical architecture of \texttt{grh-compact} connecting Theorem~\ref{thm:grh-halfplane} to the three core automorphic pillars---Theorem~A (\emph{Short Forms}), Theorem~B (\emph{Enough Forms}), and Theorem~C (\emph{Integral Forms Are Long})---and explain how their combination produces an exact cancellation of the dominant height $h_{\mathrm{main}}$.
+
+\subsection{Reduction to a One-Sided Non-Split Prime Bound}
+
+To prove $L(\rho, \chi) \neq 0$ for a Dirichlet character $\chi \pmod q$ and $\rho \in \C$ with $\RePart(\rho) > 1/2$ ($\chi \neq \mathbf{1}$ or $\rho \neq 1$), we pass to the induced character modulo
+\[
+N_0 = 18480\,q \qquad (18480 = 2^5 \cdot 3 \cdot 5 \cdot 7 \cdot 11),
+\]
+which does not alter nonvanishing in $\RePart(s) > 0$. Set $\varepsilon = \frac{\min(\RePart(\rho), 1) - 1/2}{51} \in (0, \tfrac{1}{100})$ and $\beta := \tfrac{1}{2} + 8\varepsilon \in (\tfrac{1}{2}, \RePart(\rho))$.
+
+For any rational prime $d \equiv \frac{N_0}{2} - 1 \pmod{N_0}$ (which forces $d \equiv 7 \pmod 8$, $\gcd(N_0, d) = 1$, and $\left(\frac{p}{d}\right) = +1$ for every prime $p \mid 6 N_0$, hence for all $p \le 11$), define the non-negative arithmetic weight counting prime powers congruent to $1 \pmod M$ that do not split in $K = \Q(\sqrt{-d})$:
+\begin{equation}\label{eq:lambda-overview}
+\lambda_{d, M}(n) := \mathbf{1}_{n \equiv 1 \pmod M}\,\Lambda(n)\left(1 - \left(\frac{n}{d}\right)\right) \ge 0,
+\end{equation}
+and the normalized remainder
+\begin{equation}\label{eq:R-overview}
+R_{d, M}(x) := \sum_{1 \le n \le x} \lambda_{d, M}(n)\left(\frac{1}{n} - \frac{1}{x}\right) - \frac{\log x}{\varphi(M)} - \RePart\bigl(\MM_{d, M}(1)\bigr),
+\end{equation}
+where $\MM_{d, M}(s)$ is the mean logarithmic derivative difference in Definition~\ref{def:primeError}.
+
+In Chapter~\ref{sec:analytic-reduction} we reconstruct in full two analytic results:
+\begin{enumerate}[label=(\arabic*)]
+\item \textbf{One-Sided Zero-Free Criterion (Theorem~\ref{thm:onesided-criterion}):} If for \emph{every} prime $d \equiv \frac{N_0}{2} - 1 \pmod{N_0}$ one has $R_{d, N_0}(x) \le x^{\beta - 1}$ for all sufficiently large $x$ (with a threshold that may depend on $d$), then $\widetilde{L}(\rho, \xi) \neq 0$ for all $\xi \pmod{N_0}$ and $\RePart(\rho) > \beta$. Choosing $d = d(\rho)$ via the Gaussian-theta/three-lines zero-density argument (Theorem~\ref{thm:jutila-twist}) ensures $\widetilde{L}(s, \xi \otimes \chi_d) \neq 0$ on $\{\RePart(s) \ge \beta,\ |\ImPart(s)| \le |\ImPart(\rho)|\}$, making all potential real-axis Laplace residues of $R_{d, N_0}(e^v)$ non-negative on $(\beta, 1)$ so that Landau's lemma (Theorem~\ref{thm:polar-landau}) applies without assuming the absence of Siegel zeros.
+\item \textbf{Second-Scale Window Lemma (Proposition~\ref{prop:window-lemma}):} For any two polar functions $E, E'$ and any $X \in [0, e^t]$, every quadratic logarithmic window $[t, t^2]$ ($t$ sufficiently large) contains a point $u = \log x_1$ where $E(u) - X E'(u) \le e^{-t}$.
+\end{enumerate}
+
+Thus Theorem~\ref{thm:grh-halfplane} reduces to proving, for each fixed $P = (N_0, d)$ and $0 < \varepsilon < 1/100$, the one-sided asymptotic bound
+\begin{equation}\label{eq:target-bound}
+R_{d, N_0}(x) \le x^{8\varepsilon - 1/2} \qquad (x \ge X_0(P, \varepsilon)).
+\end{equation}
+
+\subsection{The Admissible Arithmetic Package and Automorphic Spaces}
+
+Fix $P = (N_0, d)$ and scales $x, x_1, b$ satisfying the hierarchy
+\[
+10^{12} C_P \le \log\log b, \quad (\log b)^{100} \le x, \quad x^{10^6} \le x_1, \quad x_1^{10^6} \le b, \quad (\log x_1)^6 \le \log b.
+\]
+In Chapter~\ref{sec:arithmetic-setup}, an admissible data package $D$ (\lean{Data P}) comprises:
+\begin{itemize}
+\item An even chain length $m = 2^{e_m + 1} \in [\sqrt{x}, 2\sqrt{x}]$, a target unitary rank $r = 3^{e_r + 1} \in [x^5, 3x^5]$, a source rank $k = r + 1 - m$ (even), and a step increment $t = 5r$ (odd).
+\item An abelian cyclotomic CM field $E = K(\zeta_{N_1})$ with $N_1 = N_0 \cdot 3^{\lfloor\log_3 s\rfloor + 5} 2^s$, $s = 22(e_m + 1) \le 32\log x$, having $f = \varphi(N_0)\,D_{\mathrm{tow}}(s)$ infinite places $\Phi \cong \Gal(E/K) \cong (\Z/N_1\Z)^\times$.
+\item The \emph{top places} $\mathrm{tops} = \{\tau \in \Phi : \tau \equiv 1 \pmod{N_0}\}$ ($\#\mathrm{tops} = D_{\mathrm{tow}}(s)$) and a \emph{thick subset} $\mathrm{thick} \subseteq \{\sigma \in \Phi : \sigma \equiv -1 \pmod{N_0 3^{\lfloor\log_3 s\rfloor + 5}}\}$ constructed via Behrend's sphere method so that $\#\mathrm{thick} \ge \#\mathrm{tops}/\log b$ and no short Frobenius arc of length $\le 324 s$ contains three thick places.
+\item A long jet order $a = N_1 \lceil xb / N_1\rceil \in [xb, xb + N_1]$, nominal background weights $w(\sigma) = a/x$ ($\sigma \in \mathrm{thick}$) and $w(\sigma) = a/x_1$ ($\sigma \notin \mathrm{thick}$), and integer step weights $w_j(\sigma)$ separated by gaps $h = 2h_2 = 2r^8$.
+\item Two distinct split primes $g_0 \neq g_1 \in [b^{10}, b^{11}]$ congruent to $1 \pmod{N_1 d M_\omega^2}$ with principal product $\mathfrak{g}_0\mathfrak{g}_1 = (\pi_G)$ in $\OO_K$ ($g = g_0 g_1 = \pi_G\overline{\pi_G}$), defining the finite group $\GG = \prod_{i \in \{0,1\}}\prod_{w \in \mathrm{Chosen}_i} \GL_r(\F_{w})$ and the good central idempotent $e_0 \in \C[\GG]$.
+\item A split prime level $N = \pi\bar{\pi} \equiv 1 \pmod{M_\omega^2}$ with $\log N \in [\lambda, \lambda + \sqrt{\log b}]$, where $\lambda = m(\bar{w} + G) - G - \tfrac{15}{2}\log b$.
+\end{itemize}
+
+On these data live the spaces and maps:
+\begin{enumerate}[label=(\roman*)]
+\item $C = \mathrm{Column}$: algebraic modular forms on totally definite $\Ugp(X_0) = \Ugp(k)$ of level $K(g) \cap K_0(\pi)$, and its subspace $\mathrm{ramifiedColumns}$ cut out at the $f$ places above $\pi$.
+\item $\mathrm{rows}$: the $e_0$-good subspace of cusp forms on indefinite $\Ugp(Y_0) = \Ugp(r)$, of dimension $d_T = \dim_\C(\mathrm{rows}) > 0$.
+\item Projected Poincar\'e maps $P_s = \mathrm{projectedPoincare}(s) = |\GG|\, e_0 \circ s \circ \PP \circ i_N : \mathrm{ramifiedColumns} \to \mathrm{rows}$ ($s \in \GG$), where $i_N$ is the inclusion scaled by the nonzero seesaw scalar $c$.
+\item The $m$-step twisted theta-lifting chain $\Theta_\vartheta : \mathrm{rows} \to \mathcal{A}(\Ugp(Y_m))$ landing in algebraic modular forms on totally definite $\Ugp(Y_m)$ of rank $r + mt$, for any $m$-fold tame $\Ugp(1)$-character $\vartheta$ of conductor prime to $gN$.
+\end{enumerate}
+
+\subsection{The Three Pillars and the Spine Inequality $(\star)$}
+
+Set $\BB := fa(\log b)^3$ (\lean{budget}), $L := (\log b)\BB = fa(\log b)^4$, $\UU := \mathrm{dirCost}$, $h_{\mathrm{main}} := mk\UU$, and
+\begin{equation}\label{eq:rem-overview}
+\RR := \sum_{\tau \in \mathrm{tops}} \bigl(\mathrm{primeSum}(a, \tau) - \mathrm{mainAsk}\bigr) = a\Bigl(\#\mathrm{thick}\cdot\bigl(R_{d, N_0}(x) - R_{d, N_0}(x_1)\bigr) + \#\mathrm{tops}\cdot R_{d, 1}(x_1)\Bigr).
+\end{equation}
+
+The three core pillars of \texttt{grh-compact} are:
+\begin{itemize}
+\item \textbf{Theorem~A (\emph{Short Forms}, \lean{Data.short\_forms}, Chapters~\ref{sec:cm-theta}--\ref{sec:short-forms}):} There exists a rational $q > 0$ such that for $B_s = q\cdot P_s$: (a) integral ramified columns $\varphi$ satisfying $\|\Theta_1(B_s\varphi)\|_\sigma^2 \le \exp(h_{\mathrm{main}} - m\RR + L)$ for all $s \in \GG$ and $\sigma \in \Aut(\C)$ span $\mathrm{ramifiedColumns}$; (b) for any finite $T \subseteq \GG$, any finite tuple $y$ in $\bigcup_{s \in T} B_s(\mathrm{integralRamified})$ has index $\IndexLe(y, |T|\dim_{\C}(C)\BB)$.
+\item \textbf{Theorem~B (\emph{Enough Forms}, \lean{Data.enough\_forms}, Chapter~\ref{sec:enough-forms}):} One has $\dim_{\C}(C) > 0$ and $d_T > 0$, and there exists a finite subset $T \subseteq \GG$ satisfying
+\[
+|T|\,\dim_{\C}(C) \le 5\, d_T \log(1 + b^2) \qquad \text{and} \qquad \dim_{\C}\!\left(\sum_{s \in T} \im P_s\right) \ge \left(1 - \frac{4}{b^2}\right) d_T.
+\]
+Note the essential dimension factor $\dim_{\C}(C) / d_T$ in the bound on $|T|$: the quantity $|T|\dim_{\C}(C)$ enters the index bound of Theorem~A(b) directly as $5 d_T \log(1 + b^2)\BB$.
+\item \textbf{Theorem~C (\emph{Integral Forms Are Long}, \lean{Data.integral\_forms\_long}, Chapters~\ref{sec:heights}--\ref{sec:endgame}):} For any $n \ge (1 - 4/b^2)d_T$ linearly independent rows $y = (y_1, \dots, y_n)$ with $\IndexLe(y, \delta)$ and $\covol^2(\Theta_1 \circ y)_\sigma \le e^V$ for all $\sigma \in \Aut(\C)$,
+\[
+d_T\bigl(h_{\mathrm{main}} - 3L\bigr) \le V + 2\delta.
+\]
+\end{itemize}
+
+Extracting a linearly independent basis $y_1, \dots, y_n$ from Theorems~A and~B gives $V = n(h_{\mathrm{main}} - m\RR + L)$ and $\delta \le 5 d_T \log(1 + b^2)\BB$. Substituting into Theorem~C, controlling the missing-dimension term $(d_T - n)(-h)$ by $\frac{4}{b^2}d_T \cdot b^2 x^{99} = 4 x^{99} d_T$, and cancelling $d_T h_{\mathrm{main}}$ identically yields the Spine Inequality~$(\star)$ (\lean{star\_inequality}):
+\begin{equation}\label{eq:star-overview}
+m\RR \le 4L + 4x^{99} + 10\log(1 + b^2)\BB \le (\log b)^2 \BB = fa(\log b)^5.
+\end{equation}
+Selecting $\log x_1 \in [10^6\log x, (10^6\log x)^2]$ via Proposition~\ref{prop:window-lemma} and dividing~\eqref{eq:star-overview} by $m\cdot a\cdot \#\mathrm{thick}$ yields~\eqref{eq:target-bound} and hence Theorem~\ref{thm:grh-halfplane}.
+
+\subsection{Guide to Chapters and Reconstruction Status}
+
+Chapters~\ref{sec:analytic-reduction}, \ref{sec:arithmetic-setup}, \ref{sec:cm-theta}, \ref{sec:short-forms}, \ref{sec:enough-forms}, and~\ref{sec:endgame} contain complete conventional proofs of their main results (including Theorem~A in Chapters~\ref{sec:cm-theta}--\ref{sec:short-forms} and Theorem~B in Chapter~\ref{sec:enough-forms}), as does the global height calculus of Chapter~\ref{sec:heights}. Chapters~\ref{sec:heights}, \ref{sec:chain-factorization}, \ref{sec:katz-comparison}, \ref{sec:galois-reps}, \ref{sec:selmer-ribet}, and~\ref{sec:crystalline} reconstruct the exact definitions, theorems, and proof mechanisms for Theorem~C from \texttt{grh-compact} while explicitly isolating every unproved deep input as a \emph{Reconstruction Gap}. Chapter~\ref{sec:interpretation} synthesizes the core mathematical mechanisms and evaluates necessity and generalizations with explicit epistemic classifications.

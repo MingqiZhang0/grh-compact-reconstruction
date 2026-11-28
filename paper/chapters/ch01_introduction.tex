@@ -1,0 +1,34 @@
+\section{Introduction and Main Results}\label{sec:intro}
+
+\subsection{The statements}
+
+Let $q\ge1$ and let $\chi$ be a Dirichlet character modulo $q$ (primitive or not, principal or not), extended by $\chi(n)=0$ when $\gcd(n,q)>1$. For $\RePart s>1$ let $L(s,\chi)=\sum_{n\ge1}\chi(n)n^{-s}$; it continues to an entire function if $\chi$ is non-principal and to a meromorphic function with a single simple pole at $s=1$ if $\chi$ is principal. The upstream file \lean{src/Statements.lean} (which imports only Mathlib) defines the following propositions; \lean{src/Main.lean} proves five theorems with these types.
+
+\begin{theorem}[\lean{DirichletLNonvanishingRightOfHalf}, proved upstream as \lean{New.grh}]\label{thm:grh-halfplane}
+For every $N\ge1$, every Dirichlet character $\chi$ modulo $N$ and every $s\in\C$ with $\RePart s>1/2$ and ($\chi\ne1$ or $s\neq1$), one has $L(s,\chi)\neq0$.
+\end{theorem}
+
+\begin{corollary}[\lean{DirichletLZerosOnLine}, \lean{PrimitiveDirichletLZerosOnLine}]\label{cor:grh-line}
+Every zero of $L(s,\chi)$ with $0<\RePart s<1$ has $\RePart s=1/2$.
+\end{corollary}
+
+\begin{corollary}[\lean{RiemannHypothesis}, \lean{RiemannZetaZerosOnLine}]\label{cor:rh}
+Every zero $s\ne1$ of $\zeta$ other than $-2,-4,\dots$ has $\RePart s=1/2$.
+\end{corollary}
+
+In this manuscript the word ``Theorem'' attached to these statements records the \emph{upstream} claim; the present reconstruction does not certify them (see the status statement on the title page and Section~\ref{subsec:status}).
+
+\begin{proof}[Deduction of Corollaries~\ref{cor:grh-line} and~\ref{cor:rh} from Theorem~\ref{thm:grh-halfplane}]
+This deduction is classical and is reconstructed completely; it corresponds to \lean{New.zeros\_on\_line} and \lean{New.zeta\_zeros\_on\_line}.
+Let $\chi$ be induced by the primitive $\chi^*$ modulo $q^*\mid q$. Then $L(s,\chi)=L(s,\chi^*)\prod_{p\mid q}(1-\chi^*(p)p^{-s})$ and each factor is nonzero for $\RePart s>0$, so $L(\cdot,\chi)$ and $L(\cdot,\chi^*)$ have the same zeros in $\RePart s>0$.
+Let $0<\RePart\rho<1$ with $L(\rho,\chi)=0$. If $\RePart\rho>1/2$ this contradicts Theorem~\ref{thm:grh-halfplane} (as $\rho\neq1$). If $\RePart\rho<1/2$, the completed function $\Lambda(s,\chi^*)=(q^*)^{s/2}\Gamma_\R(s+\mathfrak a)L(s,\chi^*)$, $\Gamma_\R(z)=\pi^{-z/2}\Gamma(z/2)$, $\chi^*(-1)=(-1)^{\mathfrak a}$, satisfies $\Lambda(s,\chi^*)=\varepsilon\Lambda(1-s,\overline{\chi^*})$ with $|\varepsilon|=1$ when $\chi^*\ne1$; $\Gamma_\R$ has no zeros and no poles in $\RePart z>0$, so $L(1-\rho,\overline{\chi^*})=0$ with $\RePart(1-\rho)>1/2$, $1-\rho\neq1$, a contradiction. (For $\chi^*=1$ one uses $\zeta$'s functional equation in the same way.) Hence $\RePart\rho=1/2$.
+For $\zeta$: zeros with $0<\RePart s<1$ are covered; $\zeta(s)\ne0$ for $\RePart s\ge1$, $s\neq1$ (Theorem~\ref{thm:grh-halfplane} or classical); $\zeta(0)=-1/2$; for $\RePart s\le0$, $s\ne0$, the identity $\Gamma_\R(s)\zeta(s)=\Gamma_\R(1-s)\zeta(1-s)$ has nonzero finite right side, so $\zeta(s)=0$ exactly at the poles $s=-2,-4,\dots$ of $\Gamma_\R(s)$.
+\end{proof}
+
+\subsection{Background: size against divisibility}
+The upstream \lean{New/Main.lean} relates the method to the Gelfond--Schnirelman idea of bounding prime sums by comparing the archimedean size of an integral object with its arithmetic divisibility \cite{Pritsker2005}, to the Stepanov--Bombieri method over function fields \cite{Bombieri1973}, and to the observation of Granville--Stark that strong height bounds for CM objects would exclude Siegel zeros \cite{GranvilleStark2000}. In \texttt{grh-compact} the integral objects are Gram determinants of chains of $m\asymp\sqrt x$ theta lifts between unitary groups over a cyclotomic CM field; archimedean size is controlled through Stirling factorials and CM periods, divisibility through supersingular CM formal groups at primes not split in $K=\Q(\sqrt{-d})$. Whether these ingredients constitute genuinely new mathematics, and in which respects, is not assessed here beyond what is said in Chapter~\ref{sec:interpretation}.
+
+\subsection{Status of this reconstruction}\label{subsec:status}
+We use the following status labels throughout: UPSTREAM MACHINE-CHECKED (claimed by the upstream README; not reproduced here), SOURCE-CHECKED (the statement was compared with the Lean declaration in this project), MATHEMATICALLY RECONSTRUCTED (a conventional argument is given here), INTERNALLY AUDITED (reviewed by an AI pass), HUMAN PEER-REVIEWED (none). No local \texttt{lake build} has been performed.
+
+Under the governing source-fidelity assessment (\texttt{verification/SOURCE\_FIDELITY\_COMPLETION\_REPORT.md}), this reconstruction is classified as \emph{Outcome~C}: a working conventional reconstruction whose mathematical completeness remains undetermined at specified interfaces. Checked conventional derivations are given for the deduction above, the admissible-data setup (Chapter~\ref{sec:arithmetic-setup}), the analytic reduction (Chapter~\ref{sec:analytic-reduction}), the global family height calculus (Chapter~\ref{sec:heights}), and the conditional endgame assembly (Chapter~\ref{sec:endgame}), together with substantive repairs across Chapters~\ref{sec:katz-comparison}--\ref{sec:crystalline}. However, mathematical completeness remains undetermined at several quantitative and arithmetic interfaces across Theorems~A, B, and~C (including the full short-forms and enough-forms estimates, exact real inner-form trace comparison, crude-row height, complementary theta exchange and volume factorization, sharp single-lift height, labelled ramified Galois compatibility, and parts of the integral fit-family construction). The summary of interfaces and verification boundaries is in Appendix~\ref{app:background} and \texttt{RESEARCH\_STATUS.md}.
