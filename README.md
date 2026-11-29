@@ -1,10 +1,10 @@
 # GRH-Compact Mathematical Reconstruction
 
-**v0.1.1 · Public Mathematical Publication · 2026-11-28**
+**v0.1.2 · Arithmetic Erratum · 2026-11-28**
 
 This repository publishes an AI-assisted conventional mathematical reconstruction of the frozen [compact Lean 4 formal proof](https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact) (`grh-compact`) of the Riemann Hypothesis (RH) and Dirichlet Generalized Riemann Hypothesis (Dirichlet GRH). It translates the compact formalization into a unified LaTeX manuscript, standalone expositions of the three principal automorphic pillars (Theorems A, B, and C), supporting mathematical notes, and a declaration-level proof mapping for specialist examination.
 
-> **Current Status ([`RESEARCH_STATUS.md`](RESEARCH_STATUS.md)):** **Outcome C — Working conventional reconstruction; mathematical completeness undetermined at specified interfaces.** This public release preserves the `v0.1.1` mathematical baseline without introducing new proof claims or altering the verification boundaries.
+> **Current Status ([`RESEARCH_STATUS.md`](RESEARCH_STATUS.md)):** **Outcome C — Working conventional reconstruction; mathematical completeness undetermined at specified interfaces.** Release `v0.1.2` corrects a localized arithmetic exposition error in `v0.1.1` (see [`ERRATUM.md`](ERRATUM.md)) without introducing new proof claims or altering the verification boundaries.
 
 ---
 
@@ -36,6 +36,7 @@ Additional detailed derivations and technical lemmas are organized in [`research
 - **Current Status Summary:** [`RESEARCH_STATUS.md`](RESEARCH_STATUS.md)
 - **Governing Source-Fidelity Assessment:** [`verification/SOURCE_FIDELITY_COMPLETION_REPORT.md`](verification/SOURCE_FIDELITY_COMPLETION_REPORT.md)
 - **Mathematical Corrections and Repairs:** [`verification/FINAL_ADJUDICATION_AND_REPAIR.md`](verification/FINAL_ADJUDICATION_AND_REPAIR.md) and [`verification/CROSS_MODEL_AUDIT_COMPARISON.md`](verification/CROSS_MODEL_AUDIT_COMPARISON.md)
+- **Erratum (`v0.1.2`):** [`ERRATUM.md`](ERRATUM.md)
 - **Release Manifest & Checksums:** [`RELEASE_MANIFEST.md`](RELEASE_MANIFEST.md) and [`RELEASE_SHA256.txt`](RELEASE_SHA256.txt)
 
 ---

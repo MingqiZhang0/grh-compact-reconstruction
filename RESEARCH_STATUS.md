@@ -1,6 +1,6 @@
 # Research Status — GRH-Compact Mathematical Reconstruction
 
-**Release:** `v0.1.1 — Public Documentation and Editorial Cleanup` (frozen mathematical baseline from `v0.1.0`)  
+**Release:** `v0.1.2 — Arithmetic Erratum` (localized arithmetic correction to `v0.1.1`; see [`ERRATUM.md`](ERRATUM.md))  
 **Governing Disposition:** **Outcome C — Working conventional reconstruction; mathematical completeness undetermined at specified interfaces.**  
 **Last Updated:** 2026-11-28
 

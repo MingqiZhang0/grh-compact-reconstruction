@@ -119,7 +119,7 @@ Throughout this document, all references to upstream formal declarations refer t
 \begin{definition}[Base Parameters; \lean{Parameters}]\label{def:parameters}
 A \emph{base parameter pair} $P = (N_0, d)$ consists of an integer $N_0 \ge 1$ and a rational prime $d$ satisfying
 \begin{equation}\label{eq:base-params}
-18480 \mid N_0 \quad (18480 = 2^5 \cdot 3 \cdot 5 \cdot 7 \cdot 11), \qquad d \equiv \frac{N_0}{2} - 1 \pmod{N_0}.
+18480 \mid N_0 \quad (18480 = 2^4 \cdot 3 \cdot 5 \cdot 7 \cdot 11), \qquad d \equiv \frac{N_0}{2} - 1 \pmod{N_0}.
 \end{equation}
 Equivalently, $N_0 \mid 2(d+1)$ and $N_0 \nmid (d+1)$. Set $K := \Q(\sqrt{-d})$, let $\chi_d(n) := \left(\frac{n}{d}\right)$ be the Legendre symbol modulo $d$, and let $\ell_d := \gamma - \RePart\frac{L'}{L}(1, \chi_d)$ be the Chowla--Selberg constant of $K$.
 \end{definition}
@@ -127,14 +127,14 @@ Equivalently, $N_0 \mid 2(d+1)$ and $N_0 \nmid (d+1)$. Set $K := \Q(\sqrt{-d})$,
 \begin{lemma}[Arithmetic Properties of $P = (N_0, d)$]\label{lem:base-props}
 For any base parameter pair $P = (N_0, d)$:
 \begin{enumerate}[label=(\alph*)]
-\item $d \equiv 15 \pmod{16}$ (so $d \equiv 7 \pmod 8$ and $d > 64$), $\gcd(N_0, d) = 1$, $K$ has fundamental discriminant $-d$, $\OO_K = \Z[c_0]$ with $c_0 := \frac{1 + \sqrt{-d}}{2}$, and $\OO_K^\times = \{\pm 1\}$.
+\item $d \equiv 7 \pmod 8$ (and $d \ge N_0/2 - 1 \ge 9239 > 64$), $\gcd(N_0, d) = 1$, $K$ has fundamental discriminant $-d$, $\OO_K = \Z[c_0]$ with $c_0 := \frac{1 + \sqrt{-d}}{2}$, and $\OO_K^\times = \{\pm 1\}$.
 \item Every prime $p \mid 6N_0$ (in particular every $p \le 11$) splits in $K$: $\chi_d(p) = +1$. Hence every prime $p$ with $\chi_d(p) \neq 1$ satisfies $p \ge 13$.
 \item For every integer $n \ge 0$, $d^n \not\equiv -1 \pmod{N_0}$.
 \end{enumerate}
 \end{lemma}
 
 \begin{proof}
-Since $32 \mid N_0$, $d \equiv N_0/2 - 1 \equiv 15 \pmod{16}$, and $\gcd(N_0, d) = 1$ since $N_0 \mid 2(d+1)$ and $d$ is odd. For $p = 2$, $d \equiv 7 \pmod 8$ gives $\chi_d(2) = 1$. For odd $p \mid 6N_0$, $p \mid \frac{d+1}{4} = c_0\bar{c}_0$, so $-d \equiv 1 \pmod p$ and quadratic reciprocity gives $\chi_d(p) = \left(\frac{-d}{p}\right) = +1$. Finally $(N_0/2 - 1)^2 \equiv 1 \pmod{N_0}$, so $d^n \bmod N_0 \in \{1, N_0/2 - 1\}$, neither of which is $-1 \pmod{N_0}$.
+Since $16 \mid N_0$, $8 \mid (N_0/2)$, so $d \equiv N_0/2 - 1 \equiv 7 \pmod 8$ (and $d \ge N_0/2 - 1 \ge 9239 > 64$), and $\gcd(N_0, d) = 1$ since $N_0 \mid 2(d+1)$ and $d$ is odd. For $p = 2$, $d \equiv 7 \pmod 8$ gives $\chi_d(2) = 1$. For odd $p \mid 6N_0$, $p \mid \frac{d+1}{4} = c_0\bar{c}_0$, so $-d \equiv 1 \pmod p$ and quadratic reciprocity gives $\chi_d(p) = \left(\frac{-d}{p}\right) = +1$. Finally $(N_0/2 - 1)^2 \equiv 1 \pmod{N_0}$, so $d^n \bmod N_0 \in \{1, N_0/2 - 1\}$, neither of which is $-1 \pmod{N_0}$.
 \end{proof}
 
 For a positive integer $s$, set

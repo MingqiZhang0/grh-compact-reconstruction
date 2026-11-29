@@ -1,8 +1,8 @@
-# Release Manifest — GRH-Compact v0.1.1
+# Release Manifest — GRH-Compact v0.1.2
 
-**v0.1.1 · Public Mathematical Publication · 2026-11-28**
+**v0.1.2 · Arithmetic Erratum · 2026-11-28**
 
-This release publishes the clean, reader-facing distribution of the `v0.1.1` mathematical reconstruction baseline. **It introduces no new mathematical proof results and does not alter the verification boundaries.**
+This release publishes a narrowly scoped arithmetic erratum to `v0.1.1` (commit `9868f105aef5beedef1a8b3df788238b17e39b4e`), correcting the prime factorization of $18480$ ($2^4 \cdot 3 \cdot 5 \cdot 7 \cdot 11$) and deriving the universally valid congruence $d \equiv 7 \pmod 8$ directly from $16 \mid N_0$. See [`ERRATUM.md`](ERRATUM.md) for the exact scope and affected locations. **It introduces no new mathematical proof results and does not alter the verification boundaries.**
 
 ## Frozen Upstream Source
 
@@ -33,12 +33,12 @@ Under [`verification/SOURCE_FIDELITY_COMPLETION_REPORT.md`](verification/SOURCE_
 
 ## Rebuild Results
 
-All five PDFs were rebuilt cleanly from their updated LaTeX sources using `latexmk` (`pdflatex` + `bibtex`, exit code `0`, temporary build files removed):
+The two affected PDFs (`paper/main.pdf` and `paper/Theorem_A.pdf`) were rebuilt cleanly from their corrected LaTeX sources using `pdflatex` + `bibtex` (exit code `0`, temporary build files removed). The three unaffected PDFs (`paper/Theorem_B.pdf`, `paper/Theorem_C.pdf`, and `teaching/lecture_notes.pdf`) are preserved byte-for-byte from `v0.1.1`:
 
-- `paper/main.pdf`: 67 pages
-- `paper/Theorem_A.pdf`: 24 pages
-- `paper/Theorem_B.pdf`: 26 pages
-- `paper/Theorem_C.pdf`: 24 pages
-- `teaching/lecture_notes.pdf`: 3 pages
+- `paper/main.pdf`: 67 pages (rebuilt for `v0.1.2`)
+- `paper/Theorem_A.pdf`: 24 pages (rebuilt for `v0.1.2`)
+- `paper/Theorem_B.pdf`: 26 pages (unchanged from `v0.1.1`)
+- `paper/Theorem_C.pdf`: 24 pages (unchanged from `v0.1.1`)
+- `teaching/lecture_notes.pdf`: 3 pages (unchanged from `v0.1.1`)
 
 These checks establish correspondence between the release LaTeX sources and PDFs; compilation is not mathematical proof certification.

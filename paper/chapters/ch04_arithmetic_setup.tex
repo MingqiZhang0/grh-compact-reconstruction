@@ -7,7 +7,7 @@ This chapter reconstructs the arithmetic data package \lean{Data P} (\lean{src/N
 \begin{definition}[Base Parameters; \lean{Parameters}]\label{def:parameters}
 A \emph{base parameter pair} $P = (N_0, d)$ consists of an integer $N_0 \ge 1$ and a rational prime $d$ such that
 \begin{equation}\label{eq:base-params}
-18480 \mid N_0 \qquad (18480 = 2^5 \cdot 3 \cdot 5 \cdot 7 \cdot 11) \qquad \text{and} \qquad d \equiv \frac{N_0}{2} - 1 \pmod{N_0}.
+18480 \mid N_0 \qquad (18480 = 2^4 \cdot 3 \cdot 5 \cdot 7 \cdot 11) \qquad \text{and} \qquad d \equiv \frac{N_0}{2} - 1 \pmod{N_0}.
 \end{equation}
 Let $K := \Q(\sqrt{-d})$, and let $\chi_d(n) := \left(\frac{n}{d}\right)$ be the Legendre symbol modulo $d$.
 \end{definition}
@@ -15,16 +15,16 @@ Let $K := \Q(\sqrt{-d})$, and let $\chi_d(n) := \left(\frac{n}{d}\right)$ be the
 \begin{lemma}[Arithmetic Properties of $P = (N_0, d)$]\label{lem:base-param-props}
 For any base parameter pair $P = (N_0, d)$:
 \begin{enumerate}[label=(\alph*)]
-\item $d \equiv 15 \pmod{16}$ (in particular $d \equiv 7 \pmod 8$ and $d > 64$), $\gcd(N_0, d) = 1$, $K$ has fundamental discriminant $-d$, $\OO_K = \Z[\frac{1 + \sqrt{-d}}{2}]$, and $\OO_K^\times = \{\pm 1\}$.
+\item $d \equiv 7 \pmod 8$ (and $d \ge N_0/2 - 1 \ge 9239 > 64$), $\gcd(N_0, d) = 1$, $K$ has fundamental discriminant $-d$, $\OO_K = \Z[\frac{1 + \sqrt{-d}}{2}]$, and $\OO_K^\times = \{\pm 1\}$.
 \item Every prime $p \mid 6N_0$ (in particular every prime $p \le 11$) splits in $K$, i.e.\ $\chi_d(p) = +1$. Consequently, every prime $p$ with $\chi_d(p) \neq 1$ satisfies $p \ge 13$.
 \item For every integer $n \ge 0$, $d^n \not\equiv -1 \pmod{N_0}$.
 \end{enumerate}
 \end{lemma}
 
 \begin{proof}
-(a) Since $32 \mid N_0$, $16 \mid (N_0/2)$, so $d \equiv N_0/2 - 1 \equiv -1 \equiv 15 \pmod{16}$. Any prime $p \mid \gcd(N_0, d)$ would divide $N_0/2 - d \equiv 1 \pmod{N_0/2}$ if $p$ is odd, impossible, and $d$ is odd. Thus $\gcd(N_0, d) = 1$, $-d \equiv 1 \pmod 4$ is fundamental, and $d \ge 15 > 4$ forces $\OO_K^\times = \{\pm 1\}$.
+(a) Since $16 \mid N_0$, $8 \mid (N_0/2)$, so $d \equiv N_0/2 - 1 \equiv -1 \equiv 7 \pmod 8$. Any prime $p \mid \gcd(N_0, d)$ would divide $N_0/2 - d \equiv 1 \pmod{N_0/2}$ if $p$ is odd, impossible, and $d$ is odd. Thus $\gcd(N_0, d) = 1$, $-d \equiv 1 \pmod 4$ is fundamental, and $d \ge N_0/2 - 1 \ge 9239 > 64$ forces $\OO_K^\times = \{\pm 1\}$.
 
-(b) For $p = 2$, $d \equiv 7 \pmod 8$ gives $\chi_d(2) = +1$. For any odd prime $p \mid 6N_0$, since $N_0 \mid 2(d + 1)$ and $6 \mid N_0$, we have $p \mid \frac{d + 1}{4} = \Norm_{K/\Q}(\frac{1 + \sqrt{-d}}{2})$, so $-d \equiv 1 \pmod p$ is a nonzero square modulo $p$, whence $\left(\frac{-d}{p}\right) = +1$; since $d \equiv 3 \pmod 4$, quadratic reciprocity gives $\chi_d(p) = \left(\frac{p}{d}\right) = \left(\frac{-d}{p}\right) = +1$. Since $18480 = 2^5\cdot 3\cdot 5\cdot 7\cdot 11 \mid N_0$, all primes $p \le 11$ split, so any non-split prime satisfies $p \ge 13$.
+(b) For $p = 2$, $d \equiv 7 \pmod 8$ gives $\chi_d(2) = +1$. For any odd prime $p \mid 6N_0$, since $N_0 \mid 2(d + 1)$ and $6 \mid N_0$, we have $p \mid \frac{d + 1}{4} = \Norm_{K/\Q}(\frac{1 + \sqrt{-d}}{2})$, so $-d \equiv 1 \pmod p$ is a nonzero square modulo $p$, whence $\left(\frac{-d}{p}\right) = +1$; since $d \equiv 3 \pmod 4$, quadratic reciprocity gives $\chi_d(p) = \left(\frac{p}{d}\right) = \left(\frac{-d}{p}\right) = +1$. Since $18480 = 2^4\cdot 3\cdot 5\cdot 7\cdot 11 \mid N_0$, all primes $p \le 11$ split, so any non-split prime satisfies $p \ge 13$.
 
 (c) Since $N_0/2$ is even, $(N_0/2 - 1)^2 \equiv 1 \pmod{N_0}$, so $d^n \equiv 1 \pmod{N_0}$ for even $n$ and $d^n \equiv N_0/2 - 1 \not\equiv -1 \pmod{N_0}$ for odd $n$.
 \end{proof}

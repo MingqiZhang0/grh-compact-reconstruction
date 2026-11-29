@@ -8,15 +8,15 @@
 ## 1. Fixed Base Parameters $P = (N_0, d)$ and the Imaginary Quadratic Field $K$
 
 Fix an integer $N_0 \ge 1$ and a rational prime $d$ satisfying:
-1. $18480 \mid N_0$, where $18480 = 2^5 \cdot 3 \cdot 5 \cdot 7 \cdot 11$;
+1. $18480 \mid N_0$, where $18480 = 2^4 \cdot 3 \cdot 5 \cdot 7 \cdot 11$;
 2. $d \equiv \frac{N_0}{2} - 1 \pmod{N_0}$, equivalently $N_0 \mid 2(d+1)$ and $N_0 \nmid (d+1)$.
 
 ### Immediate Arithmetic Consequences
-- Since $32 \mid N_0$, we have $N_0/2 \equiv 0 \pmod{16}$, so $d \equiv -1 \equiv 7 \pmod 8$ (in fact $d \equiv 15 \pmod{16}$). Thus $K = \mathbb{Q}(\sqrt{-d})$ has fundamental discriminant $-d$, ring of integers $\mathcal{O}_K = \mathbb{Z}\bigl[\frac{1+\sqrt{-d}}{2}\bigr]$, unit group $\mathcal{O}_K^\times = \{\pm 1\}$ (as $d > 64$), and $2$ splits completely in $K$.
+- Since $16 \mid N_0$, we have $N_0/2 \equiv 0 \pmod 8$, so $d \equiv N_0/2 - 1 \equiv -1 \equiv 7 \pmod 8$ (and $d \ge N_0/2 - 1 \ge 9239 > 64$). Thus $K = \mathbb{Q}(\sqrt{-d})$ has fundamental discriminant $-d$, ring of integers $\mathcal{O}_K = \mathbb{Z}\bigl[\frac{1+\sqrt{-d}}{2}\bigr]$, unit group $\mathcal{O}_K^\times = \{\pm 1\}$, and $2$ splits completely in $K$.
 - $\gcd(N_0, d) = 1$: any prime dividing $\gcd(N_0, d)$ would divide $N_0/2 - d \equiv 1 \pmod{N_0/2}$, impossible for odd primes, and $d$ is odd.
-- Every prime $p \mid N_0$, as well as $p = 2$ and $p = 3$, divides $\frac{d+1}{4}$ or splits in $K$: specifically, $\operatorname{Norm}_{K/\mathbb{Q}}\bigl(\frac{1+\sqrt{-d}}{2}\bigr) = \frac{d+1}{4}$. Because $32 \mid N_0$ and $N_0 \mid 2(d+1)$, every odd prime $p \mid N_0$ divides $\frac{d+1}{4}$ (and $p = 2$ splits since $d \equiv 7 \pmod 8$). Hence $\chi_{-d}(p) = +1$ for every prime $p \mid 6N_0$, and in particular for every prime $p \in \{2, 3, 5, 7, 11\}$.
+- Every prime $p \mid N_0$, as well as $p = 2$ and $p = 3$, divides $\frac{d+1}{4}$ or splits in $K$: specifically, $\operatorname{Norm}_{K/\mathbb{Q}}\bigl(\frac{1+\sqrt{-d}}{2}\bigr) = \frac{d+1}{4}$. Because $N_0 \mid 2(d+1)$ and $6 \mid N_0$, every odd prime $p \mid 6N_0$ divides $\frac{d+1}{4}$ (and $p = 2$ splits since $d \equiv 7 \pmod 8$). Hence $\chi_{-d}(p) = +1$ for every prime $p \mid 6N_0$, and in particular for every prime $p \in \{2, 3, 5, 7, 11\}$.
 - **Crucial Lower Bound on Non-Split Primes**: Every prime $p$ with $\chi_{-d}(p) \neq 1$ (inert in $K$, or ramified $p = d$) satisfies $p \ge 13$. This guarantees $p - 1 \ge 12$, avoiding small-prime denominators in the formal-group logarithm and $p$-adic theta power series at all non-split primes!
-- **Power Non-Inversion**: For every integer $n \ge 0$, $d^n \not\equiv -1 \pmod{N_0}$. Indeed, reducing modulo $16 \mid (N_0/2)$, we would have $(N_0/2 - 1)^n \equiv (-1)^n \pmod{N_0/2}$; if $d^n \equiv -1 \pmod{N_0}$, then $n$ must be odd, giving $d^n \equiv \frac{N_0}{2} - 1 \not\equiv -1 \pmod{N_0}$.
+- **Power Non-Inversion**: For every integer $n \ge 0$, $d^n \not\equiv -1 \pmod{N_0}$. Indeed, since $8 \mid (N_0/2)$, reducing modulo $N_0/2$ gives $(N_0/2 - 1)^n \equiv (-1)^n \pmod{N_0/2}$; if $d^n \equiv -1 \pmod{N_0}$, then $n$ must be odd, giving $d^n \equiv \frac{N_0}{2} - 1 \not\equiv -1 \pmod{N_0}$.
 
 ---
 
